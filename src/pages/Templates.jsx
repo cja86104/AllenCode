@@ -1,7 +1,7 @@
 // @ts-check
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CheckCircle2, ExternalLink, Layers3 } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, ExternalLink, Layers3, Pause, Play } from 'lucide-react';
 import { templates, templateCategories } from '../data/templates.js';
 import { templateLoopAlt, templateStatusLabel } from '../data/templateStatus.js';
 import Reveal from '../components/Reveal';
@@ -22,6 +22,9 @@ const READY_COUNT = templates.filter((template) => template.status === 'ready').
  * @param {{ template: (typeof templates)[number] }} props
  */
 function TemplateCard({ template }) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
+  const isPreviewPlaying = isHovered || isPinned;
   const ready = template.status === 'ready';
   const file = ready ? `${template.id}/` : `${template.id}.html`;
 
@@ -44,16 +47,44 @@ function TemplateCard({ template }) {
         </span>
       </div>
 
-      <div className="relative overflow-hidden border-b border-white/10 bg-black">
+      <div
+        className="relative overflow-hidden border-b border-white/10 bg-black"
+        onPointerEnter={(event) => {
+          // Touch devices should never start a preview just because a pointer entered.
+          if (event.pointerType === 'mouse' || event.pointerType === 'pen') setIsHovered(true);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse' || event.pointerType === 'pen') setIsHovered(false);
+        }}
+      >
         <MediaLoop
           src={template.previewVideo}
           poster={template.poster}
           alt={templateLoopAlt(template)}
-          className="aspect-[16/9] w-full transition-transform duration-700 ease-out group-hover:scale-[1.015]"
+          active={isPreviewPlaying}
+          className="aspect-[16/9] w-full"
         />
-        <span className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 mono text-[9px] uppercase tracking-widest text-white/65 backdrop-blur-sm">
-          Preview
-        </span>
+        <button
+          type="button"
+          onClick={() => {
+            // A mouse hover starts the preview; the first click while hovering pauses it.
+            // On touch, this toggles playback because there is no hover state.
+            if (isHovered) {
+              setIsHovered(false);
+              setIsPinned(false);
+            } else {
+              setIsPinned((playing) => !playing);
+            }
+          }}
+          aria-label={`${isPreviewPlaying ? 'Pause' : 'Play'} ${template.name} preview`}
+          aria-pressed={isPinned}
+          className="absolute inset-0 z-10 flex items-end justify-end p-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-ember"
+        >
+          <span className="mono inline-flex min-h-8 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 py-1.5 text-[9px] uppercase tracking-[0.13em] text-white/80 shadow-lg backdrop-blur-sm transition-colors group-hover:border-ember/70 group-hover:text-white">
+            {isPreviewPlaying ? <Pause size={11} aria-hidden="true" /> : <Play size={11} aria-hidden="true" />}
+            {isPreviewPlaying ? 'Playing · tap to pause' : 'Hover or tap to play'}
+          </span>
+        </button>
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
