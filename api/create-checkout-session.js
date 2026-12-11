@@ -1,30 +1,50 @@
+// @ts-check
 // Vercel Serverless Function
 // POST /api/create-checkout-session
 //
-// Creates a real Stripe Checkout Session using dynamic price_data, so no
-// Stripe Products/Prices need to be pre-created in the dashboard.
+// Creates a real Stripe Checkout Session for one template. The price and name come from the
+// server (src/checkout/templateCheckout.js, which reads src/data/templates.js), never from the
+// browser: only a template that is `ready` and has a `price` can be bought. Service deposits are
+// not sold here (Chris, 2026-12-10); they are set per project and billed outside the site.
 //
 // Required environment variables (set in Vercel project settings, never in code):
 //   STRIPE_SECRET_KEY   sk_test_... or sk_live_...
 //
 // Request body:
 //   {
-//     title: string,               e.g. "Ignite — SaaS Landing" or "MVP Sprints"
-//     description: string,
-//     priceInCents: number,        integer, > 0
-//     mode: "template" | "deposit",
+//     templateId: string,          e.g. "ignite" (an `id` in src/data/templates.js)
 //     customerName: string,
 //     customerEmail: string
 //   }
+// Any other field, such as a price or title, is ignored.
 //
 // Response: { url: string }  -- the Stripe-hosted Checkout URL to redirect the browser to.
 
 import Stripe from 'stripe';
+import { templateCheckoutItem } from '../src/checkout/templateCheckout.js';
 
+/**
+ * The parts of Vercel's Node request and response this route uses.
+ * @typedef {{ method?: string, headers: Record<string, string | string[] | undefined>, body?: unknown }} CheckoutRequest
+ * @typedef {{
+ *   status(code: number): CheckoutResponse,
+ *   json(payload: unknown): unknown,
+ *   setHeader(name: string, value: string): unknown,
+ * }} CheckoutResponse
+ */
+
+/**
+ * @param {unknown} email
+ * @returns {email is string}
+ */
 function isValidEmail(email) {
   return typeof email === 'string' && /^\S+@\S+\.\S+$/.test(email);
 }
 
+/**
+ * @param {CheckoutRequest} req
+ * @param {CheckoutResponse} res
+ */
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -36,16 +56,13 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Payments are not configured yet.' });
   }
 
-  const { title, description, priceInCents, mode, customerName, customerEmail } = req.body || {};
+  /** @type {Record<string, unknown>} */
+  const body = req.body && typeof req.body === 'object' ? /** @type {Record<string, unknown>} */ (req.body) : {};
+  const { templateId, customerName, customerEmail } = body;
 
-  if (typeof title !== 'string' || !title.trim()) {
-    return res.status(400).json({ error: 'Missing item title.' });
-  }
-  if (!Number.isInteger(priceInCents) || priceInCents <= 0) {
-    return res.status(400).json({ error: 'Invalid price.' });
-  }
-  if (mode !== 'template' && mode !== 'deposit') {
-    return res.status(400).json({ error: 'Invalid mode.' });
+  const item = templateCheckoutItem(templateId);
+  if (!item) {
+    return res.status(400).json({ error: 'That template is not available to buy.' });
   }
   if (typeof customerName !== 'string' || !customerName.trim()) {
     return res.status(400).json({ error: 'Enter your name.' });
@@ -56,7 +73,8 @@ export default async function handler(req, res) {
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
-  const origin = req.headers.origin || `https://${req.headers.host}`;
+  const originHeader = req.headers.origin;
+  const origin = typeof originHeader === 'string' && originHeader ? originHeader : `https://${req.headers.host}`;
 
   try {
     const session = await stripe.checkout.sessions.create({
@@ -67,21 +85,20 @@ export default async function handler(req, res) {
         {
           price_data: {
             currency: 'usd',
-            unit_amount: priceInCents,
+            unit_amount: item.unitAmount,
             product_data: {
-              name: title,
-              description: (description || '').slice(0, 500),
+              name: item.name,
             },
           },
           quantity: 1,
         },
       ],
       metadata: {
-        mode,
+        templateId: item.id,
         customerName,
       },
       success_url: `${origin}/checkout-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/services`,
+      cancel_url: `${origin}/templates`,
     });
 
     return res.status(200).json({ url: session.url });

@@ -4,8 +4,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X, Loader2, ShieldCheck } from 'lucide-react';
 
 /**
- * What to charge for: a flat template price, or a deposit with the balance invoiced on delivery.
- * @typedef {{ mode: 'template' | 'deposit', title: string, description: string, price: number, balance: number }} CheckoutItem
+ * The template to buy. `price` is only shown here: the server charges the catalog's price for
+ * `templateId` (src/checkout/templateCheckout.js) and ignores anything else the browser sends.
+ * @typedef {{ templateId: string, title: string, description: string, price: number }} CheckoutItem
  */
 
 /**
@@ -47,10 +48,7 @@ export default function CheckoutModal({ item, onClose }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title: item.title,
-          description: item.description,
-          priceInCents: Math.round(item.price * 100),
-          mode: item.mode,
+          templateId: item.templateId,
           customerName: name,
           customerEmail: email,
         }),
@@ -60,7 +58,7 @@ export default function CheckoutModal({ item, onClose }) {
         throw new Error(data.error || 'Could not start checkout.');
       }
       // Hand off to Stripe's hosted Checkout page. Stripe redirects back to
-      // /checkout-success (or /services on cancel) once payment finishes.
+      // /checkout-success (or /templates on cancel) once payment finishes.
       window.location.href = data.url;
     } catch (err) {
       setError((err instanceof Error && err.message) || 'Something went wrong starting checkout. Please try again.');
@@ -92,20 +90,13 @@ export default function CheckoutModal({ item, onClose }) {
 
           {stage === 'details' && (
             <form onSubmit={handleSubmit}>
-              <p className="mono text-xs uppercase tracking-widest text-orange-500">
-                {item.mode === 'template' ? 'Secure Checkout' : 'Reserve Your Slot'}
-              </p>
+              <p className="mono text-xs uppercase tracking-widest text-orange-500">Secure Checkout</p>
               <h3 className="mt-3 font-display text-2xl tracking-tight">{item.title}</h3>
               <p className="mt-2 text-sm text-white/60">{item.description}</p>
               <div className="mt-6 flex items-baseline justify-between rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3">
-                <span className="mono text-xs uppercase tracking-widest text-white/50">
-                  {item.mode === 'template' ? 'Total due today' : 'Deposit due today'}
-                </span>
+                <span className="mono text-xs uppercase tracking-widest text-white/50">Total due today</span>
                 <span className="font-display text-2xl text-orange-500">${item.price.toLocaleString()}</span>
               </div>
-              {item.mode === 'deposit' && (
-                <p className="mt-2 text-xs text-white/55">Balance of ${item.balance.toLocaleString()} invoiced on delivery.</p>
-              )}
               <div className="mt-6 space-y-3">
                 <input
                   value={name}

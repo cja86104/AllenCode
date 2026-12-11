@@ -13,8 +13,8 @@ const PAGE_LD = Object.freeze([serviceList(services), breadcrumbs([{ name: 'Serv
 
 /**
  * The services, each leading to the brief. No prices: the deposit checkout this page once kept
- * unwired was removed (Chris, 2026-11-10); `CheckoutModal` and `api/create-checkout-session.js`
- * remain, and the blueprint ledger records how to wire a deposit button back in.
+ * unwired was removed (Chris, 2026-11-10). Service deposits are not sold on the site (Chris,
+ * 2026-12-10): `api/create-checkout-session.js` sells only ready, priced templates.
  */
 export default function Services() {
   usePageMeta(

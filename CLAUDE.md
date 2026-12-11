@@ -96,6 +96,15 @@ title and description. The image is `public/og-allencodeco.png`, 1200 × 630 (pr
 new file name and update both `og:image` and `twitter:image`: the platforms cache previews by image
 address. The home page's title (its tagline) is in `index.html` and `src/pages/Home.jsx`, and must match.
 
+## Checkout
+
+`api/create-checkout-session.js` sells templates only, and only a template that is `ready` and has a
+`price` in `src/data/templates.js` (Chris, 2026-12-10). The browser sends `templateId` and the buyer's
+name and email; the price and name come from `src/checkout/templateCheckout.js` on the server, and any
+price, title or mode in the request is ignored. Service deposits are not sold here: they are set per
+project and billed outside the site. `CheckoutModal` is not mounted anywhere. Tests:
+`tests/templateCheckout.test.js`, `tests/checkoutSession.test.js`, `tests/CheckoutModal.test.jsx`.
+
 ## Chapter Text
 
 The words beside a home-page chapter's code and screen (services, products, templates) take their
