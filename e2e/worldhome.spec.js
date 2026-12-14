@@ -25,10 +25,15 @@ async function forkMiddle(page) {
   });
 }
 
-test('the world is on by default (W6, Chris 2026-11-17: "Everyone now"); its prebuilt HTML knows nothing of it, and ?world=0 gives today’s page', async ({ page, request }) => {
+test('the plain site is the default; its prebuilt HTML knows nothing of the 3D world', async ({ page, request }) => {
   const body = await (await request.get('/')).text();
   expect(body).not.toContain('data-world');
   await page.goto('/');
+  const toggle = page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: '3D version' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-path-bar]')).toBeVisible();
+  await expect(page.locator('canvas[data-world]')).toHaveCount(0);
+  await toggle.click();
   await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
   await page.goto('/?world=0');
   await expect(page.locator('[data-chapter="gate"]')).toHaveCount(1);
@@ -185,13 +190,13 @@ test.describe('taking a road at the split (Code World W1.4)', () => {
 // The shared engine's checks, moved from the retired lab (W7, 2026-11-17).
 test.describe('the world’s engine on the home page', () => {
   test('is drawn in JetBrains Mono: the exact face of the glyph atlas is loaded before the first frame', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?world=1');
     await page.locator('canvas[data-world][data-ready="true"]').waitFor();
     expect(await page.locator('canvas[data-world]').getAttribute('data-atlas-font')).toBe('loaded');
   });
 
   test('?meter=1 shows the frame meter: frames, median and 95th percentile', async ({ page }) => {
-    await page.goto('/?meter=1');
+    await page.goto('/?world=1&meter=1');
     const meter = page.locator('[data-frame-meter]');
     await expect(meter).toContainText(/median \d+(\.\d)? ms/);
     await expect(meter).toContainText(/p95 \d+(\.\d)? ms/);
@@ -200,7 +205,7 @@ test.describe('the world’s engine on the home page', () => {
 
   test('resizing from desktop to a phone mid-journey keeps the canvas at the window size', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await page.goto('/?world=1');
     await page.locator('canvas[data-world][data-ready="true"]').waitFor();
     await scrollJourney(page, 0.5);
     await page.setViewportSize({ width: 390, height: 844 });

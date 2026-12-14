@@ -9,16 +9,15 @@ import { products } from '../data/products.js';
 export const WORLD_STORAGE_KEY = 'allencode:world';
 
 /**
- * Whether the world is switched on (on by default since W6, Chris 2026-11-17: "Everyone now"): never
- * before the page has hydrated (the prebuilt HTML never depends on it); `?world=0` off and `?world=1`
- * on; otherwise on unless this visit turned it off (the plain-view toggle, or an earlier `?world=0`).
+ * Whether the world is switched on: never before hydration (the prebuilt HTML never depends on it).
+ * `?world=0` turns it off and `?world=1` turns it on; otherwise off unless this visit opted in.
  * @param {{ hydrated: boolean, flag: string | null, stored: string | null }} state
  */
 export function worldModeFrom({ hydrated, flag, stored }) {
   if (!hydrated) return false;
   if (flag === '1') return true;
   if (flag === '0') return false;
-  return stored !== '0';
+  return stored === '1';
 }
 
 /** The visit's choice when storage is blocked: kept for the page's life instead. @type {string | null} */
@@ -53,21 +52,15 @@ const subscribePreference = (listener) => {
 };
 
 /**
- * Turns the plain view on (the world off) or off, for the visit (the footer's and phone menu's
- * toggle, W6). The page changes at once.
- * @param {boolean} plain
+ * Turns the Code World on or off for the visit. The page changes at once.
+ * @param {boolean} on
  */
-export function setPlainView(plain) {
-  store(plain ? '0' : '1');
-}
-
-/** Whether this visit has turned the world off. @returns {boolean} */
-export function usePlainView() {
-  return useSyncExternalStore(subscribePreference, () => readStored() === '0', () => false);
+export function setWorldMode(on) {
+  store(on ? '1' : '0');
 }
 
 /**
- * The switch for the Code World, on by default, kept for the visit: `?world=0` and `?world=1` are
+ * The switch for the Code World, off by default, kept for the visit: `?world=0` and `?world=1` are
  * remembered, so the way back from another page keeps them.
  * @returns {boolean}
  */

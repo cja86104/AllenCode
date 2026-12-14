@@ -5,7 +5,7 @@ import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Magnetic from './Magnetic';
 import { useDoor } from '../door/DoorProvider.jsx';
-import PlainViewToggle from './PlainViewToggle.jsx';
+import WorldViewToggle from './WorldViewToggle.jsx';
 import PathBar, { PathChip } from '../pathbar/PathBar.jsx';
 
 const LINKS = Object.freeze([
@@ -58,7 +58,7 @@ function DoorSwitcher({ className = '' }) {
 }
 
 /**
- * Site navigation. The full bar (links, road switch, plain view, primary action) needs about 1,160px,
+ * Site navigation. The full bar (links, road switch, 3D version, primary action) needs about 1,160px,
  * so it shows from the xl breakpoint (1280px); narrower screens use the menu, which holds all of it
  * (2026-11-25: the plain-view switch joined the bar and the bar no longer fit at 1024px). On regular routes it is sticky and takes its own space at the top of the page.
  * With `overlay` (field routes) it is fixed over the page instead, so pinned scenes start at the very
@@ -94,7 +94,7 @@ export default function Nav({ overlay = false }) {
             </NavLink>
           ))}
           <DoorSwitcher />
-          <PlainViewToggle className="whitespace-nowrap" />
+          <WorldViewToggle className="whitespace-nowrap" />
           <Magnetic>
             <Link
               to={action.to}
@@ -154,7 +154,7 @@ export default function Nav({ overlay = false }) {
                 </NavLink>
               ))}
               <DoorSwitcher className="mt-3 w-fit" />
-              <PlainViewToggle className="mt-4" />
+              <WorldViewToggle className="mt-4" />
               <Link
                 to={action.to}
                 viewTransition

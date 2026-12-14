@@ -5,6 +5,14 @@ world becomes the default"). Decided by Chris (2026-11-17):
 - Default for: "Everyone now" (not waiting on the iPhone measurement).
 - Off switch: "Small toggle in footer" (and the phone menu), kept for the visit.
 
+**Superseded in part (Chris, 2026-12-14):** the plain (Living Source) site is now the default for
+a fresh visit, before and after hydration. The same switch, in the desktop navigation, mobile
+menu and footer, is labelled "3D version" and is pressed only when the Code World is on.
+Explicit `?world=1` and `?world=0` links and the visit's session choice still take precedence over
+the default. The pre-paint reservation is made only for an opted-in visit, subject to the existing
+WebGL2 and reduced-motion checks. The two experiences and the fallback behavior are unchanged.
+The rest of this document records the original W6 design and measurements.
+
 ## Intent
 
 Every capable visitor gets the Code World without a switch in the address. Anyone can turn it off, and

@@ -41,7 +41,7 @@ test.describe('the hollow mist', () => {
 
   test('lies on the inner pages’ roads too, with the grid (Chris, 2026-11-17: "all the inner pages need the grid and fog")', async ({ page }) => {
     for (const path of ['/about', '/products']) {
-      await page.goto(path);
+      await page.goto(`${path}?world=1`);
       await expect(canvas(page)).toHaveAttribute('data-ready', 'true');
       await expect(canvas(page)).toHaveAttribute('data-page', /^stretch:/);
       await page.waitForTimeout(600);

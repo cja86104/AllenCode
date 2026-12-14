@@ -2,9 +2,8 @@
 import { expect, test as base } from '@playwright/test';
 
 /**
- * The plain site's browser tests (Code World W6): with the world on by default, these test the site a
- * visitor gets with the world off (reduced motion, no WebGL2, or "Plain view"), so each page starts
- * with the visit's choice set to plain, exactly as the footer's toggle sets it.
+ * The plain site's browser tests: each page starts with the visit's choice explicitly set to plain,
+ * exactly as switching the 3D version off does. Fresh-visit defaults are covered separately.
  */
 export const test = base.extend({
   page: async ({ page }, use) => {
@@ -12,7 +11,7 @@ export const test = base.extend({
       try {
         window.sessionStorage.setItem('allencode:world', '0');
       } catch {
-        // Storage blocked: the test would see the world; nothing to set.
+        // Storage blocked: the plain site is already the default.
       }
     });
     await use(page);

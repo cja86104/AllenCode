@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * Code World W6: with the world on by default, no page jumps as it arrives. An inner page's stretch is
+ * Code World W6: with the world explicitly enabled, no page jumps as it arrives. An inner page's stretch is
  * reserved before the first paint when the world is likely to run, and the real spacer takes its place
  * in the same frame (CLS was 1.0 on every stretch page before, the page's content pushed out of view).
  */
@@ -29,12 +29,12 @@ async function shiftOf(page, path) {
 
 test.describe('no page jumps as the world arrives', () => {
   for (const path of PAGES) {
-    test(`${path}: the world on by default`, async ({ page }) => {
-      expect(await shiftOf(page, path)).toBeLessThan(0.1);
+    test(`${path}: the world opted in (?world=1)`, async ({ page }) => {
+      expect(await shiftOf(page, `${path}?world=1`)).toBeLessThan(0.1);
       await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
     });
-    test(`${path}: the plain site (?world=0)`, async ({ page }) => {
-      expect(await shiftOf(page, `${path}?world=0`)).toBeLessThan(0.1);
+    test(`${path}: the plain site by default`, async ({ page }) => {
+      expect(await shiftOf(page, path)).toBeLessThan(0.1);
       await expect(page.locator('canvas[data-world]')).toHaveCount(0);
     });
   }
@@ -42,7 +42,7 @@ test.describe('no page jumps as the world arrives', () => {
   test('a visitor who prefers reduced motion gets no space held for a world that will not come', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await context.newPage();
-    await page.goto('/about');
+    await page.goto('/about?world=1');
     expect(await page.evaluate(() => document.documentElement.hasAttribute('data-stretch-ahead'))).toBe(false);
     await expect(page.locator('[data-world-stretch]')).toHaveCount(0);
     await context.close();

@@ -53,7 +53,7 @@ worldTest('hidden where the world will run: never shown before the world arrives
     return undefined;
   });
   // Held, the module script holds DOMContentLoaded too; the HTML and the pre-paint script are enough.
-  await page.goto('/', { waitUntil: 'commit' });
+  await page.goto('/?world=1', { waitUntil: 'commit' });
   await baseExpect(page.locator('html')).toHaveAttribute('data-likely-world', '');
   await baseExpect(page.locator('[data-path-bar]')).toBeAttached();
   await baseExpect(page.locator('[data-path-bar]')).toBeHidden();

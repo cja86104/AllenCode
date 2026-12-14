@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Code World W6: before the first paint, a page with a stretch of road (every page but the home) holds its space when
-         the world is likely to run (no ?world=0, not turned off this visit, no reduced motion, WebGL2), so
+         the world is likely to run (?world=1 or opted in this visit, no reduced motion, WebGL2), so
          nothing moves as the world arrives; the app keeps the mark in step from then on. -->
     <script>
       (function () {
         try {
           var flag = new URLSearchParams(location.search).get('world');
-          var off = flag === '0' || (flag !== '1' && sessionStorage.getItem('allencode:world') === '0');
-          if (off || !window.WebGL2RenderingContext || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          var on = flag === '1' || (flag !== '0' && sessionStorage.getItem('allencode:world') === '1');
+          if (!on || !window.WebGL2RenderingContext || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           // The world is likely to run: the path bar, the world-off site's, stays hidden (Living Source Phase 3).
           document.documentElement.setAttribute('data-likely-world', '');
           // Every page but the home has a stretch (W7: checkout success and the 404 page too).
