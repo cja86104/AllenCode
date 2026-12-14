@@ -1,7 +1,9 @@
 // @ts-check
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
+  // Excerpts contain verbatim source from other projects, rendered as text, not as live markup.
+  // Their class strings must not generate this site's utility rules.
+  content: ['./index.html', './src/**/*.{js,jsx}', '!./src/content/excerpts/**/*.{js,jsx}'],
   theme: {
     extend: {
       colors: {

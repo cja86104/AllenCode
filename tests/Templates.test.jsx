@@ -57,7 +57,7 @@ describe('Templates page', () => {
     const card = /** @type {HTMLElement} */ (document.querySelector('[data-template="evergreen"]'));
     expect(within(card).getByText('Ready to build')).toBeInTheDocument();
     expect(within(card).queryByText('Concept preview, coming soon')).toBeNull();
-    expect(within(card).getByText('evergreen/')).toBeInTheDocument();
+    expect(within(card).getByText('templates/evergreen/')).toHaveTextContent('~/templates/evergreen/');
     expect(within(card).getByRole('img', { name: 'Evergreen, a preview of the family and memories template' })).toBeInTheDocument();
   });
 
@@ -66,7 +66,7 @@ describe('Templates page', () => {
     const card = /** @type {HTMLElement} */ (document.querySelector('[data-template="copper-thistle"]'));
     expect(within(card).getByText('Restaurant')).toBeInTheDocument();
     expect(within(card).getByText('Ready to build')).toBeInTheDocument();
-    expect(within(card).getByText('copper-thistle/')).toBeInTheDocument();
+    expect(within(card).getByText('templates/copper-thistle/')).toHaveTextContent('~/templates/copper-thistle/');
     const demo = within(card).getByRole('link', { name: 'See the live demo (opens in a new tab)' });
     expect(demo).toHaveAttribute('href', 'https://copper-thistle.vercel.app/');
     expect(demo).toHaveAttribute('target', '_blank');
@@ -88,6 +88,7 @@ describe('Templates page', () => {
       const card = /** @type {HTMLElement} */ (container.querySelector(`[data-template="${template.id}"]`));
       expect(within(card).getByRole('img', { name: new RegExp(template.name.split(' — ')[0]) })).toHaveAttribute('src', template.poster);
       expect(card.querySelector('video')).toHaveAttribute('src', template.previewVideo);
+      expect(within(card).getByRole('button', { name: `Hover or tap to play — ${template.name} preview` })).toHaveAttribute('aria-pressed', 'false');
     }
     expect(container.querySelector('[data-aiwp-slot]')).toBeNull();
   });

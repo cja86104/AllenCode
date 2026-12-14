@@ -1,7 +1,7 @@
 // @ts-check
 import { expect as baseExpect, test as worldTest } from '@playwright/test';
 import { expect, test } from './plain.js';
-import { openWithDoor } from './door.js';
+import { fieldRunning, openWithDoor } from './door.js';
 import { services } from '../src/data/services.js';
 import { products } from '../src/data/products.js';
 
@@ -187,8 +187,8 @@ test('every service is reached: its home chapter, or its panel on /services when
       await arrivedAt(page, `[data-chapter="${service.slug}"]`);
       await expect(page, service.slug).toHaveURL(/\/$/);
     } else {
-      await expect(page, service.slug).toHaveURL(/\/services$/);
       await arrivedAt(page, `[data-service="${service.slug}"]`);
+      await expect(page, service.slug).toHaveURL(/\/services$/);
       const box = await page.locator(`[data-service="${service.slug}"] h2`).boundingBox();
       const header = await page.locator('header').first().boundingBox();
       expect(box && header && box.y >= header.y + header.height, `${service.slug}: below the header`).toBe(true);
@@ -218,6 +218,8 @@ test('from an inner page: pages goes home to a branch', async ({ page }) => {
 test('before a door: a branch both doors share chooses business', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
+  // The prebuilt path bar paints before the split home page hydrates and starts the field.
+  await fieldRunning(page);
   await choose(page, '00_origin', '05_who-builds-it');
   await arrivedAt(page, '[data-chapter="builder"]');
   expect(await page.evaluate(() => sessionStorage.getItem('allencode:door'))).toBe('a');

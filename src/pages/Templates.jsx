@@ -25,6 +25,7 @@ function TemplateCard({ template }) {
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
   const isPreviewPlaying = isHovered || isPinned;
+  const previewLabel = isPreviewPlaying ? 'Playing · tap to pause' : 'Hover or tap to play';
   const ready = template.status === 'ready';
   const file = ready ? `${template.id}/` : `${template.id}.html`;
 
@@ -39,7 +40,7 @@ function TemplateCard({ template }) {
         </p>
         <span
           className={`mono inline-flex shrink-0 items-center gap-1.5 text-[9px] uppercase tracking-[0.14em] ${
-            ready ? 'text-emerald-300/90' : 'text-white/40'
+            ready ? 'text-emerald-300/90' : 'text-white/60'
           }`}
         >
           {ready ? <CheckCircle2 size={12} aria-hidden="true" /> : <span className="h-1.5 w-1.5 rounded-full bg-white/30" />}
@@ -76,13 +77,13 @@ function TemplateCard({ template }) {
               setIsPinned((playing) => !playing);
             }
           }}
-          aria-label={`${isPreviewPlaying ? 'Pause' : 'Play'} ${template.name} preview`}
+          aria-label={`${previewLabel} — ${template.name} preview`}
           aria-pressed={isPinned}
           className="absolute inset-0 z-10 flex items-end justify-end p-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-ember"
         >
           <span className="mono inline-flex min-h-8 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 py-1.5 text-[9px] uppercase tracking-[0.13em] text-white/80 shadow-lg backdrop-blur-sm transition-colors group-hover:border-ember/70 group-hover:text-white">
             {isPreviewPlaying ? <Pause size={11} aria-hidden="true" /> : <Play size={11} aria-hidden="true" />}
-            {isPreviewPlaying ? 'Playing · tap to pause' : 'Hover or tap to play'}
+            {previewLabel}
           </span>
         </button>
       </div>
@@ -103,7 +104,7 @@ function TemplateCard({ template }) {
         </div>
 
         <div className="mt-auto flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between">
-          <p className="mono flex items-center gap-2 text-[9px] uppercase tracking-[0.15em] text-white/45">
+          <p className="mono flex items-center gap-2 text-[9px] uppercase tracking-[0.15em] text-white/60">
             {ready ? <CheckCircle2 size={12} className="text-emerald-300/80" aria-hidden="true" /> : <Layers3 size={12} aria-hidden="true" />}
             {templateStatusLabel(template)}
           </p>
@@ -149,7 +150,7 @@ export default function Templates() {
   );
 
   return (
-    <main className="px-5 pb-28 sm:px-8 lg:px-10">
+    <div className="px-5 pb-28 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-[1440px]">
         <header className="pb-12 pt-32 lg:pb-16 lg:pt-36">
           <p aria-hidden="true" className="mono text-[11px] tracking-widest text-white/55">
@@ -160,7 +161,7 @@ export default function Templates() {
             <div>
               <p className="mono text-[10px] uppercase tracking-[0.32em] text-ember sm:text-xs">The studio catalogue</p>
               <h1 className={`${DISPLAY} mt-4 max-w-4xl text-5xl sm:text-6xl lg:text-[5.25rem]`}>
-                Start with a direction. <span className="text-white/55">Make it yours.</span>
+                Start with a direction. <span className="inline-block max-w-full text-white/55">Make it yours.</span>
               </h1>
               <p className="mt-6 max-w-2xl text-base leading-7 text-white/65 sm:text-lg sm:leading-8">
                 A collection of considered starting points, each with its own purpose and personality. Choose a direction;
@@ -171,11 +172,11 @@ export default function Templates() {
             <aside className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-0 lg:border-l lg:border-white/10 lg:pl-7">
               <div className="border-l border-ember/70 pl-4 py-1 lg:border-l-0 lg:border-b lg:border-white/10 lg:py-4 lg:pl-0">
                 <p className="font-serif-display text-4xl italic text-white sm:text-5xl">{templates.length}</p>
-                <p className="mono mt-1 text-[9px] uppercase tracking-[0.18em] text-white/45">Design directions</p>
+                <p className="mono mt-1 text-[9px] uppercase tracking-[0.18em] text-white/60">Design directions</p>
               </div>
               <div className="border-l border-white/20 pl-4 py-1 lg:border-l-0 lg:py-4 lg:pl-0">
                 <p className="font-serif-display text-4xl italic text-white sm:text-5xl">{READY_COUNT}</p>
-                <p className="mono mt-1 text-[9px] uppercase tracking-[0.18em] text-white/45">Built and ready</p>
+                <p className="mono mt-1 text-[9px] uppercase tracking-[0.18em] text-white/60">Built and ready</p>
               </div>
             </aside>
           </div>
@@ -184,11 +185,11 @@ export default function Templates() {
         <section aria-label="Browse the template collection">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="mono text-[10px] uppercase tracking-[0.25em] text-white/40">Browse by discipline</p>
+              <p className="mono text-[10px] uppercase tracking-[0.25em] text-white/60">Browse by discipline</p>
               <h2 className={`${DISPLAY} mt-1 text-3xl sm:text-4xl`}>Find your starting point.</h2>
             </div>
-            <p className="mono text-[10px] uppercase tracking-[0.15em] text-white/45" aria-live="polite">
-              {filtered.length} {filtered.length === 1 ? 'design' : 'designs'} <span className="text-white/25">/</span> {activeCategory}
+            <p className="mono text-[10px] uppercase tracking-[0.15em] text-white/60" aria-live="polite">
+              {filtered.length} {filtered.length === 1 ? 'design' : 'designs'} / {activeCategory}
             </p>
           </div>
 
@@ -242,6 +243,6 @@ export default function Templates() {
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

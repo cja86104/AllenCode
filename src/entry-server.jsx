@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'react-router-dom/server';
 import { createRoutes } from './App.jsx';
 import Home from './pages/Home.jsx';
+import Templates from './pages/Templates.jsx';
 import { PageMetaContext } from './hooks/pageMetaContext.js';
 
 /** @typedef {import('./hooks/pageMetaContext.js').PageMeta} PageMeta */
@@ -10,13 +11,13 @@ import { PageMetaContext } from './hooks/pageMetaContext.js';
 const ORIGIN = 'https://www.allencodeco.com';
 
 /**
- * The site's routes with the home page imported directly, so nothing suspends and one synchronous
+ * The site's routes with the split pages imported directly, so nothing suspends and one synchronous
  * pass renders every page in full. Ruling (Task 9.4): `renderToString`, not React 18's streaming
  * `renderToPipeableStream`, whose writer flushed its whole 2,048-byte buffer when a multi-byte
  * character did not fit at the end, writing NUL bytes into the page (found on the live
  * /products/underfire-ai, before "— 40ms").
  */
-const routes = createRoutes(Home);
+const routes = createRoutes(Home, Templates);
 
 /**
  * Renders one page of the site to HTML as a first visit sees it (Phase 9): the build writes the

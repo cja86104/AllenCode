@@ -5,7 +5,7 @@ import { expect, test } from './plain.js';
 const NAV_PAGES = [
   { link: 'Products', path: '/products', heading: /Live in the market/ },
   { link: 'Services', path: '/services', heading: /Custom work/ },
-  { link: 'Templates', path: '/templates', heading: /Start from a design/ },
+  { link: 'Templates', path: '/templates', heading: /Start with a direction/ },
   { link: 'About', path: '/about', heading: /I run one studio/ },
   { link: 'Contact', path: '/contact', heading: /Tell me what you're building/ },
 ];
@@ -63,12 +63,20 @@ test('with startViewTransition removed, navigation still updates the address and
   await expect(page.getByRole('heading', { level: 1, name: /Custom work/ })).toBeVisible();
 });
 
-test('template previews play on their own when on screen, with no hover', async ({ page }) => {
+test('template previews stay paused until hovered and pause again when the pointer leaves', async ({ page }) => {
   await page.goto('/templates');
   await page.mouse.move(5, 5);
-  const video = page.locator('[data-template] video').first();
-  await video.scrollIntoViewIfNeeded();
+  const card = page.locator('[data-template]').first();
+  const video = card.locator('video');
+  const control = card.getByRole('button', { name: /Hover or tap to play/ });
+  await control.scrollIntoViewIfNeeded();
+  await expect(control).toBeVisible();
+  expect(await video.evaluate((el) => /** @type {HTMLVideoElement} */ (el).paused)).toBe(true);
+  await control.hover();
   await expect.poll(() => video.evaluate((el) => /** @type {HTMLVideoElement} */ (el).paused), { timeout: 8000 }).toBe(false);
+  await expect(card.getByRole('button', { name: /Playing · tap to pause/ })).toBeVisible();
+  await page.mouse.move(5, 5);
+  await expect.poll(() => video.evaluate((el) => /** @type {HTMLVideoElement} */ (el).paused)).toBe(true);
 });
 
 test('product pages keep their own pricing (Chris, 2026-11-09); services show no price', async ({ page }) => {
@@ -80,13 +88,15 @@ test('product pages keep their own pricing (Chris, 2026-11-09); services show no
   expect(text).not.toMatch(/\$\s?\d/);
 });
 
-test('a page whose code cannot load shows a way to reload, not a crash screen', async ({ page }) => {
-  await page.route(/\/assets\/Home-[^/]*\.js$/, (route) => route.abort());
-  await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: "This page didn't load." })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Reload the page' })).toBeVisible();
-  await expect(page.getByText('Unexpected Application Error')).toHaveCount(0);
-});
+for (const [path, chunk] of /** @type {const} */ ([['/', 'Home'], ['/templates', 'Templates']])) {
+  test(`${path}: a page whose code cannot load shows a way to reload, not a crash screen`, async ({ page }) => {
+    await page.route(new RegExp(`/assets/${chunk}-[^/]*\\.js$`), (route) => route.abort());
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1, name: "This page didn't load." })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reload the page' })).toBeVisible();
+    await expect(page.getByText('Unexpected Application Error')).toHaveCount(0);
+  });
+}
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -105,15 +115,26 @@ test.describe('on a phone', () => {
     await expect(page.getByLabel('What are you building?')).toHaveValue(/template\.$/);
   });
 
-  test('every template preview on the page plays by itself as it comes on screen', async ({ page }) => {
+  test('every template preview waits for a tap, plays, and pauses on the next tap', async ({ page }) => {
+    // Fourteen separate real video starts, each with its own playback assertion.
+    test.setTimeout(120000);
     await page.goto('/templates');
-    const videos = page.locator('[data-template] video');
-    const count = await videos.count();
+    const cards = page.locator('[data-template]');
+    const count = await cards.count();
     expect(count).toBeGreaterThan(10);
     for (let i = 0; i < count; i += 1) {
-      const video = videos.nth(i);
-      await video.scrollIntoViewIfNeeded();
+      const card = cards.nth(i);
+      const video = card.locator('video');
+      const play = card.getByRole('button', { name: /Hover or tap to play/ });
+      await play.scrollIntoViewIfNeeded();
+      expect(await video.evaluate((el) => /** @type {HTMLVideoElement} */ (el).paused)).toBe(true);
+      await play.tap();
       await expect.poll(() => video.evaluate((el) => /** @type {HTMLVideoElement} */ (el).paused), { timeout: 6000 }).toBe(false);
+      const pause = card.getByRole('button', { name: /Playing · tap to pause/ });
+      await expect(pause).toHaveAttribute('aria-pressed', 'true');
+      await pause.tap();
+      await expect.poll(() => video.evaluate((el) => /** @type {HTMLVideoElement} */ (el).paused)).toBe(true);
+      await expect(play).toHaveAttribute('aria-pressed', 'false');
     }
   });
 });

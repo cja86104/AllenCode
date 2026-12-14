@@ -3,7 +3,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { execFileSync } from 'node:child_process';
 import { act, waitFor } from '@testing-library/react';
 import { hydrateRoot } from 'react-dom/client';
-import App from '../src/App.jsx';
+import { StrictMode } from 'react';
+import App, { loadInitialRoutes } from '../src/App.jsx';
 import { DOOR_STORAGE_KEY } from '../src/door/doorStorage.js';
 
 /** Messages React and its DOM warnings use for a server and client tree that disagree. */
@@ -13,7 +14,7 @@ const MISMATCH = /hydrat|did not match|server rendered|#418|#423|#425/i;
 let pages = /** @type {Record<string, string>} */ ({});
 
 beforeAll(() => {
-  const out = execFileSync(process.execPath, ['tests/support/renderPages.js', '/', '/contact'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  const out = execFileSync(process.execPath, ['tests/support/renderPages.js', '/', '/contact', '/templates'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
   pages = JSON.parse(out);
 }, 60_000);
 
@@ -25,6 +26,14 @@ class ResizeObserverStub {
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', ResizeObserverStub);
+  // jsdom has no intersection observer. Framer Motion and MediaLoop register it when the real
+  // catalogue hydrates; no entries are delivered because this test does not simulate scrolling.
+  vi.stubGlobal('IntersectionObserver', class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() { return []; }
+  });
 });
 
 /** @type {import('react-dom/client').Root | null} */
@@ -50,15 +59,20 @@ async function hydrate(url) {
   const container = document.createElement('div');
   container.id = 'root';
   container.innerHTML = html;
+  // Native Chromium and WebKit initialise the muted property from the markup's muted attribute.
+  // jsdom only initialises defaultMuted, so mirror that browser parsing behaviour before hydration.
+  for (const video of container.querySelectorAll('video')) video.muted = video.defaultMuted;
   document.body.appendChild(container);
+  const prebuiltHeading = container.querySelector('h1');
   const recoverable = vi.fn();
   const consoleError = vi.spyOn(console, 'error');
+  const initialRoutes = await loadInitialRoutes(window.location.pathname);
   await act(async () => {
-    root = hydrateRoot(container, <App />, { onRecoverableError: recoverable });
+    root = hydrateRoot(container, <StrictMode><App initialRoutes={initialRoutes} /></StrictMode>, { onRecoverableError: recoverable });
   });
   const mismatches = () =>
     [...recoverable.mock.calls, ...consoleError.mock.calls].map((call) => call.map(String).join(' ')).filter((text) => MISMATCH.test(text));
-  return { container, mismatches };
+  return { container, mismatches, prebuiltHeading };
 }
 
 /** @param {HTMLElement} container @param {string} text */
@@ -78,8 +92,9 @@ afterEach(() => {
 describe('hydrating a prebuilt page', () => {
   it('a returning visitor with a door in session storage hydrates the first-visit page, then sees their door', async () => {
     window.sessionStorage.setItem(DOOR_STORAGE_KEY, 'a');
-    const { container, mismatches } = await hydrate('/');
+    const { container, mismatches, prebuiltHeading } = await hydrate('/');
     await waitFor(() => expect(container.querySelector('[data-chapter="mvp-sprints"]')).not.toBeNull());
+    expect(container.querySelector('h1')).toBe(prebuiltHeading);
     expect(mismatches()).toEqual([]);
   });
 
@@ -102,6 +117,13 @@ describe('hydrating a prebuilt page', () => {
     setViewport(390, 844);
     const { container, mismatches } = await hydrate('/');
     await waitFor(() => expect(container.textContent).toContain('What would you like'));
+    expect(mismatches()).toEqual([]);
+  });
+
+  it('the split template catalogue hydrates its prebuilt content without replacing it', async () => {
+    const { container, mismatches, prebuiltHeading } = await hydrate('/templates');
+    expect(container.querySelector('h1')).toBe(prebuiltHeading);
+    expect(container.querySelector('[data-template="evergreen"]')).not.toBeNull();
     expect(mismatches()).toEqual([]);
   });
 });

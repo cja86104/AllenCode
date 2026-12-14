@@ -12,7 +12,6 @@ import DoorProvider from './door/DoorProvider.jsx';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import Services from './pages/Services';
-import Templates from './pages/Templates';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import CheckoutSuccess from './pages/CheckoutSuccess';
@@ -21,9 +20,12 @@ import RouteError from './pages/RouteError.jsx';
 import { useWorldPage } from './world/worldSwitch.js';
 import { useHydrated } from './ssr/useHydrated.js';
 
-// The home page is the Source to Screen experience. It loads on demand so its scenes and excerpts
-// add nothing to the bundle the inner pages download (spec section 9).
-const Home = lazy(() => import('./pages/Home.jsx'));
+// These pages are split from the shared shell. Load the initial prebuilt page before hydration;
+// lazy components still load on demand when reached by navigation.
+const loadHome = () => import('./pages/Home.jsx');
+const loadTemplates = () => import('./pages/Templates.jsx');
+const Home = lazy(loadHome);
+const Templates = lazy(loadTemplates);
 
 // The Code world prototype (docs/superpowers/plans/2026-11-10-code-world-prototype.md): unlinked,
 // noindex, outside the site's shell, and in its own chunk, so the site never downloads it.
@@ -93,13 +95,14 @@ function AppShell() {
 }
 
 /**
- * Every route the site serves, unchanged by the move to the data router. `HomePage` is the home
- * page's component: the browser passes the lazily loaded one (below); the build's server render
- * passes it imported directly (src/entry-server.jsx), so the page renders in one synchronous pass.
- * Both sit in the same Suspense boundary, so the HTML matches what the browser hydrates.
+ * Every route the site serves. The server and the browser's initial prebuilt route pass the actual
+ * page component; subsequent navigation can use the lazy component. The Suspense boundaries
+ * remain identical in the server and client trees.
  * @param {import('react').ComponentType} HomePage
+ * @param {import('react').ComponentType} TemplatesPage
+ * @returns {import('react-router-dom').RouteObject[]}
  */
-export function createRoutes(HomePage) {
+export function createRoutes(HomePage, TemplatesPage) {
   return [
     {
       element: <AppShell />,
@@ -118,7 +121,14 @@ export function createRoutes(HomePage) {
         { path: '/products', element: <Products /> },
         { path: '/products/:slug', element: <ProductDetail /> },
         { path: '/services', element: <Services /> },
-        { path: '/templates', element: <Templates /> },
+        {
+          path: '/templates',
+          element: (
+            <Suspense fallback={<div aria-hidden="true" className="min-h-screen" />}>
+              <TemplatesPage />
+            </Suspense>
+          ),
+        },
         { path: '/about', element: <About /> },
         { path: '/contact', element: <Contact /> },
         { path: '/checkout-success', element: <CheckoutSuccess /> },
@@ -128,11 +138,38 @@ export function createRoutes(HomePage) {
   ];
 }
 
-/** The routes the browser runs, with the home page loaded on demand. */
-export const routes = createRoutes(Home);
+/** The routes for an empty client-rendered shell and subsequent navigation. */
+export const routes = createRoutes(Home, Templates);
 
-export default function App() {
+/**
+ * Resolve a prebuilt page before hydrating it. A failed import is passed to the router's existing
+ * error boundary rather than fetching the same chunk again.
+ * @param {() => Promise<{default: import('react').ComponentType}>} load
+ * @returns {Promise<import('react').ComponentType>}
+ */
+async function resolvePage(load) {
+  try {
+    return (await load()).default;
+  } catch (error) {
+    return function RouteLoadFailure() { throw error; };
+  }
+}
+
+/**
+ * Hydrate with the initial route's module already resolved. In particular the remembered door
+ * cannot race a still-suspended home page during its first hydration.
+ * @param {string} pathname
+ */
+export async function loadInitialRoutes(pathname) {
+  const path = pathname.replace(/\/+$/, '').toLowerCase();
+  if (path === '') return createRoutes(await resolvePage(loadHome), Templates);
+  if (path === '/templates') return createRoutes(Home, await resolvePage(loadTemplates));
+  return routes;
+}
+
+/** @param {{initialRoutes?: import('react-router-dom').RouteObject[]}} props */
+export default function App({ initialRoutes = routes }) {
   // Created on first render, so the router starts from the address the page opened at.
-  const [router] = useState(() => createBrowserRouter(routes));
+  const [router] = useState(() => createBrowserRouter(initialRoutes));
   return <RouterProvider router={router} />;
 }

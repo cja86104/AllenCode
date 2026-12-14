@@ -39,6 +39,22 @@ test.describe('no page jumps as the world arrives', () => {
     });
   }
 
+  for (const width of [390, 1024, 1280, 1440]) {
+    test(`/templates at ${width}px: the plain catalogue stays stable when the display font arrives late`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      let delayed = false;
+      await page.route('**/instrument-serif-latin-400-italic-*.woff2', async (route) => {
+        delayed = true;
+        await new Promise((resolve) => setTimeout(resolve, 750));
+        await route.continue();
+      });
+      expect(await shiftOf(page, '/templates')).toBeLessThan(0.1);
+      expect(delayed).toBe(true);
+      expect(await page.evaluate(() => document.fonts.check('italic 84px "Instrument Serif"'))).toBe(true);
+      await expect(page.locator('canvas[data-world]')).toHaveCount(0);
+    });
+  }
+
   test('a visitor who prefers reduced motion gets no space held for a world that will not come', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await context.newPage();
