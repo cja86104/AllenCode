@@ -3,7 +3,7 @@
 // (spec section 7.5): a hold at the top, an eased scroll to the bottom, a hold, then a crossfade back
 // to the first frame so the loop has no jump. Frames are DevTools captures stepped one at a time, so
 // the motion is smooth however fast the machine is; the system ffmpeg encodes them.
-// Usage: npm --prefix templates/studio run build && node tools/previews/build.mjs && node tools/previews/record.mjs   (needs ffmpeg on PATH)
+// Usage: npm --prefix templates/studio run build && npm --prefix templates/hearth run build && node tools/previews/build.mjs && node tools/previews/record.mjs   (needs ffmpeg on PATH)
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -96,12 +96,12 @@ export async function recordPreviews(srcDir = 'tools/previews/src', framesDir = 
   try {
     for (const file of readdirSync(srcDir).filter((name) => name.endsWith('.html')).sort()) {
       const id = file.replace(/\.html$/, '');
-      if (id === 'studio' && srcDir === 'tools/previews/src') {
+      if ((id === 'studio' || id === 'hearth') && srcDir === 'tools/previews/src') {
         const { preview } = await import('vite');
-        const server = await preview({ root: resolve('templates/studio'), configFile: false, preview: { host: '127.0.0.1', port: 0 } });
+        const server = await preview({ root: resolve('templates', id), configFile: false, preview: { host: '127.0.0.1', port: 0 } });
         try {
           const address = server.httpServer.address();
-          if (!address || typeof address === 'string') throw new Error('Studio preview has no TCP address');
+          if (!address || typeof address === 'string') throw new Error(id + ' preview has no TCP address');
           await filmPage(browser, id, 'http://127.0.0.1:' + address.port, { framesDir, outDir });
         } finally {
           server.httpServer.close();

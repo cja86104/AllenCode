@@ -105,6 +105,20 @@ function TemplateCard({ template }) {
           ))}
         </div>
 
+        {template.inside && (
+          <details className="mt-5 border-y border-white/10">
+            <summary className="cursor-pointer py-3 text-sm font-semibold text-white/90 marker:text-ember hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember">
+              What’s inside
+            </summary>
+            <ul className="space-y-3 pb-4 pl-5 text-sm leading-relaxed text-white/75 list-disc marker:text-ember">
+              {template.inside.map(({ name, description }) => (
+                <li key={name}><strong className="text-white">{name}</strong> — {description}</li>
+              ))}
+            </ul>
+            {template.storageNote && <p className="pb-4 text-xs leading-relaxed text-white/65">{template.storageNote}</p>}
+          </details>
+        )}
+
         <div className="mt-auto flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between">
           <p className="mono flex items-center gap-2 text-[9px] uppercase tracking-[0.15em] text-white/60">
             {ready ? <CheckCircle2 size={12} className="text-emerald-300/80" aria-hidden="true" /> : <Layers3 size={12} aria-hidden="true" />}

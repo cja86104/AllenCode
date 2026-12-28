@@ -30,6 +30,19 @@ const renderTemplates = () =>
   );
 
 describe('Templates page', () => {
+  it('lists the five Hearth features and explains local storage', () => {
+    renderTemplates();
+    const card = screen.getByRole('heading', { name: 'Hearth - Family Home Page' }).closest('article');
+    if (!card) throw new Error('Missing Hearth card');
+    const details = within(card).getByText('What’s inside').closest('details');
+    if (!details) throw new Error('Missing feature disclosure');
+    expect(details.open).toBe(false);
+    expect([...details.querySelectorAll('strong')].map((label) => label.textContent)).toEqual([
+      'Family journal', 'Photo box', 'Family cookbook', 'Calendar', 'Family book',
+    ]);
+    expect(details.textContent).toContain('Changes stay in this browser');
+  });
+
   it('no template shows a price or a Buy button', () => {
     const { container } = renderTemplates();
     expect(container.textContent).not.toMatch(/\$\s?\d/);
