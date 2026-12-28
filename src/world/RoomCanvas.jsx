@@ -6,14 +6,21 @@ import { markWorldFailed } from './worldSwitch.js';
 
 /**
  * @typedef {{plans:number[][],profiles:number[][],placements:number[],parts:number[]}} RoomModel
- * @typedef {{name:string, geometry:RoomModel, vertex:string, fragment:string, selector:string,
+ * @typedef {{name:string, geometry:RoomModel|number[][], vertex:string, fragment:string, selector:string,
  * entries:readonly {slug:string}[], atlas?:()=>HTMLCanvasElement, vertices:number,
  * view:(width:number,aspect:number)=>[number,number,number], focus:(width:number)=>number,
  * position:(level:number)=>number, marker:string}} Room
  */
 // Expand Blender's shared floor plans once, preserving the instance order.
-/** @param {RoomModel} geometry */
+/** @param {RoomModel|number[][]} geometry */
 function roomModules(geometry) {
+  if(Array.isArray(geometry)){
+    const data=new Float32Array(geometry[0].length*9);
+    geometry.forEach((column,attribute)=>{
+      for(let i=0;i<column.length;i++) data[i*9+attribute]=column[i]/100000;
+    });
+    return data;
+  }
   const {plans,profiles,placements,parts} = geometry;
   const data = new Float32Array(parts.length*9);
   for(let i=0;i<parts.length;i++){

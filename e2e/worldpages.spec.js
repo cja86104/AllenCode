@@ -56,6 +56,9 @@ test('Products opens in the showroom and tracks every exhibit',async ({page})=>{
     const article=page.locator('article[data-product-card="'+slug+'"]');
     await article.evaluate(el=>el.scrollIntoView({block:'center'}));
     await expect(canvas(page)).toHaveAttribute('data-room-product',slug);
+    if(slug==='underfire-ai') await expect(article).toContainText('Practice job interviews');
+    if(slug==='founders-helm') await expect(article).toContainText('10 tools in one workspace');
+    if(slug==='crew-advisors') await expect(article).toContainText('Build an AI advisory board');
     await expect(article.getByRole('link',{name:'Open the showcase'})).toHaveAttribute('href','/products/'+slug);
   }
   await page.locator('[data-product-card="crew-advisors"] a').first().click();

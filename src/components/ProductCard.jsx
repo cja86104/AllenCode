@@ -53,6 +53,16 @@ function CardMedia({ product, index }) {
  * @param {{ product: import('../data/catalog.js').Product, index: number, showroom?:boolean }} props
  */
 export default function ProductCard({ product, index, showroom = false }) {
+  let tagline = product.tagline;
+  if (showroom && product.slug === 'underfire-ai') {
+    tagline = 'Practice job interviews with AI interviewers, negotiate salary and get feedback on your answers.';
+  }
+  if (showroom && product.slug === 'founders-helm' && product.modules) {
+    tagline = `${product.modules.length} tools in one workspace for founders and business owners. Manage contacts, build landing pages, track projects and send invoices.`;
+  }
+  if (showroom && product.slug === 'crew-advisors') {
+    tagline = 'Build an AI advisory board for sales, marketing, mergers and acquisitions, finance, operations, copywriting and PR. Each advisor remembers your business and past decisions.';
+  }
   const isPrivate = product.status === 'private';
   const isComingSoon = product.status === 'coming-soon';
   const isLive = product.status === 'live';
@@ -78,7 +88,7 @@ export default function ProductCard({ product, index, showroom = false }) {
         <div className="flex flex-1 flex-col p-7">
           <p className="mono text-[10px] uppercase tracking-[0.25em] text-ember">{product.category}</p>
           <h2 className={`${DISPLAY} mt-3 text-3xl sm:text-4xl`}>{product.name}</h2>
-          <p className="mt-3 text-white/65">{product.tagline}</p>
+          <p className="mt-3 text-white/65">{tagline}</p>
           <div className="mt-auto flex flex-wrap items-center gap-5 pt-6">
             <Link
               to={`/products/${product.slug}`}

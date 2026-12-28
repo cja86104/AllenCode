@@ -228,6 +228,7 @@ html[data-likely-world] [data-path-chip] {
 }
 @media(max-width:959px){
   [data-likely-world] [data-products] {padding-top:26svh}
+  [data-likely-world] [data-products] .grid {gap:43svh}
 }
 /* Reserve the reading column before the Services room loads. */
 html[data-likely-world] [data-services] [data-service] > div { grid-template-columns: 1fr; gap: 1.5rem; }
