@@ -97,7 +97,7 @@ export const RIDGE_SHADER = `  float slope = smoothstep(4.0, 6.0, vOffRoad) * sm
   vec3 normal = normalize(cross(dFdx(point),dFdy(point)));
   float silver = max(0.0,dot(normal,${MOON}));
   rock = mix(rock,vec3(.51,.75,.96),silver*.74);
-  float ridge = slope * (0.085 + 0.21 * silver + 0.46 * line + 0.22 * contours);
+  float ridge = smoothstep(uClearance * 1.8 - 8., uClearance * 1.8, vDepth) * slope * (0.085 + 0.21 * silver + 0.46 * line + 0.22 * contours);
   color += (rock + uFlash*vec3(.22,.32,.44)*(.4+silver)) * ridge;`;
 
 /** The span occupies the tail of the terrain buffer, even after a partial cut.
@@ -260,6 +260,7 @@ uniform float uFlash;
 uniform float uFogNear;
 uniform float uFogFar;
 uniform float uShown;
+uniform float uClearance;
 uniform vec3 uRipples[${RIPPLE_MAX}];
 out vec4 outColor;
 

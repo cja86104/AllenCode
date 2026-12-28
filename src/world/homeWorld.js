@@ -281,6 +281,7 @@ export function createHomeWorld({ renderer, atlas, tier, canvas, scrim, surround
       canvas.style.opacity = shown.toFixed(3);
       groundShown = rippleStrength;
       surroundings?.frame({ camera, now, aspect: viewport.width / viewport.height, shown: rippleStrength,
+        clearance: state?.track.clearanceAt(y) ?? 0,
         flyby: road?.door === 'a' ? crossing(sections,y) : 0,
         reading: !!road && readingCityChapter(sections, y, viewport.height) });
       // While a flight plays at a stop, it is dimmed behind the stop's words (2026-11-26, `wordsRect.js`).

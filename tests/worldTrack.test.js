@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildTrack, measureSections } from '../src/world/worldTrack.js';
 import { landmarkRect } from '../src/world/landmark.js';
+import { facade } from '../src/world/places.js';
 import { distanceAlongRoad, EYE_HEIGHT, ROAD_SHAPE, roadAt, roadStepFor } from '../src/world/roadLayout.js';
 import { routeFor } from '../src/world/route.js';
 import { restPose } from '../src/world/restPose.js';
@@ -68,6 +69,41 @@ function page(viewport, onRoute = route) {
 const distance = (/** @type {number[]} */ a, /** @type {number[]} */ b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 describe('buildTrack: the camera follows the page (Code World R2)', () => {
+  for (const door of /** @type {const} */ (['a','b'])) {
+    it(`keeps the portrait camera clear and the title aligned at each building on road ${door}`, () => {
+      const route = routeFor(door);
+      if (!route.road) throw new Error('Missing road');
+      const { layout } = route.road;
+      for (const viewport of [{width:320,height:568},{width:390,height:844},{width:430,height:932}]) {
+        const sections = page(viewport,route);
+        for (const section of sections) {
+          if (!section.box || section.stopId === 'your-idea') continue;
+          const w = viewport.width * (section.stopId === layout.landmarks[0].stopId ? .63 : .72);
+          section.building = true;
+          section.box = {x:viewport.width*.435-w/2,y:viewport.height/2-w/3.2,w,h:w/1.6};
+        }
+        const track = buildTrack(route, sections, viewport);
+        const desktop = buildTrack(route, sections, {width:1440,height:900});
+        for (const section of sections) {
+          const y = (section.from+section.to)/2;
+          expect(desktop.clearanceAt(y)).toBe(0);
+          if (!section.building || !section.box) {
+            expect(track.clearanceAt(y)).toBe(0);
+            continue;
+          }
+          const landmark = layout.landmarks.find(l=>l.stopId===section.stopId);
+          if (!landmark) throw new Error(section.stopId);
+          const camera = track.cameraAt(y);
+          expect(distance(camera.eye,camera.target)).toBeCloseTo(10);
+          expect(track.clearanceAt(y)).toBeGreaterThan(10);
+          expect(track.clearanceAt(section.from - viewport.height*.6)).toBe(0);
+          const rect = landmarkRect(camera,viewport,facade(layout,landmark));
+          expect(rect.left).toBeCloseTo(section.box.x,2);
+          expect(rect.width).toBeCloseTo(section.box.w,2);
+        }
+      }
+    });
+  }
   for (const viewport of VIEWPORTS) {
     const sections = page(viewport);
     const track = buildTrack(route, sections, viewport);

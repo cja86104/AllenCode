@@ -204,6 +204,7 @@ function createGroundLayer(gl) {
     fogNear: gl.getUniformLocation(program, 'uFogNear'),
     fogFar: gl.getUniformLocation(program, 'uFogFar'),
     shown: gl.getUniformLocation(program, 'uShown'),
+    clearance: gl.getUniformLocation(program, 'uClearance'),
     ripples: gl.getUniformLocation(program, 'uRipples'),
   };
   const vao = gl.createVertexArray();
@@ -255,7 +256,7 @@ function createGroundLayer(gl) {
      * @param {{ viewProjection: Float32Array, fogNear: number, fogFar: number, camera: { eye: [number, number, number], target: [number, number, number], fov: number }, time: number, width: number, height: number }} frame
      * @param {number} shown @param {ReadonlyArray<{ x: number, z: number, age: number }>} lit
      */
-    draw({ viewProjection, fogNear, fogFar, camera, time, width, height }, shown, lit, reading = false, flyby = 0) {
+    draw({ viewProjection, fogNear, fogFar, camera, time, width, height }, shown, lit, reading = false, flyby = 0, clearance = 0) {
       if (count === 0 || shown <= 0) return;
       // The mist's band, first: the camera's basis, for its ray through each pixel.
       const fx = camera.target[0] - camera.eye[0];
@@ -281,7 +282,7 @@ function createGroundLayer(gl) {
       gl.uniform1f(b.fogFar, fogFar);
       gl.bindVertexArray(bandVao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      city?.draw(viewProjection, camera.eye, time, shown, reading,weather[0]);
+      city?.draw(viewProjection, camera.eye, time, shown, reading,weather[0],clearance);
       if (flyby > 0) {
         aircraft ??= createAircraft(gl,compile);
         aircraft.draw(flyby,width/height,time);
@@ -296,6 +297,7 @@ function createGroundLayer(gl) {
       gl.uniform1f(u.fogNear, fogNear);
       gl.uniform1f(u.fogFar, fogFar);
       gl.uniform1f(u.shown, shown);
+      gl.uniform1f(u.clearance, clearance);
       gl.uniform1f(u.time, time);
       gl.uniform1f(u.flash,weather[0]);
       gl.uniform3fv(u.ripples, ripples);
@@ -343,6 +345,7 @@ export function createSurroundings({ tier, renderer, canvas }) {
   const shown = 1;
   let reading = false;
   let flyby = 0;
+  let clearance = 0;
   /** @param {PointerEvent} event */
   const move = (event) => {
     if (event.pointerType !== 'mouse') return;
@@ -392,12 +395,13 @@ export function createSurroundings({ tier, renderer, canvas }) {
     },
     /**
      * Each frame: traces a moved mouse to the ground and keeps the ripple trail.
-     * @param {{ camera: { eye: [number, number, number], target: [number, number, number], fov: number }, now: number, aspect: number, shown: number, reading?: boolean, flyby?: number }} frame
+     * @param {{ camera: { eye: [number, number, number], target: [number, number, number], fov: number }, now: number, aspect: number, shown: number, reading?: boolean, flyby?: number, clearance?: number }} frame
      */
-    frame({ camera, now, aspect, shown: visible, reading: atStop = false, flyby: pass = 0 }) {
+    frame({ camera, now, aspect, shown: visible, reading: atStop = false, flyby: pass = 0, clearance: distance = 0 }) {
       // The landscape is visible from the first frame. Only ripples wait for the intro.
       reading = atStop;
       flyby = pass;
+      clearance = distance;
       if (pointer.moved && roads && visible > 0) {
         pointer.moved = false;
         const hit = traceGround(roads, camera.eye, rayThrough(camera, aspect, pointer.x, pointer.y), FOG_FAR);
@@ -408,7 +412,7 @@ export function createSurroundings({ tier, renderer, canvas }) {
     },
     /** The ground and its ripples, beneath the glyphs (the renderer's `underlay`). @param {{ viewProjection: Float32Array, fogNear: number, fogFar: number, camera: { eye: [number, number, number], target: [number, number, number], fov: number }, time: number, width: number, height: number }} frame */
     underlay(frame) {
-      ground.draw(frame, shown, lit, reading, flyby);
+      ground.draw(frame, shown, lit, reading, flyby, clearance);
     },
     /** Far code sinks into the mist's colour as it fades (the renderer's `haze`). */
     haze: { color: /** @type {[number, number, number]} */ ([...MIST.color]), tint: MIST.tint },

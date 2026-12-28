@@ -26,6 +26,7 @@ import { ROAD_PATHS } from './shapes.js';
 const COMMITS_EYE = -6;
 const COMMITS_LOOK = 10;
 const COMMITS_LOOK_Y = 0.8;
+const FACADE_DISTANCE = 10;
 /** The road's field of view, in degrees. */
 const ROAD_FOV = 52;
 /** How many keys the opening is sampled into, so the eye follows the road's centre line closely. */
@@ -204,7 +205,15 @@ export function buildTrack(route, sections, viewport) {
   function restFor(section) {
     if (!layout || !route.road) return null;
     const landmark = layout.landmarks.find((l) => l.stopId === section.stopId);
-    if (landmark && section.box) return restPose(section.building ? facade(layout,landmark) : landmark, section.box, viewport);
+    if (landmark && section.box) {
+      if (!section.building) return restPose(landmark, section.box, viewport);
+      const face = facade(layout,landmark);
+      // Match the measured title without retreating through the roadside scenery on tall phones.
+      if (aspect >= 1) return restPose(face, section.box, viewport);
+      const halfAngle = Math.atan(viewport.height * face.width / (2 * FACADE_DISTANCE * section.box.w));
+      const fov = Math.max(52, halfAngle * 360 / Math.PI);
+      return restPose(face, section.box, viewport, fov);
+    }
     const index = route.road.stops.findIndex((s) => s.id === section.stopId);
     // How I work's commits and a stop of words (done for you, W3) rest on the road, looking down it.
     const kind = index < 0 ? null : route.road.stops[index].kind;
@@ -231,6 +240,20 @@ export function buildTrack(route, sections, viewport) {
     keys,
     progressAt,
     fadeAt,
+    // Fade intervening scenery over the last half-screen of the turn, reversing on departure.
+    clearanceAt(/** @type {number} */ scrollY) {
+      if (aspect >= 1) return 0;
+      const pad = viewport.height * .55;
+      for (const section of sections) {
+        if (!section.building) continue;
+        const gap = Math.max(section.from - scrollY, scrollY - section.to, 0);
+        if (gap >= pad) continue;
+        const t = 1 - gap / pad;
+        // Include the building depth so trees cannot poke through its roof.
+        return (FACADE_DISTANCE + 8) * t * t * (3 - 2*t);
+      }
+      return 0;
+    },
     /** The camera for a scroll position, as drawn (already framed). @param {number} scrollY */
     cameraAt: (/** @type {number} */ scrollY) => (keys.length > 1 ? cameraOnKeys(progressAt(scrollY), keys) : EMPTY_FILE),
     /** The section a scroll position is in, or null on the road between sections. @param {number} scrollY */

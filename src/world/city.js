@@ -92,6 +92,7 @@ in float id;
 in float elevation;
 in float distanceXZ;
 uniform float farEdge;
+uniform float clearance;
 uniform float flash;
 uniform float time;
 uniform float shown;
@@ -103,7 +104,9 @@ out vec4 color;
 void main(){
   vec2 uv = panel.xy;
   vec2 edge = min(uv,panel.zw-uv);
-  float fade = (1.-smoothstep(14.,farEdge,distanceXZ))*shown*smoothstep(-1.,3.,elevation);
+  // Keep the facade, its reflection and its own lighting. Clear only intervening scenery.
+  float scenery = smoothstep(clearance-5.,clearance,1./gl_FragCoord.w);
+  float fade = scenery*(1.-smoothstep(14.,farEdge,distanceXZ))*shown*smoothstep(-1.,3.,elevation);
   vec3 normal = normalize(cross(dFdx(toEye),dFdy(toEye)));
   vec3 view = normalize(toEye);
   float moon = max(0.,dot(normal,${MOON}));
@@ -135,7 +138,8 @@ void main(){
       float ink = texture(atlas,(tile+vec2(fract(cell.x),1.-fract(cell.y)))/grid).a;
       light += gold*ink*(.62+.28*cos(time*.0015+key));
     }
-    float a = shown*(1.-smoothstep(14.,farEdge,distanceXZ))*smoothstep(0.,1.2,uv.y);
+    // Trees are visible through open gables farther back than the roadside towers.
+    float a = smoothstep(clearance*1.6-6.,clearance*1.6,1./gl_FragCoord.w)*shown*(1.-smoothstep(14.,farEdge,distanceXZ))*smoothstep(0.,1.2,uv.y);
     color = vec4(light*a,a*.95);
     return;
   }
@@ -207,7 +211,7 @@ void main(){
     vec3 hue = id > -1.5 ? vec3(.41,.72,.97) : vec3(1.,.57,.2);
     float wave = .5+.5*cos(elevation*1.9-time*.002);
     vec3 glow = mix(hue,vec3(1.,.38,.045),hot);
-    float a = shown*(1.-smoothstep(25.,46.,distanceXZ))*smoothstep(-.6,.4,elevation);
+    float a = scenery*shown*(1.-smoothstep(25.,46.,distanceXZ))*smoothstep(-.6,.4,elevation);
     color = vec4((vec3(.036,.054,.082)+glow*(.1+.15*wave+rim*.55+hot*(.3+.4*wave)))*a,a);
     return;
   }
@@ -258,7 +262,7 @@ export function createCity(gl, atlas, chars, compact, compile) {
   /** @param {string} key */
   const uniform = key => gl.getUniformLocation(program,key);
   const selected = uniform('selected'), built = uniform('built');
-  const storm = uniform('flash');
+  const storm = uniform('flash'), clearance = uniform('clearance');
   let progress = 0;
   /** @type {HTMLTextAreaElement | null} */
   let idea = null;
@@ -295,7 +299,7 @@ export function createCity(gl, atlas, chars, compact, compile) {
     },
     reset(){ count = 0; },
     /** @param {Float32Array} projection @param {number[]} position @param {number} now @param {number} amount */
-    draw(projection,position,now,amount,reading = false,flash = 0){
+    draw(projection,position,now,amount,reading = false,flash = 0,clear = 0){
       if (!count) return;
       gl.useProgram(program);
       gl.uniform1f(selected,gatewayFrame(projection));
@@ -303,6 +307,7 @@ export function createCity(gl, atlas, chars, compact, compile) {
       gl.uniform3fv(eye,position);
       gl.uniform1f(time,now);
       gl.uniform1f(storm,flash);
+      gl.uniform1f(clearance,clear);
       if (reading && !idea?.isConnected) idea = document.querySelector('#your-idea textarea');
       const goal = Math.min(6,(idea?.value.trim().length ?? 0)*.24);
       progress += (goal-progress)*(1-Math.exp(-Math.max(0,now-last)/280));
