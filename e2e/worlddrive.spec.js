@@ -35,9 +35,9 @@ test.describe('the drive between pages', () => {
     await canvas(page).and(page.locator('[data-ready="true"]')).waitFor();
     await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:about');
     await recordDrives(page);
-    await navTo(page, 'Templates');
-    await expect(page).toHaveURL(/\/templates$/);
-    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:templates');
+    await navTo(page, 'Contact');
+    await expect(page).toHaveURL(/\/contact$/);
+    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:contact');
     await expect.poll(() => drives(page), { timeout: 4000 }).toEqual(['out', 'in', null]);
     // It ends on the stretch's own camera: at the top of the page, the stretch's start.
     await expect(canvas(page)).toHaveAttribute('data-stretch-progress', '0.00');

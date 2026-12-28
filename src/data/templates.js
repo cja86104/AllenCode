@@ -91,7 +91,7 @@ export const templates = [
     name: 'Studio — Agency Site',
     category: 'Agency Site',
     price: 89,
-    tags: ['Next.js', 'Tailwind', 'Framer Motion'],
+    tags: ['React', 'Vite', 'TypeScript', 'Canvas'],
     image: '/images/templates/template-studio.svg',
     status: 'concept',
     previewVideo: '/media/templates/studio.mp4',

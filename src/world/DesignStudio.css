@@ -1,0 +1,19 @@
+.studio-room {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+.studio-room canvas {width:100%;height:100%}
+.studio-room::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,#0c0908fc,#0c0908ed 33%,#0c090890 49%,transparent 65%),
+             linear-gradient(0deg,#080509aa,transparent 26%,transparent 80%,#08050988);
+}
+.studio-room ~ div [data-template] {background:#15110fee;border-color:#deb48244}
+@media(max-width:959px){
+  .studio-room::after {background:linear-gradient(0deg,#0c0908 50%,transparent 71%,#08050966)}
+  .studio-room ~ div [data-studio] header,
+  .studio-room ~ div [data-studio] section > div:not([data-designs]) {background:#0c0908f5}
+}

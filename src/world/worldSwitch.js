@@ -94,19 +94,20 @@ const subscribeFailure = (listener) => {
 };
 
 /** The inner pages with a stretch of road (Code World W5a; `stretches.js` says what each shows). */
-const STRETCH_PAGES = new Set(['/templates', '/about', '/contact', ...products.map((p) => `/products/${p.slug}`)]);
+const STRETCH_PAGES = new Set(['/about', '/contact', ...products.map((p) => `/products/${p.slug}`)]);
 
 /**
  * Which page of the world a path is, with the world on (Code World W5a): the home page's journey, or
- * an inner page's stretch: Services and Products open directly in their rooms. Other pages have a stretch since W7 (2026-11-17), checkout success and
+ * an inner page's stretch: Services, Templates and Products open directly in their rooms. Other pages have a stretch since W7 (2026-11-17), checkout success and
  * the 404 page (any unknown address) included; none for an unknown product, which goes on to Products.
  * @param {{ on: boolean, pathname: string }} state
- * @returns {'home' | 'engineering' | 'showroom' | 'stretch' | null}
+ * @returns {'home' | 'engineering' | 'showroom' | 'studio' | 'stretch' | null}
  */
 export function worldPageFrom({ on, pathname }) {
   if (!on) return null;
   if (pathname === '/') return 'home';
   const path = pathname.replace(/\/+$/, '');
+  if (path === '/templates') return 'studio';
   if (path === '/products') return 'showroom';
   if (path === '/services') return 'engineering';
   if (STRETCH_PAGES.has(path)) return 'stretch';
@@ -117,7 +118,7 @@ export function worldPageFrom({ on, pathname }) {
  * Which page of the world this is right now (`worldPageFrom`), with the world on when the switch is
  * on, the browser has WebGL2, the visitor has not asked for reduced motion, and the world has not
  * failed. Read by the shell: which layer to mount, and whether the page opens on a stretch.
- * @returns {'home' | 'engineering' | 'showroom' | 'stretch' | null}
+ * @returns {'home' | 'engineering' | 'showroom' | 'studio' | 'stretch' | null}
  */
 export function useWorldPage() {
   const switchedOn = useWorldMode();

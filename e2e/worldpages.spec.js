@@ -10,7 +10,6 @@ import { canvas, scrollTo } from './world.js';
 
 const STRETCHES = /** @type {const} */ ([
   ['/products/underfire-ai', 'product:underfire-ai'],
-  ['/templates', 'templates'],
   ['/about', 'about'],
   ['/contact', 'contact'],
   // W7 (Chris, 2026-11-17: "Their own word road"): checkout success, and the 404 page for any unknown address.
@@ -45,6 +44,40 @@ const headlineOpacity = (page) =>
     for (let node = /** @type {Element | null} */ (el); node; node = node.parentElement) shown *= Number(getComputedStyle(node).opacity);
     return shown;
   });
+
+test('Templates opens in the studio and follows filtered models',async ({page})=>{
+  await page.goto('/templates?world=1');
+  await expect(canvas(page)).toHaveAttribute('data-page','studio');
+  await expect(canvas(page)).toHaveAttribute('data-room-template','ignite');
+  await expect(page.locator('[data-world-stretch]')).toHaveCount(0);
+  await expect(page.locator('main h1')).toBeInViewport();
+  const filters=page.getByRole('group',{name:'Filter templates'});
+  await filters.getByRole('button',{name:'Restaurant'}).click();
+  await expect(canvas(page)).toHaveAttribute('data-room-template','copper-thistle');
+  await expect(page.locator('article[data-template]')).toHaveCount(1);
+  await filters.getByRole('button',{name:'Events'}).click();
+  await expect(canvas(page)).toHaveAttribute('data-room-template','vow');
+  await page.locator('[data-template="gather"]').evaluate(el=>el.scrollIntoView({block:'center'}));
+  await expect(canvas(page)).toHaveAttribute('data-room-template','gather');
+});
+
+test('Templates uses tap to play and pause on touch screens',async ({browser})=>{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  try {
+    await page.goto('/templates?world=1');
+    await expect(canvas(page)).toHaveAttribute('data-room-template','ignite');
+    await page.getByRole('button',{name:'Restaurant',exact:true}).tap();
+    const preview=page.locator('article[data-template="copper-thistle"] button');
+    await preview.scrollIntoViewIfNeeded();
+    await expect(preview).toHaveAccessibleName(/Hover or tap/);
+    await preview.tap();
+    await expect(preview).toHaveAttribute('aria-pressed','true');
+    await preview.tap();
+    await expect(preview).toHaveAttribute('aria-pressed','false');
+  } finally {
+    await page.close();
+  }
+});
 
 test('Products opens in the showroom and tracks every exhibit',async ({page})=>{
   await page.goto('/products?world=1');
@@ -149,7 +182,7 @@ test.describe('each inner page’s stretch (Code World W5a)', () => {
   });
 
   test('switched off, no page has a stretch, and every headline reads', async ({ page }) => {
-    for (const [path] of [...STRETCHES, ['/services'], ['/products']]) {
+    for (const [path] of [...STRETCHES, ['/services'], ['/products'], ['/templates']]) {
       await page.goto(`${path}?world=0`);
       await expect(page.locator('main h1').first()).toBeVisible();
       await expect(page.locator('[data-world-stretch]')).toHaveCount(0);

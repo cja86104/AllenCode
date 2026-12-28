@@ -9,7 +9,7 @@ import { markWorldFailed } from './worldSwitch.js';
  * @typedef {{name:string, geometry:RoomModel|number[][], vertex:string, fragment:string, selector:string,
  * entries:readonly {slug:string}[], atlas?:()=>HTMLCanvasElement, vertices:number,
  * view:(width:number,aspect:number)=>[number,number,number], focus:(width:number)=>number,
- * position:(level:number)=>number, marker:string}} Room
+ * position:(level:number)=>number, marker:string, filterKey?:string}} Room
  */
 // Expand Blender's shared floor plans once, preserving the instance order.
 /** @param {RoomModel|number[][]} geometry */
@@ -43,8 +43,15 @@ function mount(canvas,room) {
   function schedule(){ if(!frame) frame=requestAnimationFrame(draw); }
   /** @type {()=>void} */
   let draw;
-  const cards = Array.from(document.querySelectorAll(room.selector));
+  let cards = Array.from(document.querySelectorAll(room.selector));
+  const observer = room.filterKey ? new MutationObserver(()=>{
+    cards = Array.from(document.querySelectorAll(room.selector));
+    schedule();
+  }) : null;
+  const main = document.getElementById('main');
+  if(main && observer) observer.observe(main,{childList:true,subtree:true});
   function dispose() {
+    observer?.disconnect();
     cancelAnimationFrame(frame);
     window.removeEventListener('resize',schedule);
     window.removeEventListener('scroll',schedule);
@@ -98,6 +105,7 @@ function mount(canvas,room) {
       }
       const centers = cards.map(card => {
         const box = card.getBoundingClientRect();
+        if(room.filterKey && w<960) return box.top-h*.45;
         return box.top + box.height/2 - h*room.focus(w);
       });
       let level=0;
@@ -107,11 +115,15 @@ function mount(canvas,room) {
       }
       const aspect=w/h;
       gl.uniform4f(view,aspect,...room.view(w,aspect));
-      gl.uniform1f(progress,room.position(level)/(entries.length-1));
+      const index=Math.round(level);
+      const selected=room.filterKey ? cards[index]?.getAttribute(room.filterKey) : entries[index].slug;
+      const entry=room.filterKey ? Math.max(0,entries.findIndex(e=>e.slug===selected)) : index;
+      const value=room.filterKey ? entry+Math.max(-.4999,Math.min(.4999,level-index)) : room.position(level)/(entries.length-1);
+      gl.uniform1f(progress,value);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.drawArraysInstanced(gl.TRIANGLES,0,room.vertices,modules.length/9);
       canvas.dataset.ready='true';
-      canvas.dataset[room.marker]=entries[Math.round(level)].slug;
+      canvas.dataset[room.marker]=entries[entry].slug;
     };
     canvas.addEventListener('webglcontextlost',markWorldFailed);
     window.addEventListener('scroll',schedule,{passive:true});

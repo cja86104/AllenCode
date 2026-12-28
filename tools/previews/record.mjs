@@ -3,7 +3,7 @@
 // (spec section 7.5): a hold at the top, an eased scroll to the bottom, a hold, then a crossfade back
 // to the first frame so the loop has no jump. Frames are DevTools captures stepped one at a time, so
 // the motion is smooth however fast the machine is; the system ffmpeg encodes them.
-// Usage: node tools/previews/build.mjs && node tools/previews/record.mjs   (needs ffmpeg on PATH)
+// Usage: npm --prefix templates/studio run build && node tools/previews/build.mjs && node tools/previews/record.mjs   (needs ffmpeg on PATH)
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -50,6 +50,8 @@ export async function filmPage(browser, id, url, { framesDir = 'tools/previews/o
   const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1 });
   await page.goto(url, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
+  // Frame stepping supplies the easing, independent of the browser's animation clock.
+  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important }' });
   // Scroll through once so every lazily loaded image is in before filming starts.
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight) {
@@ -94,7 +96,19 @@ export async function recordPreviews(srcDir = 'tools/previews/src', framesDir = 
   try {
     for (const file of readdirSync(srcDir).filter((name) => name.endsWith('.html')).sort()) {
       const id = file.replace(/\.html$/, '');
-      await filmPage(browser, id, pathToFileURL(resolve(srcDir, file)).href, { framesDir, outDir });
+      if (id === 'studio' && srcDir === 'tools/previews/src') {
+        const { preview } = await import('vite');
+        const server = await preview({ root: resolve('templates/studio'), configFile: false, preview: { host: '127.0.0.1', port: 0 } });
+        try {
+          const address = server.httpServer.address();
+          if (!address || typeof address === 'string') throw new Error('Studio preview has no TCP address');
+          await filmPage(browser, id, 'http://127.0.0.1:' + address.port, { framesDir, outDir });
+        } finally {
+          server.httpServer.close();
+        }
+      } else {
+        await filmPage(browser, id, pathToFileURL(resolve(srcDir, file)).href, { framesDir, outDir });
+      }
     }
   } finally {
     await browser.close();

@@ -1,4 +1,5 @@
 // @ts-check
+import layout from './studioLayout.js';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, CheckCircle2, ExternalLink, Layers3, Pause, Play } from 'lucide-react';
@@ -52,7 +53,8 @@ function TemplateCard({ template }) {
         className="relative overflow-hidden border-b border-white/10 bg-black"
         onPointerEnter={(event) => {
           // Touch devices should never start a preview just because a pointer entered.
-          if (event.pointerType === 'mouse' || event.pointerType === 'pen') setIsHovered(true);
+          if ((event.pointerType === 'mouse' || event.pointerType === 'pen') &&
+              window.matchMedia('(any-hover: hover)').matches) setIsHovered(true);
         }}
         onPointerLeave={(event) => {
           if (event.pointerType === 'mouse' || event.pointerType === 'pen') setIsHovered(false);
@@ -151,7 +153,8 @@ export default function Templates() {
 
   return (
     <div className="px-5 pb-28 sm:px-8 lg:px-10">
-      <div className="mx-auto max-w-[1440px]">
+      <style>{layout}</style>
+      <div data-studio className="mx-auto max-w-[1440px]">
         <header className="pb-12 pt-32 lg:pb-16 lg:pt-36">
           <p aria-hidden="true" className="mono text-[11px] tracking-widest text-white/55">
             <span className="text-ember">~/</span>allencode/templates<span className="gate-cursor" />
@@ -211,7 +214,7 @@ export default function Templates() {
             ))}
           </div>
 
-          <div className="mt-7 grid items-stretch gap-5 md:grid-cols-2 2xl:grid-cols-3 2xl:gap-6">
+          <div data-designs className="mt-7 grid items-stretch gap-5 md:grid-cols-2 2xl:grid-cols-3 2xl:gap-6">
             {filtered.map((template, index) => (
               <Reveal key={template.id} delay={(index % 3) * 0.045} instant={index < 2}>
                 <TemplateCard template={template} />
