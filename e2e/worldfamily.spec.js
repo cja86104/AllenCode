@@ -50,7 +50,12 @@ test('Hearth opens its family book details', async ({page})=>{
   test.setTimeout(60000);
   await open(page);
   await takeFamily(page);
+  const welcome = page.locator('[data-template-welcome]');
+  await welcome.scrollIntoViewIfNeeded();
+  await expect(welcome.getByRole('heading')).toBeInViewport();
+  await expect(welcome.getByRole('link')).toHaveAttribute('href','mailto:chris@allencodeco.com');
   await details(page,'hearth');
+  await expect(welcome).not.toBeInViewport();
 });
 
 test('each template opens its story and links by keyboard',async ({page})=>{

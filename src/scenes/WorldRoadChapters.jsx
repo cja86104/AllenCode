@@ -14,6 +14,7 @@ import IdeaSketch from './IdeaSketch.jsx';
 import { businessRoadStops, familyRoadStops } from '../world/roads.js';
 
 // Fetch the expanded stories only when the family road mounts.
+const Welcome = lazy(() => import('./TemplateWelcome.jsx'));
 const RoadTemplate = lazy(() => import('../content/roadStories.js').then(({ roadStories }) => ({
   /** @param {{template: (typeof templates)[number]}} props */
   default: ({ template }) => <TemplateText template={template} story={roadStories[template.id]} />,
@@ -81,7 +82,9 @@ export default function WorldRoadChapters({ door, includeDrafts }) {
         if (!chapter) return null;
         return (
           <div key={stop.id}>
-            <div aria-hidden="true" style={{ height: ROAD_BEFORE[door] }} />
+            <div aria-hidden={stop.id !== 'hearth'} style={{ height: ROAD_BEFORE[door] }}>
+              {stop.id === 'hearth' && <Suspense fallback={null}><Welcome /></Suspense>}
+            </div>
             <div data-world-segment="rest" data-world-stop={stop.id}>
               {chapter}
             </div>

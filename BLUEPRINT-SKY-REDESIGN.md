@@ -71,6 +71,7 @@
 | Portrait checkpoint sightlines (2026-12-28) | Both roads cap portrait camera distance at 10 units, widen the lens and fade nearby scenery during the turn. First phone stops frame at 63vw and others at 72vw. Code building and desktop framing unchanged. | npm run verify passed (734 tests), 6 focused Chromium tests passed. Reviewed 20 stops in emulated iPhone WebKit. Physical device and full browser suite unverified. |
 | First approaches (2026-12-28) | First stops 23 and 31 units beyond branch ends, portrait framing 56vw and 52vw. Preserve landmark detail within road budgets. Omit the near bridge pylon only. | npm run verify passed (734 tests), 5 Chromium checks passed. Both first stops reviewed in iPhone 13 WebKit emulation. Physical phone unverified. |
 | Mobile Services and template stories (2026-12-28) | Mobile 3D Services reveals the room between cards. Ember Chapters, white opening line. Seven template facades show full names and open detailed descriptions loaded on the family road. | npm run verify passed (734 tests, home 15.72 kB). Five Chromium checks passed. iPhone 13 WebKit checked service gaps, colors, Chapters and Hearth taps at rest. Physical phone unverified. |
+| Template road welcome (2026-12-28) | Personal welcome and email on the existing approach before Hearth. All seven buildings retained. | npm run verify passed, two focused Chromium tests passed. Emulated iPhone WebKit checked link tap target and Hearth details. Physical phone unverified. |
 
 ## Session rules (replace the unavailable `blueprint-guardian` agent)
 

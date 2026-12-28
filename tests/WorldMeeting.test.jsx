@@ -119,7 +119,8 @@ describe('the page between stops (Chris, 2026-11-16: the business road three tim
       expect(rests.length).toBeGreaterThan(4);
       for (const rest of rests) {
         const before = /** @type {HTMLElement} */ (rest.previousElementSibling);
-        expect(before.getAttribute('aria-hidden')).toBe('true');
+        // The approach to Hearth contains Chris's welcome and an accessible email link.
+        expect(before.getAttribute('aria-hidden')).toBe(rest.getAttribute('data-world-stop') === 'hearth' ? 'false' : 'true');
         // jsdom keeps three decimals of a length; the page itself holds the exact 80 × 32 / 14.
         expect(before.style.height.endsWith('vh'), String(rest.getAttribute('data-world-stop'))).toBe(true);
         expect(parseFloat(before.style.height), String(rest.getAttribute('data-world-stop'))).toBeCloseTo(height, 3);
