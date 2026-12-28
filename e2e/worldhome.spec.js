@@ -45,16 +45,16 @@ async function forkMiddle(page) {
   });
 }
 
-test('the plain site is the default; its prebuilt HTML knows nothing of the 3D world', async ({ page, request }) => {
+test('the 3D world is the default; its prebuilt HTML knows nothing of it, and the switch gives the plain site', async ({ page, request }) => {
   const body = await (await request.get('/')).text();
   expect(body).not.toContain('data-world');
   await page.goto('/');
   const toggle = page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: '3D version' });
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
+  await toggle.click();
   await expect(page.locator('[data-path-bar]')).toBeVisible();
   await expect(page.locator('canvas[data-world]')).toHaveCount(0);
-  await toggle.click();
-  await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
   await page.goto('/?world=0');
   await expect(page.locator('[data-chapter="gate"]')).toHaveCount(1);
   await expect(page.locator('canvas[data-world]')).toHaveCount(0);

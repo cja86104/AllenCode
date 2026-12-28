@@ -3,8 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 /**
- * The "3D version" switch in the footer, phone menu and desktop top bar starts off for a fresh
- * visit. It turns the world on and off at once, kept for the visit, where the world can run.
+ * The "3D version" switch in the footer, phone menu and desktop top bar starts on for a fresh
+ * visit. It turns the world off and on at once, kept for the visit, where the world can run.
  */
 
 /** @param {import('@playwright/test').Page} page */
@@ -12,7 +12,7 @@ const footerToggle = (page) => page.locator('footer').getByRole('button', { name
 
 test.describe('the 3D preference before hydration', () => {
   for (const [query, stored, on] of /** @type {const} */ ([
-    ['', null, false],
+    ['', null, true],
     ['', '1', true],
     ['', '0', false],
     ['?world=1', '0', true],
@@ -35,27 +35,26 @@ test.describe('the 3D preference before hydration', () => {
 });
 
 test.describe('the 3D version toggle', () => {
-  test('starts plain, turns the world on for the visit, and turns it off again', async ({ page }) => {
+  test('starts in 3D, turns the world off for the visit, and turns it on again', async ({ page }) => {
     await page.goto('/about');
+    await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
+    await expect(page.locator('[data-world-stretch]')).toHaveCount(1);
+    await footerToggle(page).click();
     await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('canvas[data-world]')).toHaveCount(0);
     await expect(page.locator('[data-world-stretch]')).toHaveCount(0);
     await expect(page.locator('[data-path-bar]')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.hasAttribute('data-stretch-ahead'))).toBe(false);
-    await footerToggle(page).click();
-    await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
-    await expect(page.locator('[data-world-stretch]')).toHaveCount(1);
     await page.goto('/services');
+    await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('canvas[data-world]')).toHaveCount(0);
+    await footerToggle(page).click();
     await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
-    await footerToggle(page).click();
-    await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('[data-world-stretch]')).toHaveCount(0);
-    await expect(page.locator('canvas[data-world]')).toHaveCount(0);
     await page.reload();
-    await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('canvas[data-world]')).toHaveCount(0);
+    await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
   });
 
   test('wins over ?world=1 in the address', async ({ page }) => {
@@ -84,14 +83,14 @@ test.describe('the 3D version toggle', () => {
     await page.goto('/about');
     const top = page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: '3D version' });
     await expect(top).toBeVisible();
-    await expect(top).toHaveAttribute('aria-pressed', 'false');
-    await top.click();
-    await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
     await expect(top).toHaveAttribute('aria-pressed', 'true');
-    await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'true');
-    await footerToggle(page).click();
-    await expect(top).toHaveAttribute('aria-pressed', 'false');
+    await top.click();
     await expect(page.locator('canvas[data-world]')).toHaveCount(0);
+    await expect(top).toHaveAttribute('aria-pressed', 'false');
+    await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'false');
+    await footerToggle(page).click();
+    await expect(top).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
   });
 
   test('is in the phone menu too', async ({ browser }) => {
@@ -100,21 +99,22 @@ test.describe('the 3D version toggle', () => {
     await page.goto('/about');
     await page.getByRole('button', { name: 'Toggle menu' }).click();
     const toggle = page.getByRole('navigation', { name: 'Mobile' }).getByRole('button', { name: '3D version' });
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('canvas[data-world]')).toHaveCount(0);
-    await toggle.tap();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
     await toggle.tap();
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('canvas[data-world]')).toHaveCount(0);
+    await toggle.tap();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
     await context.close();
   });
 
   test('is not offered where the world cannot run (reduced motion)', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await context.newPage();
-    await page.goto('/about?world=1');
+    await page.goto('/about');
+    await expect(page.locator('canvas[data-world]')).toHaveCount(0);
     await expect(page.locator('footer')).toBeVisible();
     await expect(page.getByRole('button', { name: '3D version' })).toHaveCount(0);
     await context.close();

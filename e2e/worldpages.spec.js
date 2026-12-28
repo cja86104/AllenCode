@@ -9,7 +9,6 @@ import { canvas, scrollTo } from './world.js';
  */
 
 const STRETCHES = /** @type {const} */ ([
-  ['/products', 'products'],
   ['/products/underfire-ai', 'product:underfire-ai'],
   ['/templates', 'templates'],
   ['/about', 'about'],
@@ -46,6 +45,22 @@ const headlineOpacity = (page) =>
     for (let node = /** @type {Element | null} */ (el); node; node = node.parentElement) shown *= Number(getComputedStyle(node).opacity);
     return shown;
   });
+
+test('Products opens in the showroom and tracks every exhibit',async ({page})=>{
+  await page.goto('/products?world=1');
+  await expect(canvas(page)).toHaveAttribute('data-ready','true');
+  await expect(canvas(page)).toHaveAttribute('data-page','showroom');
+  await expect(page.locator('main h1')).toBeInViewport();
+  await expect(page.locator('[data-world-stretch],[data-card-media]')).toHaveCount(0);
+  for(const slug of ['my-teachers-toolbox','underfire-ai','founders-helm','crew-advisors']){
+    const article=page.locator('article[data-product-card="'+slug+'"]');
+    await article.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await expect(canvas(page)).toHaveAttribute('data-room-product',slug);
+    await expect(article.getByRole('link',{name:'Open the showcase'})).toHaveAttribute('href','/products/'+slug);
+  }
+  await page.locator('[data-product-card="crew-advisors"] a').first().click();
+  await expect(canvas(page)).toHaveAttribute('data-page','stretch:product:crew-advisors');
+});
 
 test('Services opens inside the room and follows the service in view', async ({page}) => {
   await page.goto('/services?world=1');
@@ -87,7 +102,7 @@ test.describe('each inner page’s stretch (Code World W5a)', () => {
 
   test('the canvas stays mounted from page to page, and back home the journey returns', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openStretch(page, '/products');
+    await openStretch(page, '/products/underfire-ai');
     await canvas(page).evaluate((el) => {
       /** @type {HTMLElement} */ (el).dataset.mark = 'kept';
     });
@@ -102,7 +117,7 @@ test.describe('each inner page’s stretch (Code World W5a)', () => {
 
   test('leaving mid-stretch leaves no hidden headline behind', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openStretch(page, '/products');
+    await openStretch(page, '/products/underfire-ai');
     const span = await stretchSpan(page);
     await scrollTo(page, span.from + (span.to - span.from) * 0.8);
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Services' }).click();
@@ -131,7 +146,7 @@ test.describe('each inner page’s stretch (Code World W5a)', () => {
   });
 
   test('switched off, no page has a stretch, and every headline reads', async ({ page }) => {
-    for (const [path] of [...STRETCHES, ['/services']]) {
+    for (const [path] of [...STRETCHES, ['/services'], ['/products']]) {
       await page.goto(`${path}?world=0`);
       await expect(page.locator('main h1').first()).toBeVisible();
       await expect(page.locator('[data-world-stretch]')).toHaveCount(0);
@@ -149,7 +164,7 @@ test.describe('each inner page’s stretch (Code World W5a)', () => {
   });
 
   test('no accessibility violations on a stretch, at its start and once landed', async ({ page }) => {
-    await openStretch(page, '/products');
+    await openStretch(page, '/products/underfire-ai');
     const at = async () => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations;
     expect(await at()).toEqual([]);
     const span = await stretchSpan(page);

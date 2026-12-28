@@ -50,15 +50,15 @@ function CardMedia({ product, index }) {
  * One product on the products page, as a file: its folder and status in the title bar, its screens
  * or code in motion, and the way to its showcase.
  *
- * @param {{ product: import('../data/catalog.js').Product, index: number }} props
+ * @param {{ product: import('../data/catalog.js').Product, index: number, showroom?:boolean }} props
  */
-export default function ProductCard({ product, index }) {
+export default function ProductCard({ product, index, showroom = false }) {
   const isPrivate = product.status === 'private';
   const isComingSoon = product.status === 'coming-soon';
   const isLive = product.status === 'live';
 
   return (
-    <Reveal delay={index * 0.08} instant={index < 2}>
+    <Reveal delay={index * 0.08} instant={showroom || index < 2}>
       <article data-product-card={product.slug} className={`group flex h-full flex-col overflow-hidden ${PANEL_HOVER}`}>
         <div className="mono flex items-center justify-between border-b border-white/10 px-5 py-2.5 text-[11px] tracking-widest text-white/55">
           <span>{product.slug}/</span>
@@ -74,7 +74,7 @@ export default function ProductCard({ product, index }) {
             </span>
           )}
         </div>
-        <CardMedia product={product} index={index} />
+        {!showroom && <div data-card-media><CardMedia product={product} index={index} /></div>}
         <div className="flex flex-1 flex-col p-7">
           <p className="mono text-[10px] uppercase tracking-[0.25em] text-ember">{product.category}</p>
           <h2 className={`${DISPLAY} mt-3 text-3xl sm:text-4xl`}>{product.name}</h2>

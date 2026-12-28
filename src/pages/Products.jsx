@@ -1,4 +1,5 @@
 // @ts-check
+import { useWorldPage } from '../world/worldSwitch.js';
 import ProductCard from '../components/ProductCard.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
@@ -9,6 +10,7 @@ import { breadcrumbs } from '../seo/structuredData.js';
 const PAGE_LD = Object.freeze([breadcrumbs([{ name: 'Products', path: '/products' }])]);
 
 export default function Products() {
+  const showroom = useWorldPage() === 'showroom';
   usePageMeta(
     'Products — Allen Code Co.',
     'Live products built and shipped by Allen Code Co.: My Teachers Toolbox, UnderFire AI, Founders Helm, and Crew Advisors.',
@@ -17,7 +19,7 @@ export default function Products() {
 
   return (
     <div className="px-6 pb-24 lg:px-10">
-      <div className="mx-auto max-w-7xl">
+      <div data-products className="mx-auto max-w-7xl">
         <PageHeader
           path="products"
           eyebrow="Products"
@@ -26,7 +28,7 @@ export default function Products() {
         />
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           {catalog.map((product, i) => (
-            <ProductCard key={product.slug} product={product} index={i} />
+            <ProductCard showroom={showroom} key={product.slug} product={product} index={i} />
           ))}
         </div>
       </div>

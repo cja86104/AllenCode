@@ -26,6 +26,10 @@ the 3D world's: spec `docs/superpowers/specs/2026-11-27-living-source-2d-design.
 `docs/superpowers/plans/2026-11-27-living-source-phase-*.md`, baseline `docs/living-source/baseline.md`.
 Put no 3D detail in those files and no 2D detail in the 3D world's.
 
+A fresh visit starts in the 3D world (Chris, 2026-12-28); the "3D version" switch or `?world=0` gives the 2D site.
+The default is set in two places that must agree: `worldModeFrom` in `src/world/worldSwitch.js` and the pre-paint
+script in `index.html`.
+
 The path bar (Phase 3, `src/pathbar/`) is the world-off site's second row under the nav (from 768 px; a chip in the
 header row below that). It is in every prebuilt page; `index.html`'s pre-paint script marks `html[data-likely-world]`
 where the world will likely run, and CSS keeps the bar hidden there until the world mounts and it unmounts. The home's

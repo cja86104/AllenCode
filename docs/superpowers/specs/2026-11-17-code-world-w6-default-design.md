@@ -5,7 +5,11 @@ world becomes the default"). Decided by Chris (2026-11-17):
 - Default for: "Everyone now" (not waiting on the iPhone measurement).
 - Off switch: "Small toggle in footer" (and the phone menu), kept for the visit.
 
-**Superseded in part (Chris, 2026-12-14):** the plain (Living Source) site is now the default for
+**In force again (Chris, 2026-12-28):** a fresh visit starts in the Code World, as this document first
+decided. The switch keeps its "3D version" label and places, and the pre-paint reservation is made
+unless the visit turned the world off. The note below records the plain-first default in between.
+
+**Superseded in part (Chris, 2026-12-14 to 2026-12-28):** the plain (Living Source) site is now the default for
 a fresh visit, before and after hydration. The same switch, in the desktop navigation, mobile
 menu and footer, is labelled "3D version" and is pressed only when the Code World is on.
 Explicit `?world=1` and `?world=0` links and the visit's session choice still take precedence over

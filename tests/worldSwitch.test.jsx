@@ -6,16 +6,16 @@ import { WORLD_STORAGE_KEY, setWorldMode, useWorldMode, worldModeFrom, worldPage
 
 afterEach(() => window.sessionStorage.clear());
 
-describe('the world switch (plain by default, 3D opt-in)', () => {
+describe('the world switch (3D by default, plain opt-out)', () => {
   it('is off until the page has hydrated, whatever the address says', () => {
     expect(worldModeFrom({ hydrated: false, flag: '1', stored: '1' })).toBe(false);
     expect(worldModeFrom({ hydrated: false, flag: null, stored: null })).toBe(false);
   });
 
-  it('is off by default and enables the world only after explicit opt-in', () => {
-    expect(worldModeFrom({ hydrated: true, flag: null, stored: null })).toBe(false);
-    expect(worldModeFrom({ hydrated: true, flag: null, stored: 'invalid' })).toBe(false);
-    expect(worldModeFrom({ hydrated: true, flag: 'invalid', stored: null })).toBe(false);
+  it('is on by default and turns the world off only after an explicit opt-out', () => {
+    expect(worldModeFrom({ hydrated: true, flag: null, stored: null })).toBe(true);
+    expect(worldModeFrom({ hydrated: true, flag: null, stored: 'invalid' })).toBe(true);
+    expect(worldModeFrom({ hydrated: true, flag: 'invalid', stored: null })).toBe(true);
     expect(worldModeFrom({ hydrated: true, flag: null, stored: '1' })).toBe(true);
     expect(worldModeFrom({ hydrated: true, flag: '0', stored: '1' })).toBe(false);
     expect(worldModeFrom({ hydrated: true, flag: null, stored: '0' })).toBe(false);
@@ -32,15 +32,15 @@ describe('the world switch (plain by default, 3D opt-in)', () => {
     expect(at('/about').result.current).toBe(true);
   });
 
-  it('the 3D version toggle turns it on and off at once, for the visit', () => {
+  it('the 3D version toggle turns it off and on at once, for the visit', () => {
     const { result } = renderHook(() => useWorldMode(), { wrapper: ({ children }) => <MemoryRouter initialEntries={['/about']}>{children}</MemoryRouter> });
-    expect(result.current).toBe(false);
-    act(() => setWorldMode(true));
     expect(result.current).toBe(true);
-    expect(window.sessionStorage.getItem(WORLD_STORAGE_KEY)).toBe('1');
     act(() => setWorldMode(false));
     expect(result.current).toBe(false);
     expect(window.sessionStorage.getItem(WORLD_STORAGE_KEY)).toBe('0');
+    act(() => setWorldMode(true));
+    expect(result.current).toBe(true);
+    expect(window.sessionStorage.getItem(WORLD_STORAGE_KEY)).toBe('1');
   });
 });
 
@@ -49,7 +49,11 @@ describe('which pages the world draws (Code World W5a)', () => {
     expect(worldPageFrom({ on: true, pathname: '/' })).toBe('home');
     expect(worldPageFrom({ on: true, pathname: '/services/' })).toBe('engineering');
     expect(worldPageFrom({ on: false, pathname: '/services' })).toBeNull();
-    for (const path of ['/products', '/products/', '/products/underfire-ai', '/products/crew-advisors', '/templates', '/about', '/contact']) {
+    for (const path of ['/products','/products/']) {
+      expect(worldPageFrom({ on:true, pathname:path })).toBe('showroom');
+      expect(worldPageFrom({ on:false, pathname:path })).toBeNull();
+    }
+    for (const path of ['/products/underfire-ai', '/products/crew-advisors', '/templates', '/about', '/contact']) {
       expect(worldPageFrom({ on: true, pathname: path }), path).toBe('stretch');
       expect(worldPageFrom({ on: false, pathname: path }), path).toBeNull();
     }

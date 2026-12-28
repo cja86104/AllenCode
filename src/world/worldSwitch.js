@@ -10,14 +10,14 @@ export const WORLD_STORAGE_KEY = 'allencode:world';
 
 /**
  * Whether the world is switched on: never before hydration (the prebuilt HTML never depends on it).
- * `?world=0` turns it off and `?world=1` turns it on; otherwise off unless this visit opted in.
+ * `?world=0` turns it off and `?world=1` turns it on; otherwise on (Chris, 2026-12-28) unless this visit turned it off.
  * @param {{ hydrated: boolean, flag: string | null, stored: string | null }} state
  */
 export function worldModeFrom({ hydrated, flag, stored }) {
   if (!hydrated) return false;
   if (flag === '1') return true;
   if (flag === '0') return false;
-  return stored === '1';
+  return stored !== '0';
 }
 
 /** The visit's choice when storage is blocked: kept for the page's life instead. @type {string | null} */
@@ -60,7 +60,7 @@ export function setWorldMode(on) {
 }
 
 /**
- * The switch for the Code World, off by default, kept for the visit: `?world=0` and `?world=1` are
+ * The switch for the Code World, on by default, kept for the visit: `?world=0` and `?world=1` are
  * remembered, so the way back from another page keeps them.
  * @returns {boolean}
  */
@@ -94,19 +94,20 @@ const subscribeFailure = (listener) => {
 };
 
 /** The inner pages with a stretch of road (Code World W5a; `stretches.js` says what each shows). */
-const STRETCH_PAGES = new Set(['/products', '/templates', '/about', '/contact', ...products.map((p) => `/products/${p.slug}`)]);
+const STRETCH_PAGES = new Set(['/templates', '/about', '/contact', ...products.map((p) => `/products/${p.slug}`)]);
 
 /**
  * Which page of the world a path is, with the world on (Code World W5a): the home page's journey, or
- * an inner page's stretch: Services opens directly inside the engineering room. Other pages have a stretch since W7 (2026-11-17), checkout success and
+ * an inner page's stretch: Services and Products open directly in their rooms. Other pages have a stretch since W7 (2026-11-17), checkout success and
  * the 404 page (any unknown address) included; none for an unknown product, which goes on to Products.
  * @param {{ on: boolean, pathname: string }} state
- * @returns {'home' | 'engineering' | 'stretch' | null}
+ * @returns {'home' | 'engineering' | 'showroom' | 'stretch' | null}
  */
 export function worldPageFrom({ on, pathname }) {
   if (!on) return null;
   if (pathname === '/') return 'home';
   const path = pathname.replace(/\/+$/, '');
+  if (path === '/products') return 'showroom';
   if (path === '/services') return 'engineering';
   if (STRETCH_PAGES.has(path)) return 'stretch';
   return /^\/products\/[^/]+$/.test(path) ? null : 'stretch';
@@ -116,7 +117,7 @@ export function worldPageFrom({ on, pathname }) {
  * Which page of the world this is right now (`worldPageFrom`), with the world on when the switch is
  * on, the browser has WebGL2, the visitor has not asked for reduced motion, and the world has not
  * failed. Read by the shell: which layer to mount, and whether the page opens on a stretch.
- * @returns {'home' | 'engineering' | 'stretch' | null}
+ * @returns {'home' | 'engineering' | 'showroom' | 'stretch' | null}
  */
 export function useWorldPage() {
   const switchedOn = useWorldMode();

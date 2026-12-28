@@ -1,0 +1,28 @@
+.showroom-room {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: #06080c;
+}
+.showroom-room canvas { width: 100%; height: 100%; }
+.showroom-room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#06080cfc,#06080ce8 29%,#06080cb0 45%,transparent 66%),
+    linear-gradient(0deg,#06080c88,transparent 20%,transparent 80%,#06080c77);
+}
+.showroom-room ~ div [data-product-card] {
+  border-radius: 0;
+  border-width: 1px 0 0;
+  background: linear-gradient(105deg,#101823d9,#0b101878);
+}
+.showroom-room ~ div [data-product-card] h2 { font-size: clamp(2.4rem,4.5vw,4.5rem); }
+.showroom-room ~ div [data-product-card] a { padding-block: .85rem; }
+.showroom-room ~ div [data-product-card] a:first-child { color:#ff903a; }
+.showroom-room ~ div [data-product-card] a:hover { color:white; }
+@media(max-width:959px){
+  .showroom-room::after { background:linear-gradient(0deg,#06080c 42%,#06080cf5 52%,transparent 71%); }
+  .showroom-room ~ div [data-products] header { background:linear-gradient(transparent,#06080ce8 32%); }
+  .showroom-room ~ div [data-product-card] { background:#080d15f7; }
+}

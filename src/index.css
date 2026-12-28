@@ -221,6 +221,14 @@ html[data-likely-world] [data-path-chip] {
   }
 }
 
+[data-likely-world] [data-card-media] {display:none}
+[data-likely-world] [data-products] .grid {grid-template-columns:1fr;gap:22vh;padding-bottom:24vh}
+@media(min-width:960px){
+  [data-likely-world] [data-products] {width:45%;margin-left:2%}
+}
+@media(max-width:959px){
+  [data-likely-world] [data-products] {padding-top:26svh}
+}
 /* Reserve the reading column before the Services room loads. */
 html[data-likely-world] [data-services] [data-service] > div { grid-template-columns: 1fr; gap: 1.5rem; }
 @media (min-width:960px) {

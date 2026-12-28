@@ -30,6 +30,7 @@ const Templates = lazy(loadTemplates);
 // The Code world prototype (docs/superpowers/plans/2026-11-10-code-world-prototype.md): unlinked,
 // noindex, outside the site's shell, and in its own chunk, so the site never downloads it.
 // The Code World on the home page behind `/?world=1` (Code World W1.3), loaded only when switched on.
+const Showroom = lazy(() => import('./world/Showroom.jsx'));
 const EngineeringRoom = lazy(() => import('./world/EngineeringRoom.jsx'));
 const WorldLayer = lazy(() => import('./world/WorldLayer.jsx'));
 // The frame readout for the world-off site (`?meter=1`), in its own chunk so the entry stays inside its budget.
@@ -67,7 +68,7 @@ function AppShell() {
       <CustomCursor />
       {world ? (
         <Suspense fallback={null}>
-          {world === 'engineering' ? <EngineeringRoom /> : <WorldLayer />}
+          {world === 'showroom' ? <Showroom /> : world === 'engineering' ? <EngineeringRoom /> : <WorldLayer />}
         </Suspense>
       ) : (
         <FieldLayer />
