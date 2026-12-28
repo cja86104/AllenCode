@@ -78,7 +78,7 @@ describe('buildTrack: the camera follows the page (Code World R2)', () => {
         const sections = page(viewport,route);
         for (const section of sections) {
           if (!section.box || section.stopId === 'your-idea') continue;
-          const w = viewport.width * (section.stopId === layout.landmarks[0].stopId ? .63 : .72);
+          const w = viewport.width * (section.stopId === layout.landmarks[0].stopId ? (door === 'a' ? .56 : .52) : .72);
           section.building = true;
           section.box = {x:viewport.width*.435-w/2,y:viewport.height/2-w/3.2,w,h:w/1.6};
         }

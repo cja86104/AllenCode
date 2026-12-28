@@ -10,11 +10,13 @@
 @media (max-width: 680px) {
   .building-title { width: min(85vw, 66dvh); margin-right: 13vw; }
 }
+[data-building="immersive-web-experiences"] .building-title { width: min(58vw, 56dvh, 42rem); }
+[data-building="hearth"] .building-title { width: min(52vw, 49dvh, 38rem); }
 .building-title[data-arrived] { visibility: visible; opacity: 1; }
 @media (max-width: 680px) and (orientation: portrait) {
   .building-title { width: 72vw; }
-  [data-building="immersive-web-experiences"] .building-title,
-  [data-building="hearth"] .building-title { width: 63vw; }
+  [data-building="immersive-web-experiences"] .building-title { width: 56vw; }
+  [data-building="hearth"] .building-title { width: 52vw; }
 }
 .building-name {
   display: block;

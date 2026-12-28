@@ -27,6 +27,8 @@ export function relief(x, z, distance, compact = false) {
 
 // Sample the editable Blender curves once. Shared endpoints occur only once per spline.
 const crossing = span.flatMap(({ kind, points: path }) => {
+  // Omit only the near pylon outline. The suspension cables and far arch keep their samples.
+  if (kind === 0 && path[0][2] === -14) return [];
   const samples = [];
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1], b = path[i];

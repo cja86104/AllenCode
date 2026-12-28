@@ -196,7 +196,7 @@ describe('the road bends and meets a shared road (Code World W4.1)', () => {
   it('lays each road stop a step along the road from the branch’s end, the business road running on its starting heading at each (2026-11-16: it winds between them)', () => {
     const road = layoutRoad(all, 'a', both);
     road.along.slice(0, stops.length).forEach((distance, k) => {
-      expect(distance).toBe(7 + roadStepFor('a') * k);
+      expect(distance).toBe(23 + roadStepFor('a') * k);
       expect(near(roadHeadingAt(road, distance), road.direction)).toBe(true);
     });
   });
@@ -258,7 +258,7 @@ describe('the road bends and meets a shared road (Code World W4.1)', () => {
     // Each road bends the same distance past its last stop; the business road, its stops 32 apart for
     // the family road's 42 (2026-11-26), reaches the bend sooner by 10 for each of the stretches between.
     expect(a.junction - a.along[last]).toBe(b.junction - b.along[last]);
-    expect(b.along[last] - a.along[last]).toBe((roadStepFor('b') - roadStepFor('a')) * last);
+    expect((b.along[last] - b.along[0]) - (a.along[last] - a.along[0])).toBe((roadStepFor('b') - roadStepFor('a')) * last);
     a.path.slice(0, 3).forEach((p, i) => expect(near(b.path[i], [-p[0], p[1]], 1e-9)).toBe(true));
   });
 
@@ -319,7 +319,7 @@ describe('each road’s stop spacing (Chris, 2026-11-16: "the business side road
     expect(Math.abs(roadStepFor('a') / BUSINESS_STEP - 0.75)).toBeLessThan(0.015);
     for (const door of /** @type {const} */ (['a', 'b'])) {
       const road = layoutRoad(stops, door, sizes);
-      road.along.forEach((distance, k) => expect(distance).toBe(7 + roadStepFor(door) * k));
+      road.along.forEach((distance, k) => expect(distance).toBe((door === 'a' ? 23 : 31) + roadStepFor(door) * k));
     }
   });
 });

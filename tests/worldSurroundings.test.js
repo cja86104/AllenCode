@@ -171,6 +171,9 @@ for (const tier of TIERS) {
     expect(spanRange([ridge], [{ start: 0, count }])).toEqual({ start: count - SPAN_COUNT, count: SPAN_COUNT });
     const span = ridge.shape.positions.slice(-3 * SPAN_COUNT);
     expect(SPAN_COUNT).toBeGreaterThan(0);
+    const posts = span.filter((_, i) => i % 3 === 2 && span[i-1] < -1);
+    expect(posts.length).toBeGreaterThan(0);
+    expect(posts.every(z => z === -30)).toBe(true);
     for (let i = 0; i < span.length; i += 3) {
       expect(Math.abs(span[i]) > 2 || span[i+1] > 4).toBe(true);
       expect(span[i+2]).toBeLessThanOrEqual(-6);

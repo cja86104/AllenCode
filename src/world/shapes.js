@@ -699,6 +699,12 @@ export function buildRoadWorld(tier, sources, seed, road, landed = {}) {
     runOn: scatterCount(density / 8, runOn, ROAD_HALF * 2),
     other: other.length > 1 ? scatterCount(density / 8, other, ROAD_HALF * 2) : 0,
   };
+  // Reserve chapter detail first on the extended roads. Spread the remaining scatter over the approach too.
+  const capacity = { low: 696, mid: 1130, high: 1770 }[tier];
+  if (road.budget !== undefined) {
+    const available = road.budget - fixed - scatter.trunk - scatter.business - scatter.family - scatter.runOn - scatter.other;
+    scatter.between = Math.min(scatter.between, Math.max(0, available - capacity * screens.length));
+  }
   const scattered = scatter.trunk + scatter.business + scatter.family + scatter.between + scatter.runOn + scatter.other;
   const budget = road.budget ?? budgetFor(tier);
   let remainder = budget - fixed - scattered;
@@ -712,7 +718,6 @@ export function buildRoadWorld(tier, sources, seed, road, landed = {}) {
   if (remainder <= 0) throw new Error(`The ${tier} budget leaves no glyphs for the road.`);
   // Keep the previous chapter densities when the posts and overhead boards release their glyphs.
   // Spending the savings at every building can overflow the busiest phone cut.
-  const capacity = { low: 696, mid: 1130, high: 1770 }[tier];
   const perScreen = screens.length > 0 ? Math.min(capacity, Math.floor(remainder / screens.length)) : 0;
 
   return [

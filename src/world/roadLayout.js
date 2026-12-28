@@ -47,7 +47,10 @@ export function roadStepFor(door) {
 }
 /** How far beside the road's centre line each landmark stands. */
 export const LATERAL = 4.2;
-/** How far past the branch's end the first landmark stands. */
+/** Add a straight approach before the existing curves. Keep the shared junction unchanged.
+ * @param {'a'|'b'} door */
+const approach = (door) => door === 'a' ? 16 : 24;
+/** The first landmark's offset inside the shaped road or shared junction. */
 const FIRST_AT = 7;
 /** Half the branch road's width: its edges, where the commits of how I work stand. */
 const ROAD_HALF_WIDTH = 1.6;
@@ -123,17 +126,18 @@ export function roadSide(door, index, count) {
  * @returns {Point2[]}
  */
 function shapedRoad(origin, heading, door, length, lastRoad, roadStops) {
+  const lead = roadStops.length ? approach(door) : 0;
   const base = Math.atan2(heading[1], heading[0]);
   // Eases in before the first stop and out after the last, each finished a piece clear of the stop so
   // the road is even either side of every stop; gone a piece before the end, so the last piece runs
   // exactly on the starting heading.
-  const ease = (/** @type {number} */ s) => smoothstep(0, FIRST_AT - 1, s) * (1 - smoothstep(lastRoad + 1, length - 1, s));
+  const ease = (/** @type {number} */ s) => smoothstep(lead, lead + FIRST_AT - 1, s) * (1 - smoothstep(lastRoad + 1, length - 1, s));
   // From one stop to the next is one swing; at each stop the heading is the road's own.
   const spacing = roadStepFor(door);
-  const wave = (/** @type {number} */ s) => (s - FIRST_AT) / spacing;
+  const wave = (/** @type {number} */ s) => (s - lead - FIRST_AT) / spacing;
   const hearthAt = roadStops.findIndex((stop) => stop.id === 'hearth');
   const doneAt = roadStops.findIndex((stop) => stop.kind === 'words');
-  const cornerAt = (/** @type {number} */ index) => FIRST_AT + spacing * (index + 0.5);
+  const cornerAt = (/** @type {number} */ index) => lead + FIRST_AT + spacing * (index + 0.5);
   const cornerHalf = (ROAD_SHAPE.cornerLength * spacing) / ROAD_STEP / 2;
   /** The stretches the family road turns a corner in. */
   const cornered = [hearthAt, doneAt - 1].filter((index) => index >= 0);
@@ -259,7 +263,7 @@ export function layoutRoad(stops, door, sizes) {
   const roadStops = stops.filter((s) => !MEETING_KINDS.includes(s.kind));
   const meetingStops = stops.filter((s) => MEETING_KINDS.includes(s.kind));
   const spacing = roadStepFor(door);
-  const lastRoad = roadStops.length > 0 ? FIRST_AT + spacing * (roadStops.length - 1) : 0;
+  const lastRoad = roadStops.length > 0 ? approach(door) + FIRST_AT + spacing * (roadStops.length - 1) : 0;
 
   // The centre line from the branch's end: straight on, then (with meeting stops) the bend and the
   // shared road.
@@ -349,7 +353,7 @@ export function layoutRoad(stops, door, sizes) {
       place(stop, distance, meetingIndex % 2 === 0 ? -1 : 1);
       meetingIndex += 1;
     } else {
-      const distance = FIRST_AT + spacing * roadIndex;
+      const distance = approach(door) + FIRST_AT + spacing * roadIndex;
       along.push(distance);
       if (stop.signBefore) signs.push({ label: stop.signBefore, along: distance - spacing / 2 });
       place(stop, distance, roadSide(door, roadIndex, roadStops.length));
