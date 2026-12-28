@@ -2,7 +2,7 @@
 import { routeFor } from './route.js';
 import { createCity } from './city.js';
 import { createAircraft } from './aircraft.js';
-import { ridgeGlyphs, RIDGE_SHADER, MIST_NOISE, BAND_SHADERS, MIST } from './terrain.js';
+import { ridgeGlyphs, groundShaders, weatherAt, BAND_SHADERS, MIST } from './terrain.js';
 import ambient from '../content/excerpts/ambient.js';
 import { budgetFor, emptyShape, inkOf } from './shapes.js';
 import { createRippleTrail, GROUND_CELL, groundAt, groundMesh, groundRoads, rayThrough, RIPPLE_LIFE, RIPPLE_MAX, stretchGroundRoads, traceGround } from './ground.js';
@@ -144,73 +144,7 @@ const OPENING_CENTER = [0, -29];
  * - `drift`: how fast it moves over the ground, in units per millisecond (x, z).
  */
 export { MIST } from './terrain.js';
-/** The ground's grid lines, faint grey, and the ripples' dim orange (#f97316). */
-const GROUND_SHADERS = {
-  vertex: `#version 300 es
-layout(location = 0) in vec3 aPosition;
-layout(location = 1) in float aOffRoad;
-uniform mat4 uViewProjection;
-out vec2 vXZ;
-out float vDepth;
-out float vOffRoad;
-out float vY;
-void main() {
-  vec4 clip = uViewProjection * vec4(aPosition, 1.0);
-  gl_Position = clip;
-  vXZ = aPosition.xz;
-  vDepth = clip.w;
-  vOffRoad = aOffRoad;
-  vY = aPosition.y;
-}
-`,
-  // In the shader: A line every cell each way, a pixel wide; faded where the cells grow too small to draw.
-  // The grid's nodes, where its lines cross.
-  // Kept off the roads, so they read clean.
-  // The cursor's ripples: nodes near each point of its trail glow, fading out over its life.
-  fragment: `#version 300 es
-precision highp float;
-in vec2 vXZ;
-in float vDepth;
-in float vOffRoad;
-in float vY;
-uniform float uTime;
-uniform float uFogNear;
-uniform float uFogFar;
-uniform float uShown;
-uniform vec3 uRipples[${RIPPLE_MAX}];
-out vec4 outColor;
-
-${MIST_NOISE}void main() {
-  if (vDepth <= 0.0) discard;
-  vec2 g = vXZ / ${GROUND_CELL.toFixed(1)};
-  vec2 w = max(fwidth(g), vec2(1e-4));
-  vec2 d = abs(fract(g - 0.5) - 0.5) / w;
-  float line = (1.0 - min(min(d.x, d.y), 1.0)) * (1.0 - smoothstep(0.25, 0.6, max(w.x, w.y)));
-  float node = 1.0 - smoothstep(0.06, 0.2, length((fract(g + 0.5) - 0.5) * ${GROUND_CELL.toFixed(1)}));
-  float fog = 1.0 - smoothstep(uFogNear, uFogFar, vDepth);
-  float near = smoothstep(0.5, 2.0, vDepth);
-  float off = smoothstep(0.0, 0.8, vOffRoad);
-  float base = line * 0.09 * fog * near * off * uShown;
-  float glow = 0.0;
-  for (int i = 0; i < ${RIPPLE_MAX}; i += 1) {
-    float age = uRipples[i].z;
-    if (age < 0.0) continue;
-    float life = 1.0 - age / ${RIPPLE_LIFE.toFixed(1)};
-    vec2 p = vXZ - uRipples[i].xy;
-    glow += exp(-dot(p, p) / 9.0) * life * life;
-  }
-  glow = min(glow, 1.0) * (node * 0.6 + line * 0.25) * fog * off * uShown;
-  vec3 color = vec3(0.55, 0.53, 0.5) * base + vec3(0.976, 0.451, 0.086) * glow;
-  float drift = fbm(vXZ * 0.07 + uTime * vec2(${MIST.drift[0]}, ${MIST.drift[1]}));
-  float low = 1.0 - smoothstep(0.4, ${MIST.clearAbove.toFixed(2)}, vY);
-  float far = 1.0 - smoothstep(uFogFar * 0.95, uFogFar * 1.45, vDepth);
-  float mist = low * smoothstep(0.32, 0.78, drift) * smoothstep(2.5, 11.0, vDepth) * far * ${MIST.ground.toFixed(3)} * uShown;
-  color += vec3(${MIST.color.map((c) => c.toFixed(3)).join(', ')}) * mist;
-${RIDGE_SHADER}
-  outColor = vec4(color, min(base + glow + mist + ridge, 1.0));
-}
-`,
-};
+const GROUND_SHADERS = groundShaders(GROUND_CELL,RIPPLE_MAX,RIPPLE_LIFE);
 
 /**
  * The ground's layer on the renderer's context: its mesh, re-sent at each cut, drawn beneath the glyphs.
@@ -256,6 +190,7 @@ function createGroundLayer(gl) {
     tan: bandUniform('uTan'),
     aspect: bandUniform('uAspect'),
     time: bandUniform('uTime'),
+    weather: bandUniform('uWeather'),
     shown: bandUniform('uShown'),
     fogNear: bandUniform('uFogNear'),
     fogFar: bandUniform('uFogFar'),
@@ -264,6 +199,7 @@ function createGroundLayer(gl) {
   const bandVao = gl.createVertexArray();
   const u = {
     time: gl.getUniformLocation(program, 'uTime'),
+    flash: gl.getUniformLocation(program, 'uFlash'),
     viewProjection: gl.getUniformLocation(program, 'uViewProjection'),
     fogNear: gl.getUniformLocation(program, 'uFogNear'),
     fogFar: gl.getUniformLocation(program, 'uFogFar'),
@@ -289,18 +225,21 @@ function createGroundLayer(gl) {
   let city;
   /** @type {ReturnType<typeof createAircraft> | undefined} */
   let aircraft;
+  let calm = true;
   const ripples = new Float32Array(RIPPLE_MAX * 3);
   return {
     /** @param {import('../field/glyphAtlas.js').Atlas} atlas @param {string[]} chars
      * @param {boolean} compact @param {ReturnType<typeof import('./roadLayout.js').layoutRoad> | null} layout
      * @param {number[]} center @param {ReturnType<typeof groundRoads>} [family] */
     scenery(atlas, chars, compact, layout, center, family) {
+      calm = !!family;
       city ??= createCity(gl, atlas, chars, compact, compile);
       if (layout) city.cut(layout, center, RECUT_AFTER, family && ((x,z) => groundAt(family,x,z))); else city.opening();
     },
     /** @param {ReturnType<typeof groundMesh>} mesh */
     set(mesh) {
       city?.reset();
+      calm = true;
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, positions);
       gl.bufferData(gl.ARRAY_BUFFER, mesh.positions, gl.STATIC_DRAW);
@@ -335,12 +274,14 @@ function createGroundLayer(gl) {
       gl.uniform1f(b.tan, Math.tan((camera.fov * Math.PI) / 360));
       gl.uniform1f(b.aspect, width / height);
       gl.uniform1f(b.time, time);
+      const weather = weatherAt(time,calm,reading);
+      gl.uniform3fv(b.weather,weather);
       gl.uniform1f(b.shown, shown);
       gl.uniform1f(b.fogNear, fogNear);
       gl.uniform1f(b.fogFar, fogFar);
       gl.bindVertexArray(bandVao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      city?.draw(viewProjection, camera.eye, time, shown, reading);
+      city?.draw(viewProjection, camera.eye, time, shown, reading,weather[0]);
       if (flyby > 0) {
         aircraft ??= createAircraft(gl,compile);
         aircraft.draw(flyby,width/height,time);
@@ -356,6 +297,7 @@ function createGroundLayer(gl) {
       gl.uniform1f(u.fogFar, fogFar);
       gl.uniform1f(u.shown, shown);
       gl.uniform1f(u.time, time);
+      gl.uniform1f(u.flash,weather[0]);
       gl.uniform3fv(u.ripples, ripples);
       gl.bindVertexArray(vao);
       gl.drawElements(gl.TRIANGLES, count, wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);

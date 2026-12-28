@@ -13,7 +13,10 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
     const welcome = gate.locator('h1');
     await expect(cue).toHaveCSS('opacity','0');
     for (const fraction of [.25,.65,0]) {
-      await gate.evaluate((el,p)=>window.scrollTo(0,(el.offsetHeight-innerHeight)*p),fraction);
+      await gate.evaluate((el,p)=>{
+        const rect = el.getBoundingClientRect();
+        window.scrollTo(0,rect.top+scrollY+(rect.height-innerHeight)*p);
+      },fraction);
       await expect.poll(()=>welcome.evaluate(el=>Number(getComputedStyle(el).opacity))).toBeCloseTo(Math.min(1,fraction*2),1);
       await expect(cue).toHaveCSS('opacity',await welcome.evaluate(el=>getComputedStyle(el).opacity));
     }

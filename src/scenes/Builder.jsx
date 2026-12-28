@@ -15,7 +15,7 @@ import { LayerChapter } from './layerSlot.jsx';
 export { BUILDER };
 
 /** @param {{ compact?: boolean }} props */
-function BuilderText({ compact = false }) {
+export function BuilderText({ compact = false }) {
   return (
     <div>
       <p className={`tracking-[0.3em] text-ember ${CHAPTER_LABEL}`}>{BUILDER.eyebrow}</p>

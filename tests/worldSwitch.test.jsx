@@ -47,7 +47,9 @@ describe('the world switch (plain by default, 3D opt-in)', () => {
 describe('which pages the world draws (Code World W5a)', () => {
   it('the home page’s journey, and a stretch on every inner page that has one; nothing when off', () => {
     expect(worldPageFrom({ on: true, pathname: '/' })).toBe('home');
-    for (const path of ['/products', '/products/', '/products/underfire-ai', '/products/crew-advisors', '/services', '/templates', '/about', '/contact']) {
+    expect(worldPageFrom({ on: true, pathname: '/services/' })).toBe('engineering');
+    expect(worldPageFrom({ on: false, pathname: '/services' })).toBeNull();
+    for (const path of ['/products', '/products/', '/products/underfire-ai', '/products/crew-advisors', '/templates', '/about', '/contact']) {
       expect(worldPageFrom({ on: true, pathname: path }), path).toBe('stretch');
       expect(worldPageFrom({ on: false, pathname: path }), path).toBeNull();
     }

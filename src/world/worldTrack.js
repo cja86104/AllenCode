@@ -3,6 +3,7 @@ import { cameraAt as cameraOnKeys, frameCamera } from './camera.js';
 import { buildJourney } from './journey.js';
 import { distanceAlongRoad, EYE_HEIGHT, roadAt } from './roadLayout.js';
 import { restPose } from './restPose.js';
+import { facade } from './places.js';
 import { ROAD_PATHS } from './shapes.js';
 
 /** @typedef {[number, number, number]} Vec3 */
@@ -18,7 +19,7 @@ import { ROAD_PATHS } from './shapes.js';
  * most of its section is on screen and moves with it: framed on `box` at its start and `boxTo` at its
  * end. `end` (W4) is the screen before the brief, over which the world fades out. Scroll between two
  * sections is the road between them.
- * @typedef {{ kind: 'gate' | 'opening' | 'rest' | 'end', from: number, to: number, stopId?: string, box?: Box, hold?: 'visible', boxTo?: Box }} TrackSection
+ * @typedef {{ kind: 'gate' | 'opening' | 'rest' | 'end', from: number, to: number, stopId?: string, box?: Box, hold?: 'visible', boxTo?: Box, building?:boolean }} TrackSection
  */
 
 /** Ahead of How I work's middle commit, where the camera stands and where it looks, along the road. */
@@ -203,7 +204,7 @@ export function buildTrack(route, sections, viewport) {
   function restFor(section) {
     if (!layout || !route.road) return null;
     const landmark = layout.landmarks.find((l) => l.stopId === section.stopId);
-    if (landmark && section.box) return restPose(landmark, section.box, viewport);
+    if (landmark && section.box) return restPose(section.building ? facade(layout,landmark) : landmark, section.box, viewport);
     const index = route.road.stops.findIndex((s) => s.id === section.stopId);
     // How I work's commits and a stop of words (done for you, W3) rest on the road, looking down it.
     const kind = index < 0 ? null : route.road.stops[index].kind;
@@ -284,6 +285,7 @@ export function measureSections(root = document) {
       const target = el.querySelector('[data-world-target]');
       const frame = target?.closest('.pin-frame');
       if (target && frame) {
+        if (target.tagName === 'BUTTON') section.building = true;
         const t = target.getBoundingClientRect();
         const f = frame.getBoundingClientRect();
         section.box = { x: t.left - f.left, y: t.top - f.top, w: t.width, h: t.height };

@@ -221,8 +221,18 @@ html[data-likely-world] [data-path-chip] {
   }
 }
 
-/* Code World W6: an inner page's stretch of road, held before the first paint (index.html's script),
-   until the world's own spacer (App.jsx) takes its place in the same frame. */
+/* Reserve the reading column before the Services room loads. */
+html[data-likely-world] [data-services] [data-service] > div { grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width:960px) {
+  html[data-likely-world] [data-services] {
+    margin-left: max(0px, (100% - 88rem)/2);
+    width: min(55%, 47rem);
+  }
+}
+@media (max-width:959px) {
+  html[data-likely-world] [data-services] h1 { max-width: 10ch; }
+}
+/* Hold the other pages' road before paint until the App spacer takes its place. */
 html[data-stretch-ahead] #main:not(:has(> [data-world-stretch]))::before {
   content: '';
   display: block;

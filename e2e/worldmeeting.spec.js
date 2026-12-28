@@ -36,7 +36,7 @@ for (const [door, take] of /** @type {const} */ ([
   ['a', takeBusiness],
   ['b', takeFamily],
 ])) {
-  test(`door ${door}: the road meets the other, and the workshop's code flies onto its landmark, then the photo takes over there`, async ({ page }) => {
+  test(`door ${door}: the road meets the other, and the workshop opens its bio`, async ({ page }) => {
     test.setTimeout(60000);
     await open(page);
     await take(page);
@@ -45,14 +45,17 @@ for (const [door, take] of /** @type {const} */ ([
     await expect(canvas(page)).toHaveAttribute('data-section', 'road');
     await inChapter(page, 'workshop', 0.5);
     await expect(canvas(page)).toHaveAttribute('data-section', 'rest:workshop');
-    await expect(canvas(page)).toHaveAttribute('data-flight', /^builder:/);
+    await expect(canvas(page)).not.toHaveAttribute('data-flight', /.+/);
     await expect(railHere(page)).toHaveText('The workshop');
     await inChapter(page, 'workshop', 0.97);
     const target = page.locator('[data-world-stop="workshop"] [data-world-target]');
     await expect(target).toHaveCSS('opacity', '1');
     const box = await target.boundingBox();
     if (!box) throw new Error('no box');
-    expect(near(box, await restRect(page)), 'the photo over its landmark').toBe(true);
+    expect(near(box, await restRect(page)), 'the workshop title on the building').toBe(true);
+    await target.click();
+    await expect(page.getByRole('dialog').locator('a[href="/about"]')).toBeVisible();
+    await page.keyboard.press('Escape');
   });
 
   test(`door ${door}: at your idea the example flies onto the frame and its sketch shows over it; then the world fades out before the brief`, async ({ page }) => {

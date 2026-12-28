@@ -74,7 +74,20 @@ export function ridgeGlyphs(mesh, chars, allocate) {
 }
 
 // One world-space light direction for the sky, ridge faces, foliage and glass.
-export const MOON = 'normalize(vec3(-0.42, 0.28, -1.0))';
+export const MOON = 'normalize(vec3(-0.31, 0.27, -1.0))';
+
+// One shared clock for the cloud illumination, ridge faces and glass.
+/** @param {number} ms @param {boolean} family @param {boolean} reading */
+export function weatherAt(ms,family,reading) {
+  const time = ms/1000;
+  const cycle = Math.floor(time/17);
+  const seed = Math.sin(cycle*67.13+.4);
+  const t = time-cycle*17-5-3*seed;
+  /** @param {number} x */
+  const pulse = x => Math.exp(-Math.abs(x)*(x<0?10:3.7));
+  const glow = family ? 0 : pulse(t) + (seed > 0 ? .42*pulse(t-.61) : 0);
+  return [glow*(reading ? .22 : .86), .36*Math.cos(cycle*8.21+.9), family ? 1 : 0];
+}
 
 export const RIDGE_SHADER = `  float slope = smoothstep(4.0, 6.0, vOffRoad) * smoothstep(0.0, 5.0, vY) * fog * uShown;
   float crest = smoothstep(4.0, 8.0, vY);
@@ -85,7 +98,7 @@ export const RIDGE_SHADER = `  float slope = smoothstep(4.0, 6.0, vOffRoad) * sm
   float silver = max(0.0,dot(normal,${MOON}));
   rock = mix(rock,vec3(.51,.75,.96),silver*.74);
   float ridge = slope * (0.085 + 0.21 * silver + 0.46 * line + 0.22 * contours);
-  color += rock * ridge;`;
+  color += (rock + uFlash*vec3(.22,.32,.44)*(.4+silver)) * ridge;`;
 
 /** The span occupies the tail of the terrain buffer, even after a partial cut.
  * @param {Array<{name: string}>} parts @param {Array<{start: number, count: number}>} ranges */
@@ -150,6 +163,7 @@ uniform vec3 uRight;
 uniform vec3 uUp;
 uniform float uTan;
 uniform float uAspect;
+uniform vec3 uWeather;
 uniform float uTime;
 uniform float uShown;
 uniform float uFogNear;
@@ -166,12 +180,33 @@ ${MIST_NOISE}void main() {
   float moving = 0.55 + 0.45 * fbm(cloud + vec2(uTime * 0.00002,0.0));
   float a = (band * ${MIST.band.toFixed(3)} + deep * ${MIST.deep.toFixed(3)}) * moving * uShown;
   float sky = smoothstep(-.18,.08,dir.y)*uShown;
-  float facing = max(0.,dot(dir,${MOON}));
-  float halo = pow(facing,12.)*.22 + pow(facing,96.)*.34;
-  float veil = sky * moving * (.11 + halo);
-  vec3 dusk = mix(vec3(.15,.36,.59),vec3(.036,.085,.22),smoothstep(.03,.55,dir.y));
-  vec3 skyLight = mix(dusk,vec3(.46,.69,.93),halo*1.45)*veil;
-  outColor = vec4(vec3(${MIST.color.map((c) => c.toFixed(3)).join(', ')}) * a + skyLight, a+veil);
+  vec3 skyLight = vec3(0.);
+  if(sky>0.){
+    float calm = uWeather.z;
+    float clock = uTime*.001;
+    vec2 p = vec2(dir.x+.32*dir.z,dir.y+.09*dir.z);
+    // Broad high banks and finer low scud drift independently across the moon.
+    vec2 wind = vec2(clock*.027,clock*.003);
+    float bank = fbm(p*vec2(3.7,9.)+wind+vec2(4.2,7.1));
+    vec2 low = p*vec2(7.,19.)-wind*1.68+vec2(bank*.74,2.3);
+    float scud = .56*vnoise(low)+.28*vnoise(2.03*low)+.16*vnoise(4.12*low);
+    float density = .59*bank+.41*scud-.045*calm;
+    float cover = smoothstep(.31,.64,density);
+    float edge = 4.*cover*(1.-cover);
+    float r = length(dir-${MOON});
+    float halo = exp(-r*6.);
+    float disc = 1.-smoothstep(.027,.031,r);
+    vec3 moonlight = mix(vec3(.62,.79,1.),vec3(1.,.87,.69),calm);
+    vec3 night = mix(vec3(.073,.139,.21),vec3(.012,.026,.064),smoothstep(.02,.49,dir.y));
+    vec3 clouds = mix(vec3(.074,.124,.18),vec3(.032,.049,.078),cover);
+    clouds += moonlight*(.036+.14*halo)*edge*(.45+scud);
+    skyLight = mix(night,clouds,cover);
+    skyLight += moonlight*(halo*.29+disc*.57)*(1.-.96*cover);
+    vec2 delta = (dir.xy-vec2(uWeather.y,.18))*vec2(3.6,7.);
+    float core = exp(-dot(delta,delta))*uWeather.x;
+    skyLight += vec3(.41,.63,.91)*core*(.14+.5*edge+.36*bank)*smoothstep(.18,.48,density);
+  }
+  outColor = vec4(vec3(${MIST.color.map((c) => c.toFixed(3)).join(', ')}) * a + skyLight*sky, min(1.,a+sky));
 }
 `,
 };
@@ -187,4 +222,79 @@ export function restingBridge(z) {
 export function bridgeLight(z) {
   const t = Math.min(1, Math.max(0, z < -16 ? (-16-z)/7 : (z+2)/5));
   return 1 - (z < -16 ? 1 : 0.56) * t*t*(3-2*t);
+}
+
+/** The ground's grid lines, mist, ridge lighting and cursor ripples.
+ * @param {number} GROUND_CELL @param {number} RIPPLE_MAX @param {number} RIPPLE_LIFE */
+export function groundShaders(GROUND_CELL, RIPPLE_MAX, RIPPLE_LIFE) {
+  return {
+  vertex: `#version 300 es
+layout(location = 0) in vec3 aPosition;
+layout(location = 1) in float aOffRoad;
+uniform mat4 uViewProjection;
+out vec2 vXZ;
+out float vDepth;
+out float vOffRoad;
+out float vY;
+void main() {
+  vec4 clip = uViewProjection * vec4(aPosition, 1.0);
+  gl_Position = clip;
+  vXZ = aPosition.xz;
+  vDepth = clip.w;
+  vOffRoad = aOffRoad;
+  vY = aPosition.y;
+}
+`,
+  // In the shader: A line every cell each way, a pixel wide; faded where the cells grow too small to draw.
+  // The grid's nodes, where its lines cross.
+  // Kept off the roads, so they read clean.
+  // The cursor's ripples: nodes near each point of its trail glow, fading out over its life.
+  fragment: `#version 300 es
+precision highp float;
+in vec2 vXZ;
+in float vDepth;
+in float vOffRoad;
+in float vY;
+uniform float uTime;
+uniform float uFlash;
+uniform float uFogNear;
+uniform float uFogFar;
+uniform float uShown;
+uniform vec3 uRipples[${RIPPLE_MAX}];
+out vec4 outColor;
+
+${MIST_NOISE}void main() {
+  if (vDepth <= 0.0) discard;
+  vec2 g = vXZ / ${GROUND_CELL.toFixed(1)};
+  vec2 w = max(fwidth(g), vec2(1e-4));
+  vec2 d = abs(fract(g - 0.5) - 0.5) / w;
+  float line = (1.0 - min(min(d.x, d.y), 1.0)) * (1.0 - smoothstep(0.25, 0.6, max(w.x, w.y)));
+  float node = 1.0 - smoothstep(0.06, 0.2, length((fract(g + 0.5) - 0.5) * ${GROUND_CELL.toFixed(1)}));
+  float fog = 1.0 - smoothstep(uFogNear, uFogFar, vDepth);
+  float near = smoothstep(0.5, 2.0, vDepth);
+  float off = smoothstep(0.0, 0.8, vOffRoad);
+  float base = line * 0.09 * fog * near * off * uShown;
+  float glow = 0.0;
+  for (int i = 0; i < ${RIPPLE_MAX}; i += 1) {
+    float age = uRipples[i].z;
+    if (age < 0.0) continue;
+    float life = 1.0 - age / ${RIPPLE_LIFE.toFixed(1)};
+    vec2 p = vXZ - uRipples[i].xy;
+    glow += exp(-dot(p, p) / 9.0) * life * life;
+  }
+  glow = min(glow, 1.0) * (node * 0.6 + line * 0.25) * fog * off * uShown;
+  vec3 color = vec3(0.55, 0.53, 0.5) * base + vec3(0.976, 0.451, 0.086) * glow;
+  float drift = fbm(vXZ * 0.07 + uTime * vec2(${MIST.drift[0]}, ${MIST.drift[1]}));
+  float low = 1.0 - smoothstep(0.4, ${MIST.clearAbove.toFixed(2)}, vY);
+  float far = 1.0 - smoothstep(uFogFar * 0.95, uFogFar * 1.45, vDepth);
+  float mist = low * smoothstep(0.32, 0.78, drift) * smoothstep(2.5, 11.0, vDepth) * far * ${MIST.ground.toFixed(3)} * uShown;
+  // Thin only dense roadside banks. Keep the code road and faint wisps intact.
+  float excess = max(mist - .065, 0.);
+  mist -= off * excess * excess / (.17 + excess);
+  color += vec3(${MIST.color.map((c) => c.toFixed(3)).join(', ')}) * mist;
+${RIDGE_SHADER}
+  outColor = vec4(color, min(base + glow + mist + ridge, 1.0));
+}
+`,
+};
 }

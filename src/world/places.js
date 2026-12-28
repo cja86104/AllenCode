@@ -17,6 +17,20 @@ const accents = {
   gather:0xfd6, folio:0xcaf, 'copper-thistle':0xe85,
 };
 
+/** Aim at the windows instead of the old screen plane at the foot of the steps.
+ * @param {Layout} layout @param {Layout['landmarks'][number]} landmark */
+export function facade(layout,landmark) {
+  const index = layout.landmarks.indexOf(landmark);
+  const [x,,z] = landmark.center;
+  const [fx,,fz] = landmark.facing;
+  const [rx,rz] = layout.spurs[index].path[0];
+  const kind = sites[landmark.stopId] ?? index%3;
+  const side = Math.sign((x-rx)*fz-(z-rz)*fx);
+  const offset = side*(kind < 3 ? 1.12 : .9);
+  const center = /** @type {[number,number,number]} */ ([x+offset*fz,kind < 3 ? 3.24 : 1.98,z-offset*fx]);
+  return {...landmark,center,width:6.4,height:4};
+}
+
 /** Orient each Blender collection relative to the path, with the front steps facing the approach.
  * @param {Layout} layout @param {boolean} [compact] */
 export function places(layout,compact=false) {

@@ -24,7 +24,7 @@ export default function Services() {
   );
   return (
     <div className="px-6 pb-24 lg:px-10">
-      <div className="mx-auto max-w-7xl">
+      <div data-services className="mx-auto max-w-7xl">
         <PageHeader
           path="services"
           eyebrow="Services"

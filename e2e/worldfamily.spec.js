@@ -3,35 +3,31 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { canvas, inChapter, near, open, restRect, takeFamily } from './world.js';
 
-/**
- * Code World W3: with family/ taken, door B's chapters run along the family road as door A's run
- * along the business road: Hearth, each template as its own chapter, then done for you, each resting
- * at its landmark while its code flies into its picture.
- */
+// Each family building opens its own text and links without playing a screen.
 
 const ROAD = ['hearth', 'evergreen', 'keepsake', 'vow', 'gather', 'folio', 'copper-thistle', 'done-for-you'];
 
-/**
- * Checks a chapter's flight lands on its landmark and its loop takes over there and plays.
- * @param {import('@playwright/test').Page} page
- * @param {string} id The road stop.
- * @param {string} flight The flight's key prefix.
- */
-async function landsAndPlays(page, id, flight) {
-  await inChapter(page, id, 0.15);
-  await expect(canvas(page)).toHaveAttribute('data-section', `rest:${id}`);
-  await inChapter(page, id, 0.5);
-  await expect(canvas(page)).toHaveAttribute('data-flight', new RegExp(`^${flight}:`));
-  await inChapter(page, id, 0.97);
-  const target = page.locator(`[data-world-stop="${id}"] [data-world-target]`);
-  await expect(target).toHaveCSS('opacity', '1');
-  const box = await target.boundingBox();
-  if (!box) throw new Error('no box');
-  expect(near(box, await restRect(page)), `${id}: the loop over its landmark`).toBe(true);
-  const video = target.locator('video');
-  await expect
-    .poll(() => video.evaluate((el) => !(/** @type {HTMLVideoElement} */ (el).paused) && /** @type {HTMLVideoElement} */ (el).currentTime > 0), { timeout: 8000 })
-    .toBe(true);
+/** @param {import('@playwright/test').Page} page @param {string} id */
+async function details(page,id) {
+  await inChapter(page,id,.5);
+  const section=page.locator('[data-building="'+id+'"]');
+  const target=section.locator('button[data-world-target]');
+  await expect(canvas(page)).toHaveAttribute('data-section','rest:'+id);
+  await expect(canvas(page)).not.toHaveAttribute('data-flight',/.+/);
+  await expect(section.locator('video, img, pre')).toHaveCount(0);
+  await expect(target).toBeVisible();
+  const box=await target.boundingBox();
+  if(!box) throw Error('missing template target');
+  expect(near(box,await restRect(page))).toBe(true);
+  await target.focus();
+  await page.keyboard.press('Enter');
+  const panel=section.locator('dialog');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('a[href="/templates"]')).toBeVisible();
+  if(id!=='hearth') await expect(panel.locator('a[href="/contact?template='+id+'"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(target).toBeFocused();
 }
 
 test('taking family/ lays door B along the road: Hearth, the six templates, done for you, then the builder', async ({ page }) => {
@@ -48,21 +44,18 @@ test('taking family/ lays door B along the road: Hearth, the six templates, done
   expect(order).toBeTruthy();
 });
 
-test('Hearth types, flies into its landmark in the world, then its loop takes over exactly there', async ({ page }) => {
+test('Hearth opens the family introduction', async ({page})=>{
   test.setTimeout(60000);
   await open(page);
   await takeFamily(page);
-  await landsAndPlays(page, 'hearth', 'door-b-intro');
+  await details(page,'hearth');
 });
 
-test('each template types, flies into its landmark, then its loop takes over, numbered n / 6', async ({ page }) => {
+test('each template opens its story and links by keyboard',async ({page})=>{
   test.setTimeout(120000);
   await open(page);
   await takeFamily(page);
-  for (const [n, id] of ['evergreen', 'keepsake', 'vow', 'gather', 'folio', 'copper-thistle'].entries()) {
-    await landsAndPlays(page, id, `template-${id}`);
-    await expect(page.locator(`[data-world-stop="${id}"]`)).toContainText(`${n + 1} / 6`);
-  }
+  for(const id of ROAD.slice(1,-1)) await details(page,id);
 });
 
 test('done for you rests on the road: its words, no landmark, no rest rect, the scrim on', async ({ page }) => {
@@ -75,13 +68,11 @@ test('done for you rests on the road: its words, no landmark, no rest rect, the 
   await expect(page.locator('[data-world-scrim]')).toHaveCSS('opacity', '1');
 });
 
-test('arriving straight at Vow (a returning visitor): the three before have landed, its flight follows its scroll', async ({ page }) => {
+test('returning visitors can open Vow directly', async ({page})=>{
   await page.addInitScript(() => window.sessionStorage.setItem('allencode:door', 'b'));
   await open(page);
   await expect(page.locator('[data-world-stop="vow"]')).toBeAttached();
-  await inChapter(page, 'vow', 0.5);
-  await expect.poll(() => canvas(page).getAttribute('data-landed'), { timeout: 8000 }).toBe('hearth,evergreen,keepsake');
-  await expect(canvas(page)).toHaveAttribute('data-flight', /^template-vow:/);
+  await details(page,'vow');
 });
 
 test('switching to business in the nav mid-road leaves the family road behind', async ({ page }) => {

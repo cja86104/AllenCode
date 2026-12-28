@@ -20,9 +20,9 @@ function focusStop(id) {
       : id === 'brief'
         ? document.querySelector('[data-chapter="brief"]')
         : document.querySelector(`[data-world-stop="${CSS.escape(id)}"], [data-stop-id="${CSS.escape(id)}"]`);
-  const heading = holder?.querySelector('h1, h2, h3') ?? holder;
+  const heading = holder?.querySelector('[data-building] button[data-world-target], h1, h2, h3') ?? holder;
   if (!(heading instanceof HTMLElement)) return;
-  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+  if (heading.tabIndex < 0 && !heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
   heading.focus({ preventScroll: true });
 }
 

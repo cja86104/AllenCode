@@ -92,6 +92,7 @@ in float id;
 in float elevation;
 in float distanceXZ;
 uniform float farEdge;
+uniform float flash;
 uniform float time;
 uniform float shown;
 uniform float selected;
@@ -108,7 +109,7 @@ void main(){
   float moon = max(0.,dot(normal,${MOON}));
   float edgeLight = 1.-clamp(dot(normal,view),0.,1.);
   float sheen = edgeLight*edgeLight;
-  vec3 silver = vec3(.3,.58,.88);
+  vec3 silver = vec3(.3,.58,.88)+vec3(.32,.52,.78)*flash;
   if(abs(id+9.5)<.1){
     float r = dot(uv,uv);
     float halo = .74*exp(-18.*r)+.26*exp(-4.*r);
@@ -257,6 +258,7 @@ export function createCity(gl, atlas, chars, compact, compile) {
   /** @param {string} key */
   const uniform = key => gl.getUniformLocation(program,key);
   const selected = uniform('selected'), built = uniform('built');
+  const storm = uniform('flash');
   let progress = 0;
   /** @type {HTMLTextAreaElement | null} */
   let idea = null;
@@ -293,13 +295,14 @@ export function createCity(gl, atlas, chars, compact, compile) {
     },
     reset(){ count = 0; },
     /** @param {Float32Array} projection @param {number[]} position @param {number} now @param {number} amount */
-    draw(projection,position,now,amount,reading = false){
+    draw(projection,position,now,amount,reading = false,flash = 0){
       if (!count) return;
       gl.useProgram(program);
       gl.uniform1f(selected,gatewayFrame(projection));
       gl.uniformMatrix4fv(matrix,false,projection);
       gl.uniform3fv(eye,position);
       gl.uniform1f(time,now);
+      gl.uniform1f(storm,flash);
       if (reading && !idea?.isConnected) idea = document.querySelector('#your-idea textarea');
       const goal = Math.min(6,(idea?.value.trim().length ?? 0)*.24);
       progress += (goal-progress)*(1-Math.exp(-Math.max(0,now-last)/280));
@@ -324,8 +327,8 @@ export function createCity(gl, atlas, chars, compact, compile) {
 
 
 /** Include the approach and exit while pinned text is still crossing the viewport.
- * @param {ReadonlyArray<{kind:string,from:number,to:number}>} sections @param {number} y @param {number} height */
+ * @param {ReadonlyArray<{kind:string,from:number,to:number,box?:object,stopId?:string}>} sections @param {number} y @param {number} height */
 export function readingCityChapter(sections, y, height) {
   const pad = 0.64 * height;
-  return sections.some(s => s.kind === 'rest' && y >= s.from - pad && y <= s.to + pad);
+  return sections.some(s => s.kind === 'rest' && (!s.box || s.stopId==='your-idea') && y >= s.from - pad && y <= s.to + pad);
 }

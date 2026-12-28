@@ -1,0 +1,25 @@
+.engineering-room {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.engineering-room canvas { width: 100%; height: 100%; }
+.engineering-room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#08090afa 0%,#08090ae6 34%,#08090a88 53%,transparent 72%),
+              linear-gradient(0deg,#05070abb,transparent 22%,transparent 75%,#06080b99);
+}
+.engineering-room ~ div [data-service] {
+  background: linear-gradient(105deg,#0b1017ed,#101821d9);
+  border-radius: 4px;
+}
+@media(max-width:959px) {
+  .engineering-room::after {
+    background: linear-gradient(90deg,#030508ef, #05080b55),
+                linear-gradient(0deg,#06070be6,transparent 72%,#06080b8c);
+  }
+  .engineering-room ~ div main header { text-shadow: 0 2px 8px #000; }
+  .engineering-room ~ div [data-service] > div { padding: 1.3rem; }
+}

@@ -35,9 +35,9 @@ test.describe('the drive between pages', () => {
     await canvas(page).and(page.locator('[data-ready="true"]')).waitFor();
     await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:products');
     await recordDrives(page);
-    await navTo(page, 'Services');
-    await expect(page).toHaveURL(/\/services$/);
-    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:services');
+    await navTo(page, 'Templates');
+    await expect(page).toHaveURL(/\/templates$/);
+    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:templates');
     await expect.poll(() => drives(page), { timeout: 4000 }).toEqual(['out', 'in', null]);
     // It ends on the stretch's own camera: at the top of the page, the stretch's start.
     await expect(canvas(page)).toHaveAttribute('data-stretch-progress', '0.00');
@@ -55,7 +55,7 @@ test.describe('the drive between pages', () => {
     await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:about');
   });
 
-  test('a page loaded directly opens on its stretch with no drive', async ({ page }) => {
+  test('Services opens directly inside the room with no drive', async ({ page }) => {
     await page.addInitScript(() => {
       /** @type {Array<string | null>} */
       const seen = [];
@@ -68,7 +68,7 @@ test.describe('the drive between pages', () => {
     });
     await page.goto('/services?world=1');
     await canvas(page).and(page.locator('[data-ready="true"]')).waitFor();
-    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:services');
+    await expect(canvas(page)).toHaveAttribute('data-page', 'engineering');
     await page.waitForTimeout(800);
     expect(await drives(page)).toEqual([]);
   });

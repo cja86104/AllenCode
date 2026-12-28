@@ -11,7 +11,6 @@ import { canvas, scrollTo } from './world.js';
 const STRETCHES = /** @type {const} */ ([
   ['/products', 'products'],
   ['/products/underfire-ai', 'product:underfire-ai'],
-  ['/services', 'services'],
   ['/templates', 'templates'],
   ['/about', 'about'],
   ['/contact', 'contact'],
@@ -48,6 +47,21 @@ const headlineOpacity = (page) =>
     return shown;
   });
 
+test('Services opens inside the room and follows the service in view', async ({page}) => {
+  await page.goto('/services?world=1');
+  await expect(canvas(page)).toHaveAttribute('data-ready','true');
+  await expect(canvas(page)).toHaveAttribute('data-page','engineering');
+  await expect(page.locator('[data-world-stretch]')).toHaveCount(0);
+  await expect(page.locator('main h1')).toBeInViewport();
+  await expect(canvas(page)).toHaveAttribute('data-room-service','immersive-web-experiences');
+  for(const slug of ['ai-integration','ui-ux-design']){
+    const article=page.locator('article[data-service="'+slug+'"]');
+    await article.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await expect(canvas(page)).toHaveAttribute('data-room-service',slug);
+    await expect(article.getByRole('link')).toHaveAttribute('href','/contact');
+  }
+});
+
 test.describe('each inner page’s stretch (Code World W5a)', () => {
   for (const [path, id] of STRETCHES) {
     test(`${path}: drives the stretch, then its code lands as the headline`, async ({ page }) => {
@@ -77,8 +91,8 @@ test.describe('each inner page’s stretch (Code World W5a)', () => {
     await canvas(page).evaluate((el) => {
       /** @type {HTMLElement} */ (el).dataset.mark = 'kept';
     });
-    await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Services' }).click();
-    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:services');
+    await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'About' }).click();
+    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:about');
     await expect(canvas(page)).toHaveAttribute('data-mark', 'kept');
     await page.getByRole('link', { name: /allen\s*code/i }).first().click();
     await expect(canvas(page)).toHaveAttribute('data-page', 'home');
@@ -92,7 +106,8 @@ test.describe('each inner page’s stretch (Code World W5a)', () => {
     const span = await stretchSpan(page);
     await scrollTo(page, span.from + (span.to - span.from) * 0.8);
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Services' }).click();
-    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:services');
+    await expect(canvas(page)).toHaveAttribute('data-page', 'engineering');
+    await expect.poll(() => headlineOpacity(page)).toBe(1);
     // The world is switched off for the next page: the headline must read.
     await page.goto('/services?world=0');
     await expect.poll(() => headlineOpacity(page)).toBe(1);
@@ -116,7 +131,7 @@ test.describe('each inner page’s stretch (Code World W5a)', () => {
   });
 
   test('switched off, no page has a stretch, and every headline reads', async ({ page }) => {
-    for (const [path] of STRETCHES) {
+    for (const [path] of [...STRETCHES, ['/services']]) {
       await page.goto(`${path}?world=0`);
       await expect(page.locator('main h1').first()).toBeVisible();
       await expect(page.locator('[data-world-stretch]')).toHaveCount(0);

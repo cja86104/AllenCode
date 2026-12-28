@@ -50,7 +50,7 @@ function loopOf(template) {
  * The words beside one template: its name, what it is for, and the way to ask about it.
  * @param {{ template: Template, compact?: boolean }} props
  */
-function TemplateText({ template, compact = false }) {
+export function TemplateText({ template, compact = false }) {
   const [title, kind] = template.name.split(' — ');
   return (
     <div>

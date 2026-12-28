@@ -3,11 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { canvas, inChapter, near, open, restRect, scrollTo, spanOf, takeBusiness } from './world.js';
 
-/**
- * Code World, W2 revised (R4): today's home page plays inside the world. The gate starts it; the
- * world opening follows; with business/ taken, today's chapters run along the road, each resting at
- * its landmark while its code flies into its picture.
- */
+// The home road presents details on demand, directly at each Blender facade.
 
 // The services first, Immersive Web Experiences leading (2026-11-27), then "our work/" and the
 // products (Chris, 2026-11-16).
@@ -50,65 +46,58 @@ test.describe('the world starts as today does (Code World R4)', () => {
   });
 });
 
-test.describe('each chapter plays at its landmark (Code World R4)', () => {
-  test('each product types, flies into its landmark in the world, then its loop takes over exactly there', async ({ page }) => {
+test.describe('business buildings', () => {
+  /** @param {import('@playwright/test').Page} page @param {string} id @param {string} href */
+  async function checkDetails(page,id,href) {
+    await inChapter(page,id,.5);
+    const section = page.locator('[data-building="'+id+'"]');
+    const trigger = section.locator('button[data-world-target]');
+    const panel = section.locator('dialog');
+    await expect(canvas(page)).toHaveAttribute('data-section','rest:'+id);
+    await expect(canvas(page)).not.toHaveAttribute('data-flight',/.+/);
+    await expect(section.locator('video, img, pre, [data-editor-code]')).toHaveCount(0);
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeVisible();
+    const box = await trigger.boundingBox();
+    if (!box) throw Error('missing building target');
+    expect(near(box,await restRect(page))).toBe(true);
+    await trigger.click();
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('a[href="'+href+'"]')).toBeVisible();
+    if (id==='ai-integration') {
+      await expect(panel).toContainText('AI Integration & OpenRouter Routing');
+      await expect(panel.locator('li')).toHaveCount(4);
+      await expect(panel).toContainText(/Timeline: 1.3 weeks/);
+    }
+    await panel.getByRole('button',{name:'Close details'}).click();
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+  test('each product opens its own details and product route', async ({page})=>{
     test.setTimeout(90000);
     await open(page);
     await takeBusiness(page);
-    for (const slug of PRODUCTS) {
-      await inChapter(page, slug, 0.15);
-      await expect(canvas(page)).toHaveAttribute('data-section', `rest:${slug}`);
-      await expect(page.locator(`[data-product="${slug}"] pre`).first()).toBeVisible();
-      await inChapter(page, slug, 0.5);
-      await expect(canvas(page)).toHaveAttribute('data-flight', new RegExp(`^${slug}:`));
-      await inChapter(page, slug, 0.97);
-      const target = page.locator(`[data-world-stop="${slug}"] [data-world-target]`);
-      await expect(target).toHaveCSS('opacity', '1');
-      const box = await target.boundingBox();
-      if (!box) throw new Error('no box');
-      expect(near(box, await restRect(page)), `${slug}: the loop over its landmark`).toBe(true);
-      const video = target.locator('video');
-      await expect.poll(() => video.evaluate((el) => !(/** @type {HTMLVideoElement} */ (el).paused) && /** @type {HTMLVideoElement} */ (el).currentTime > 0), { timeout: 8000 }).toBe(true);
-    }
+    for(const id of PRODUCTS) await checkDetails(page,id,'/products/'+id);
   });
 
-  test('each service flies into its landmark, then its screen takes over exactly there', async ({ page }) => {
+  test('every service opens its real scope and services link',async ({page})=>{
     test.setTimeout(90000);
     await open(page);
     await takeBusiness(page);
-    for (const slug of SERVICES) {
-      await inChapter(page, slug, 0.5);
-      await expect(canvas(page)).toHaveAttribute('data-flight', new RegExp(`^${slug}:`));
-      await inChapter(page, slug, 0.97);
-      const target = page.locator(`[data-world-stop="${slug}"] [data-world-target]`);
-      await expect(target).toHaveCSS('opacity', '1');
-      const box = await target.boundingBox();
-      if (!box) throw new Error('no box');
-      expect(near(box, await restRect(page)), `${slug}: the screen over its landmark`).toBe(true);
-    }
+    for(const id of SERVICES) await checkDetails(page,id,'/services');
   });
 
-  test('Crew Advisors has its editor box, typing unfinished with its cursor, and no flight', async ({ page }) => {
+  test('Crew Advisors opens from its building without an editor',async ({page})=>{
     await open(page);
     await takeBusiness(page);
-    await inChapter(page, 'crew-advisors', 0.6);
-    await expect(canvas(page)).toHaveAttribute('data-section', 'rest:crew-advisors');
-    const box = page.locator('[data-world-stop="crew-advisors"] [data-world-target] figure');
-    await expect(box).toBeVisible();
-    await expect(box).toContainText('crew-advisors.ts');
-    await expect(page.locator('[data-world-stop="crew-advisors"]')).toContainText('Coming soon');
-    expect(await canvas(page).getAttribute('data-flight')).toBeNull();
+    await checkDetails(page,'crew-advisors','/products/crew-advisors');
   });
 
-  test('the audit checks its lines one by one, and How I work ships its commits', async ({ page }) => {
+  test('the audit opens on demand and How I work still ships commits',async ({page})=>{
     test.setTimeout(60000);
     await open(page);
     await takeBusiness(page);
-    const checked = () => page.locator('[data-world-stop="technical-audits"] [data-checked="true"]').count();
-    await inChapter(page, 'technical-audits', 0.2);
-    const early = await checked();
-    await inChapter(page, 'technical-audits', 0.8);
-    expect(await checked()).toBeGreaterThan(early);
+    await checkDetails(page,'technical-audits','/services');
     const shipped = () => page.locator('[data-world-stop="how-i-work"] [data-shipped="true"]').count();
     await inChapter(page, 'how-i-work', 0.05);
     const before = await shipped();
@@ -116,27 +105,24 @@ test.describe('each chapter plays at its landmark (Code World R4)', () => {
     expect(await shipped()).toBeGreaterThan(before);
   });
 
-  test('landmarks passed show their picture; ahead they are still code', async ({ page }) => {
+  test('moving between buildings leaves no screens behind',async ({page})=>{
     await open(page);
     await takeBusiness(page);
-    await inChapter(page, 'underfire-ai', 0.5);
-    await expect.poll(() => canvas(page).getAttribute('data-landed'), { timeout: 8000 }).toContain('my-teachers-toolbox');
-    expect(await canvas(page).getAttribute('data-landed')).not.toContain('underfire-ai');
-    await inChapter(page, 'founders-helm', 0.5);
-    await expect.poll(() => canvas(page).getAttribute('data-landed')).toContain('underfire-ai');
-    expect(await canvas(page).getAttribute('data-landed')).not.toContain('founders-helm');
+    for(const id of ['my-teachers-toolbox','underfire-ai','my-teachers-toolbox']){
+      await inChapter(page,id,.5);
+      await expect(page.locator('[data-arrived]')).toHaveCount(1);
+      await expect(page.locator('[data-building="'+id+'"] [data-arrived]')).toBeVisible();
+      await expect(page.locator('[data-building] :is(video,img,pre)')).toHaveCount(0);
+    }
   });
 
-  test('arriving straight at Founders Helm (a returning visitor): every flight before it has landed, its own follows its scroll', async ({ page }) => {
-    await page.addInitScript(() => window.sessionStorage.setItem('allencode:door', 'a'));
+  test('returning at Founders Helm opens its details directly',async ({page})=>{
+    await page.addInitScript(()=>window.sessionStorage.setItem('allencode:door','a'));
     await open(page);
-    await expect(page.locator('[data-world-stop="founders-helm"]')).toBeAttached();
-    await inChapter(page, 'founders-helm', 0.5);
-    await expect.poll(() => canvas(page).getAttribute('data-landed'), { timeout: 8000 }).toBe([...SERVICES, 'my-teachers-toolbox', 'underfire-ai'].join(','));
-    await expect(canvas(page)).toHaveAttribute('data-flight', /^founders-helm:/);
+    await checkDetails(page,'founders-helm','/products/founders-helm');
   });
 
-  test('turning the phone mid-chapter keeps the real screen on its landmark', async ({ page }) => {
+  test('turning the phone keeps the title on its landmark',async ({page})=>{
     await open(page);
     await takeBusiness(page);
     await inChapter(page, 'underfire-ai', 0.97);
@@ -164,12 +150,12 @@ test.describe('each chapter plays at its landmark (Code World R4)', () => {
     await expect(canvas(page)).not.toHaveAttribute('data-flight', /^underfire-ai:/);
   });
 
-  test('the scrim is behind a resting chapter’s words, and gone on the road between', async ({ page }) => {
+  test('the building and road stay free of the reading scrim',async ({page})=>{
     await open(page);
     await takeBusiness(page);
     const scrim = page.locator('[data-world-scrim]');
     await inChapter(page, 'underfire-ai', 0.5);
-    await expect(scrim).toHaveCSS('opacity', '1');
+    await expect(scrim).toHaveCSS('opacity','0');
     const rest = await spanOf(page, '[data-world-stop="founders-helm"]');
     await scrollTo(page, rest.from - 400);
     await expect(canvas(page)).toHaveAttribute('data-section', 'road');

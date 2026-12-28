@@ -1,0 +1,48 @@
+.building-title {
+  width: min(68vw, 66dvh, 48rem);
+  aspect-ratio: 1.6;
+  visibility: hidden;
+  opacity: 0;
+  color: white;
+  text-shadow: 0 2px 5px #000, 0 0 14px #000, 0 0 30px #050a12;
+  transition: opacity .25s;
+}
+@media (max-width: 680px) {
+  .building-title { width: min(85vw, 66dvh); margin-right: 13vw; }
+}
+.building-title[data-arrived] { visibility: visible; opacity: 1; }
+.building-name {
+  display: block;
+  margin: auto;
+  max-width: 24ch;
+  font-size: clamp(1rem, min(3.55vw, 3.5dvh), 2rem);
+  line-height: 1.35;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.building-action {
+  display: block;
+  margin-top: 1rem;
+  font-size: .73rem;
+  text-transform: uppercase;
+  letter-spacing: .19em;
+}
+.building-action span, .building-title:is(:hover,:focus-visible) .building-action { color: #ff943e; }
+.building-title:focus-visible, .building-close:focus-visible { outline: 2px solid #ff943e; }
+html:has(.building-details[open]) { overflow: hidden; }
+.building-details {
+  margin: auto;
+  padding: 0;
+  width: min(42rem, 93vw);
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: white;
+  background: #0a0a0a;
+  border: 1px solid #ffffff30;
+  border-radius: 1rem;
+}
+.building-details::backdrop { background: #04080eda; }
+.building-details :is(h2,h3) { font-size: clamp(2rem, 5vw, 3.25rem); }
+.building-close { margin: .35rem; width: 2.8rem; height: 2.8rem; font-size: 1.8rem; }
+.building-close:hover { color: #ff943e; }

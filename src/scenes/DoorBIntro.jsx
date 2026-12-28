@@ -23,7 +23,7 @@ const LOOP_SIZE = { width: 1280, height: 800 };
  * Door B's opening words. `compact` keeps only the first paragraph, for a pinned chapter on a phone.
  * @param {{ compact?: boolean }} props
  */
-function IntroText({ compact = false }) {
+export function IntroText({ compact = false }) {
   const body = compact ? DOOR_B_INTRO.body.slice(0, 1) : DOOR_B_INTRO.body;
   return (
     <div>

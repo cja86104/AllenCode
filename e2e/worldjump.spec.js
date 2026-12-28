@@ -54,7 +54,9 @@ test('from the gate, Chapters jumps down the business road to a stop: the drive 
     const el = document.activeElement;
     return { tag: el?.tagName, text: el?.textContent, inStop: Boolean(el?.closest('[data-world-stop="custom-web-development"]')) };
   });
-  expect(focused).toEqual({ tag: 'H2', text: 'Custom Web Development', inStop: true });
+  expect(focused.tag).toBe('BUTTON');
+  expect(focused.text).toContain('Custom Web Development');
+  expect(focused.inStop).toBe(true);
   await expect(page.locator('nav[data-rail] ol [aria-current="step"]')).toHaveText('Custom Web Development');
 });
 
@@ -103,33 +105,21 @@ test('Chapters by keyboard: open, Escape closes it with focus back, and axe find
   await expect(chapters(page)).toBeFocused();
 });
 
-test('while MVP Sprints’ code flies to its screen, it is dimmed behind the stop’s words, and only then (2026-11-26)', async ({ page }) => {
+test('MVP Sprints details open on request and close without changing the road position',async ({page})=>{
   await open(page);
   await takeBusiness(page);
-  const rest = await spanOf(page, '[data-world-stop="mvp-sprints"]');
-  const at = async (/** @type {number} */ share) => {
-    await scrollTo(page, rest.from + (rest.to - rest.from) * share);
-    return canvas(page).getAttribute('data-words-rect');
-  };
-  // Mid-flight: the box the world dims is the words' own, in clip space.
-  await expect.poll(async () => {
-    await at(0.45);
-    return canvas(page).getAttribute('data-flight');
-  }).toBeTruthy();
-  const value = await canvas(page).getAttribute('data-words-rect');
-  expect(value).toBeTruthy();
-  const [x0, y0, x1, y1] = String(value).split(',').map(Number);
-  const box = await page.locator('[data-world-stop="mvp-sprints"] [data-world-words]').boundingBox();
-  const view = page.viewportSize();
-  if (!box || !view) throw new Error('no words box');
-  const pad = 12;
-  expect(x0).toBeCloseTo(((box.x - pad) / view.width) * 2 - 1, 1);
-  expect(x1).toBeCloseTo(((box.x + box.width + pad) / view.width) * 2 - 1, 1);
-  expect(y1).toBeCloseTo(1 - ((box.y - pad) / view.height) * 2, 1);
-  expect(y0).toBeCloseTo(1 - ((box.y + box.height + pad) / view.height) * 2, 1);
-  // On the road between stops, no flight and nothing dimmed.
-  await scrollTo(page, rest.from - 600);
-  await expect(canvas(page)).not.toHaveAttribute('data-words-rect', /.+/);
+  const rest=await spanOf(page,'[data-world-stop="mvp-sprints"]');
+  await scrollTo(page,(rest.from+rest.to)/2);
+  const y=await page.evaluate(()=>scrollY);
+  const title=page.locator('[data-building="mvp-sprints"] button[data-world-target]');
+  await title.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(title).toBeFocused();
+  expect(await page.evaluate(()=>scrollY)).toBe(y);
+  await scrollTo(page,rest.from-600);
+  await expect(title).toBeHidden();
+  await expect(canvas(page)).not.toHaveAttribute('data-words-rect',/.+/);
 });
 
 test.describe('on a phone', () => {
