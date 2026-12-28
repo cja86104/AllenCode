@@ -124,7 +124,7 @@ function BridgeOpening() {
   return (
     <section ref={ref} data-chapter="gate" className="relative h-[280vh]">
       <div className="pin-frame sticky top-0 overflow-hidden">
-        <p style={{ opacity: intro }} className="mono absolute inset-x-0 top-1/4 px-6 text-center text-xs uppercase tracking-[0.3em] text-ember">
+        <p style={{ opacity: intro }} className="mono absolute inset-x-0 top-1/4 px-6 text-center text-xs uppercase tracking-[0.3em] text-white">
           {GATE_LINE}
         </p>
         <div className="absolute inset-0 flex items-center justify-center px-6">
@@ -179,7 +179,7 @@ function PlainGate({ includeDrafts }) {
   if (isStatic || !excerpt) {
     return (
       <section data-chapter="gate" className="relative mx-auto max-w-6xl px-6 pb-16 pt-24 md:pt-32 lg:px-10">
-        <p className="mono mb-10 text-xs uppercase tracking-[0.3em] text-ember">{GATE_LINE}</p>
+        <p className="mono mb-10 text-xs uppercase tracking-[0.3em] text-white">{GATE_LINE}</p>
         {excerpt ? (
           <CodeBeside excerpt={excerpt} result={<Headline opacity={1} sized={false} />} />
         ) : (
@@ -204,7 +204,7 @@ function PlainGate({ includeDrafts }) {
       <div className="pin-frame sticky top-0 overflow-hidden">
         <p
           style={{ opacity: timeline.intro, ...(css ? css.line : { left: box.x, top: Math.max(8, box.y - TITLE_BAR_HEIGHT - 56) }) }}
-          className="mono absolute text-xs uppercase tracking-[0.3em] text-ember"
+          className="mono absolute text-xs uppercase tracking-[0.3em] text-white"
         >
           {GATE_LINE}
         </p>

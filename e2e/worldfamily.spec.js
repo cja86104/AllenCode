@@ -24,7 +24,9 @@ async function details(page,id) {
   const panel=section.locator('dialog');
   await expect(panel).toBeVisible();
   await expect(panel.locator('a[href="/templates"]')).toBeVisible();
-  if(id!=='hearth') await expect(panel.locator('a[href="/contact?template='+id+'"]')).toBeVisible();
+  await expect(panel.getByRole('heading',{name:'What’s inside'})).toBeVisible();
+  await expect(panel.locator('dt')).toHaveCount(id==='hearth'?5:3);
+  await expect(panel.locator('a[href="/contact?template='+id+'"]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(target).toBeFocused();
@@ -44,7 +46,7 @@ test('taking family/ lays door B along the road: Hearth, the six templates, done
   expect(order).toBeTruthy();
 });
 
-test('Hearth opens the family introduction', async ({page})=>{
+test('Hearth opens its family book details', async ({page})=>{
   test.setTimeout(60000);
   await open(page);
   await takeFamily(page);

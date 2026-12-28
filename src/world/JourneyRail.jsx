@@ -218,7 +218,7 @@ export default function JourneyRail({ stops, getProgress, onJump = jumpTo }) {
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((was) => !was)}
-        className="mono mt-3 rounded-full border border-white/25 bg-night/70 px-1.5 py-3 text-[10px] uppercase tracking-[0.25em] text-white/80 [writing-mode:vertical-rl] hover:border-ember hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember aria-expanded:border-ember aria-expanded:text-ember"
+        className="mono mt-3 rounded-full border border-ember bg-night/90 px-2 py-3 text-[11px] font-bold uppercase tracking-[0.22em] text-ember [writing-mode:vertical-rl] hover:bg-ember hover:text-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember aria-expanded:bg-ember aria-expanded:text-night"
       >
         Chapters
       </button>

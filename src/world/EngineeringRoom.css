@@ -21,5 +21,8 @@
                 linear-gradient(0deg,#06070be6,transparent 72%,#06080b8c);
   }
   .engineering-room ~ div main header { text-shadow: 0 2px 8px #000; }
+  .engineering-room ~ div [data-services] [data-reveal] + [data-reveal] {
+    margin-top: clamp(10rem, 38svh, 22rem);
+  }
   .engineering-room ~ div [data-service] > div { padding: 1.3rem; }
 }

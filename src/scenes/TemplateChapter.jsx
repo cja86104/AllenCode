@@ -48,16 +48,30 @@ function loopOf(template) {
 
 /**
  * The words beside one template: its name, what it is for, and the way to ask about it.
- * @param {{ template: Template, compact?: boolean }} props
+ * @param {{ template: Template, story?: import("../content/roadStories.js").RoadStory, compact?: boolean }} props
  */
-export function TemplateText({ template, compact = false }) {
+export function TemplateText({ template, story, compact = false }) {
   const [title, kind] = template.name.split(' — ');
   return (
     <div>
       <p className={`tracking-[0.25em] text-ember ${CHAPTER_LABEL}`}>{template.category}</p>
       <h3 className={`mt-3 ${CHAPTER_TITLE}`}>{title}</h3>
       <p className={`mt-2 tracking-[0.2em] text-white/60 ${CHAPTER_LABEL}`}>{kind}</p>
-      {!compact && <p className={`mt-4 max-w-md lg:max-w-none ${CHAPTER_BODY}`}>{TEMPLATE_STORIES[template.id]}</p>}
+      {!compact && <p className={`mt-4 max-w-md lg:max-w-none ${CHAPTER_BODY}`}>{story?.intro ?? TEMPLATE_STORIES[template.id]}</p>}
+      {story && (
+        <section className="mt-6 border-t border-white/15 pt-5">
+          <h4 className="mono text-xs uppercase tracking-widest text-ember">What’s inside</h4>
+          <dl className="mt-4 space-y-4">
+            {(template.inside ?? story.features).map(({name, description}) => (
+              <div key={name}>
+                <dt className="font-semibold text-white">{name}</dt>
+                <dd className="mt-1 leading-relaxed text-white/75">{description}</dd>
+              </div>
+            ))}
+          </dl>
+          {template.storageNote && <p className="mt-5 text-sm text-white/70">{template.storageNote}</p>}
+        </section>
+      )}
       {templateStatusLabel(template) && !compact && (
         <p className={`mt-4 tracking-[0.2em] text-white/60 ${CHAPTER_LABEL}`}>{templateStatusLabel(template)}</p>
       )}

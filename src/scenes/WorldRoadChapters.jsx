@@ -6,12 +6,18 @@ import HowIWork from '../components/HowIWork.jsx';
 import { templates } from '../data/templates.js';
 import { services } from '../data/services.js';
 import BuildingStop from './BuildingStop.jsx';
-import { IntroText } from './DoorBIntro.jsx';
+import { lazy, Suspense } from 'react';
 import { TemplateText } from './TemplateChapter.jsx';
 import DoneForYou from './DoneForYou.jsx';
 import { BuilderText } from './Builder.jsx';
 import IdeaSketch from './IdeaSketch.jsx';
 import { businessRoadStops, familyRoadStops } from '../world/roads.js';
+
+// Fetch the expanded stories only when the family road mounts.
+const RoadTemplate = lazy(() => import('../content/roadStories.js').then(({ roadStories }) => ({
+  /** @param {{template: (typeof templates)[number]}} props */
+  default: ({ template }) => <TemplateText template={template} story={roadStories[template.id]} />,
+})));
 
 /**
  * Scroll of road before each of a door's road chapters, while the camera travels to its landmark: both
@@ -40,8 +46,10 @@ export default function WorldRoadChapters({ door, includeDrafts }) {
         if (stop.kind === 'template') {
           const template = templates.find(t => t.id === stop.id);
           if (template) chapter = (
-            <BuildingStop kind={stop.kind} id={stop.id} title={template.name.split(/ [\u2013\u2014-] /)[0]} to="/templates" link="See all templates">
-              {stop.id === 'hearth' ? <IntroText /> : <TemplateText template={template} />}
+            <BuildingStop kind={stop.kind} id={stop.id} title={template.name} to="/templates" link="See all templates">
+              <Suspense fallback={<TemplateText template={template} />}>
+                <RoadTemplate template={template} />
+              </Suspense>
             </BuildingStop>
           );
         } else if (stop.kind === 'words') {
