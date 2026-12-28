@@ -203,6 +203,7 @@ export function createWorldRenderer(canvas, atlas) {
   return {
     /** The renderer's WebGL context, for a layer drawn beneath the glyphs (the ground, 2026-11-16). */
     context: gl,
+    atlas,
     /** The camera of the last frame drawn, which the drive between pages leaves from (W5b), or null. */
     lastCamera: /** @type {Camera | null} */ (null),
     /**
@@ -289,12 +290,12 @@ export function createWorldRenderer(canvas, atlas) {
       gl.uniform1f(u.hazeTint, haze ? haze.tint : 0);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
       if (underlay) {
         underlay({ viewProjection, fogNear: FOG_NEAR, fogFar: FOG_FAR, camera, time, width, height });
         gl.useProgram(program);
       }
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.bindVertexArray(vao);
       gl.drawArrays(gl.POINTS, 0, glyphCount);
       if (flight && flying && flight.count > 0 && flying.fade > 0) {

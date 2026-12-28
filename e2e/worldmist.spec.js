@@ -49,10 +49,10 @@ test.describe('the hollow mist', () => {
     }
   });
 
-  test('keeps the gate clean: no mist before the world’s own file shows', async ({ page }) => {
+  test('shows the cool valley without foreground code immediately on entry', async ({ page }) => {
     await open(page);
-    await expect(canvas(page)).toHaveAttribute('data-editor', '0.00');
+    await expect(page.locator('[data-chapter="gate"] [data-editor-code]')).toHaveCount(0);
     await page.waitForTimeout(300);
-    expect(await coolness(await page.screenshot(), 0.3, 0.7)).toBeLessThan(0.5);
+    expect(await coolness(await page.screenshot(), 0.3, 0.7)).toBeGreaterThan(3);
   });
 });

@@ -37,10 +37,10 @@ test.describe('the ground and its ripples', () => {
     await expect.poll(() => ripples(page), { timeout: 4000 }).toBe(0);
   });
 
-  test('the gate stays clean: the mouse lights nothing before the world’s own file shows', async ({ page }) => {
+  test('the bridge opening keeps mouse ripples off during the headline', async ({ page }) => {
     await open(page);
     await expect(canvas(page)).toHaveAttribute('data-section', 'gate');
-    await expect(canvas(page)).toHaveAttribute('data-editor', '0.00');
+    await expect(page.locator('[data-chapter="gate"] [data-editor-code]')).toHaveCount(0);
     await sweepGround(page);
     await page.waitForTimeout(300);
     expect(await ripples(page)).toBe(0);

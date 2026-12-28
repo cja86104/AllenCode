@@ -100,6 +100,8 @@ describe('buildTrack: the camera follows the page (Code World R2)', () => {
 
     it(`holds still through the gate (${label})`, () => {
       const first = track.cameraAt(0);
+        expect(first.eye[2]).toBeCloseTo(2, 5);
+        expect(first.target[2]).toBeLessThan(-8);
       for (const y of [100, 0.9 * viewport.height, 1.8 * viewport.height, 2.8 * viewport.height]) expect(track.cameraAt(y)).toEqual(first);
     });
 

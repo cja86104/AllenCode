@@ -123,9 +123,17 @@ export function buildTrack(route, sections, viewport) {
    * @param {{ eye: Vec3, target: Vec3, fov: number }} key
    */
   const framed = (key) => {
+    // Start just in front of the file. Blend back into the shared path before the first tower.
+    if (key.eye[2] >= 3.2) return { eye: /** @type {Vec3} */ ([0, 1.53, 2]), target: /** @type {Vec3} */ ([0, 1.2, -9]), fov: aspect < 1 ? 73 : 54 };
     const f = frameCamera({ eye: key.eye, target: key.target, fov: key.fov }, aspect);
     const back = Math.hypot(f.eye[0] - key.eye[0], f.eye[2] - key.eye[2]);
     const [x, z] = pointOn(centre, distanceAlong(centre, [key.eye[0], key.eye[2]]) - back);
+    if (key.eye[2] > -3) {
+      const t = (3.2 - key.eye[2]) / 6.2;
+      const start = aspect < 1 ? 73 : 54;
+      return { eye: /** @type {Vec3} */ ([0, 1.53 + (f.eye[1]-1.53)*t, 2 + (Math.min(2,z)-2)*t]),
+        target: /** @type {Vec3} */ ([0, 1.2 + (key.target[1]-1.2)*t, -9 + (key.target[2]+9)*t]), fov: start + (f.fov-start)*t };
+    }
     return { eye: /** @type {Vec3} */ ([x, f.eye[1], z]), target: /** @type {Vec3} */ ([...key.target]), fov: f.fov };
   };
 
@@ -162,7 +170,14 @@ export function buildTrack(route, sections, viewport) {
         const end = along(pose.eye);
         for (const share of TRAVEL_SHARES) {
           const distance = start.along + (end - start.along) * share;
-          push(start.px + (section.from - start.px) * share, { eye: onRoad(distance, EYE_HEIGHT), target: onRoad(distance + TRAVEL_LOOK, COMMITS_LOOK_Y), fov: ROAD_FOV }, 'road');
+          // A portrait viewport needs peripheral space to see the buildings beside the road.
+          const narrow = Math.min(1,Math.max(0,(1-aspect)*2));
+          const target = onRoad(distance + TRAVEL_LOOK, COMMITS_LOOK_Y);
+          const site = share === .8 && narrow ? layout.landmarks.find(l=>l.stopId===section.stopId) : null;
+          if (site) {
+            for (let k=0; k<3; k++) target[k] += (site.center[k]-target[k])*.48*narrow;
+          }
+          push(start.px + (section.from - start.px) * share, { eye: onRoad(distance, EYE_HEIGHT), target, fov: ROAD_FOV + narrow*23 }, 'road');
         }
       }
       const moving = section.boxTo ? restFor({ ...section, box: section.boxTo }) : null;

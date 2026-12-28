@@ -59,6 +59,14 @@ void main() {
   bool cursor = gl_VertexID == uCursorIndex;
   vec3 position = cursor ? uCursorPosition : aPosition;
   float flowing = 1.0;
+  if (aFlow < 0.0) {
+    float depth = (uViewProjection * vec4(position,1.)).w;
+    float rise = 1.0 - smoothstep(23.0-aFlow,31.0-aFlow,depth);
+    position.y *= rise;
+    position.x = mix(sign(position.x)*3.75,position.x,rise);
+    position.z += (1.0-rise)*(-aFlow);
+    flowing = smoothstep(0.0,0.4,rise)*(1.0-smoothstep(0.0,1.0,1.0-depth/9.0));
+  }
   if (aFlow > 0.0) {
     float s = fract(aPosition.y / aFlow + uTime * ${FLOW_SPEED} / aFlow);
     position.y = s * aFlow;

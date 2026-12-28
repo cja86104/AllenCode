@@ -1,4 +1,8 @@
 // @ts-check
+import { placeInk } from './places.js';
+import { readingCityChapter } from './city.js';
+import { crossing } from './aircraft.js';
+import { bridgeLight, restingBridge, spanRange } from './terrain.js';
 import gate from '../content/excerpts/gate.js';
 import ambient from '../content/excerpts/ambient.js';
 import underfire from '../content/excerpts/product-underfire-ai.js';
@@ -29,10 +33,8 @@ const BLINK_MS = 530;
 const FLIGHT_FADE_FROM = 0.92;
 /** A landmark's code fades under its chapter's box over this share of the chapter's rest. */
 const SETTLE_SHARE = 0.15;
-/** The world's editor appears over this much scroll after the gate, in screens. */
-const EDITOR_APPEARS = 0.5;
-/** Where the world's editor (the empty file) stands: the gate's flight lands on its plane. */
-const EDITOR_PLANE = Object.freeze({ point: /** @type {Vec3} */ ([0, 1.6, 0]), normal: /** @type {Vec3} */ ([0, 0, 1]) });
+/** Ground ripples activate over this much scroll after the gate, in screens. */
+const RIPPLE_FADE = 0.5;
 
 /** @param {number} a @param {number} b @param {number} x */
 const smoothstep = (a, b, x) => {
@@ -46,8 +48,7 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
  * The home page's world (Code World R4): today's chapters play over it, and it draws what they ask of
  * the field. Each frame it builds the road for the door taken (each screen landmark's picture added
  * once read), places and draws the chapter's flight (claimed through `fieldBus`, as the chapters claim
- * it from the field) on the plane of its landmark through the camera's rest there (the gate's on the
- * world's editor), keeps the world's editor hidden while the gate plays, fades the resting landmark's
+ * it from the field) on the plane of its landmark through the camera's rest there, fades the resting landmark's
  * code under its chapter's box, keeps Crew Advisors' untyped code hidden with its cursor at the caret,
  * and shows the picture of every landmark already passed. It marks the canvas for tests and shows the
  * scrim behind a chapter's words.
@@ -72,8 +73,8 @@ export function createHomeWorld({ renderer, atlas, tier, canvas, scrim, surround
   const read = {};
   /** @type {Map<string, { start: number, count: number }>} */
   let ranges = new Map();
-  /** @type {{ start: number, count: number } | null} */
-  let editor = null;
+  /** @type {ReturnType<typeof spanRange>} */
+  let bridge = null;
   /** @type {{ start: number, cursor: number, code: string, center: Vec3, facing: Vec3, stopId: string } | null} */
   let unfinished = null;
   /** The road's whole world, while it is drawn cut around the camera, and where it was last cut. */
@@ -97,7 +98,7 @@ export function createHomeWorld({ renderer, atlas, tier, canvas, scrim, surround
    * @type {(import('./jump.js').Jump & { from: Camera, shown: number, onArrive?: () => void }) | null}
    */
   let jumping = null;
-  /** How much the ground showed on the last frame (it waits for the world's editor, after the gate). */
+  /** Ripple activation on the last frame. */
   let groundShown = 0;
   /** The page's furthest scroll, so a jump never asks for more. @param {number} y */
   const reachable = (y) => Math.min(Math.max(0, document.documentElement.scrollHeight - window.innerHeight), Math.max(0, y));
@@ -125,7 +126,7 @@ export function createHomeWorld({ renderer, atlas, tier, canvas, scrim, surround
 
   /**
    * Draws a road's world (whole, or as cut around the camera), and finds in the buffer the parts each
-   * frame needs: the editor, each landmark's range, and the unfinished file's cursor.
+   * frame needs: each landmark's range, and the unfinished file's cursor.
    * @param {NonNullable<Route['road']>} road @param {ReturnType<typeof buildRoadWorld>} world
    */
   const draw = (road, world) => {
@@ -133,7 +134,7 @@ export function createHomeWorld({ renderer, atlas, tier, canvas, scrim, surround
     unfinished = null;
     const placed = renderer.setShapes(world.map((part) => part.shape));
     canvas.dataset.cut = String(world.reduce((sum, part) => sum + part.shape.glyphs.length, 0));
-    editor = placed[world.findIndex((part) => part.name === 'editor')] ?? null;
+    bridge = spanRange(world, placed);
     world.forEach((part, i) => {
       if (!part.stopId || !part.name.startsWith('landmark:')) return;
       ranges.set(part.stopId, placed[i]);
@@ -154,14 +155,15 @@ export function createHomeWorld({ renderer, atlas, tier, canvas, scrim, surround
     whole = null;
     cutAt = null;
     if (!road) {
-      const world = buildWorld(tier, { gate: gate.code, road: ambient.code, landmark: underfire.code }, 1);
+      const ridge = surroundings?.opening();
+      const world = buildWorld(tier, { gate: gate.code, road: ambient.code, landmark: underfire.code }, 1, ridge?.shape.glyphs.length, !ridge).filter(part => part.name !== 'editor');
+      if (ridge) world.push(ridge);
       const placed = renderer.setShapes(world.map((part) => part.shape));
-      editor = placed[world.findIndex((part) => part.name === 'editor')] ?? null;
-      surroundings?.opening();
+      bridge = spanRange(world, placed);
       return;
     }
     const budget = surroundings ? surroundings.worldBudget(road.door) : undefined;
-    const world = buildRoadWorld(tier, { gate: gate.code, road: ambient.code, stops: road.sources }, 1, { stops: road.stops, layout: road.layout, budget }, read);
+    const world = placeInk(road.layout, buildRoadWorld(tier, { gate: gate.code, road: ambient.code, stops: road.sources }, 1, { stops: road.stops, layout: road.layout, budget }, read)).filter(part => part.name !== 'editor');
     // Cut around the camera from its first frame on; drawn whole without surroundings.
     if (surroundings) whole = world;
     else draw(road, world);
@@ -182,20 +184,11 @@ export function createHomeWorld({ renderer, atlas, tier, canvas, scrim, surround
   const place = (route, state, viewport) => {
     if (!resolved || !claimed) return;
     const prefix = claimed.split(':')[0];
-    /** @type {{ point: Vec3, normal: Vec3 } | null} */
-    let plane = null;
-    /** @type {TrackSection | undefined} */
-    let section;
-    if (prefix === 'gate') {
-      section = state.sections.find((s) => s.kind === 'gate');
-      plane = EDITOR_PLANE;
-    } else {
-      const stopId = stopForFlight(prefix);
-      const landmark = route.road?.layout.landmarks.find((l) => l.stopId === stopId);
-      section = state.sections.find((s) => s.kind === 'rest' && s.stopId === stopId);
-      if (landmark) plane = { point: landmark.center, normal: landmark.facing };
-    }
-    if (!plane || !section) return;
+    const stopId = stopForFlight(prefix);
+    const landmark = route.road?.layout.landmarks.find((l) => l.stopId === stopId);
+    const section = state.sections.find((s) => s.kind === 'rest' && s.stopId === stopId);
+    if (!landmark || !section) return;
+    const plane = { point: landmark.center, normal: landmark.facing };
     // A pinned rest's camera is still, so its start stands for all of it; a held rest's (your idea, W4)
     // moves with the page, so the flight is placed through the camera where it was launched.
     const at = section.hold === 'visible' ? window.scrollY : section.from;
@@ -273,7 +266,7 @@ export function createHomeWorld({ renderer, atlas, tier, canvas, scrim, surround
       // The road cut around the camera, and cut again once it has travelled far enough.
       if (surroundings && whole && road && (!cutAt || Math.hypot(camera.eye[0] - cutAt[0], camera.eye[2] - cutAt[1]) > surroundings.recutAfter)) {
         cutAt = [camera.eye[0], camera.eye[2]];
-        draw(road, surroundings.cut(whole, cutAt, road.layout));
+        draw(road, surroundings.cut(whole, cutAt, road.layout, road.door));
       }
       const section = state ? state.track.sectionAt(y) : null;
       const sections = state?.sections ?? [];
@@ -305,10 +298,11 @@ export function createHomeWorld({ renderer, atlas, tier, canvas, scrim, surround
 
       /** @type {Array<{ start: number, count: number, amount: number }>} */
       const fades = [];
-      // The world's editor stays hidden while the gate plays, and appears as the visitor scrolls on.
+      // Keep the opening still until the headline clears.
       const gateSection = sections.find((s) => s.kind === 'gate');
-      const editorShown = gateSection ? clamp01((y - gateSection.to) / (EDITOR_APPEARS * viewport.height)) : 1;
-      if (editor && gateSection) fades.push({ ...editor, amount: editorShown });
+      const rippleStrength = gateSection ? clamp01((y - gateSection.to) / (RIPPLE_FADE * viewport.height)) : 1;
+      // Fade the bridge at the approach and fork.
+      if (bridge && !restingBridge(camera.eye[2])) fades.push({ ...bridge, amount: bridgeLight(camera.eye[2]) });
       // The resting landmark's code fades under its chapter's box: the box is the code now.
       const resting = section?.kind === 'rest' && section.stopId ? ranges.get(section.stopId) : undefined;
       if (resting && section) fades.push({ ...resting, amount: 1 - clamp01((y - section.from) / (SETTLE_SHARE * Math.max(1, section.to - section.from))) });
@@ -344,9 +338,10 @@ export function createHomeWorld({ renderer, atlas, tier, canvas, scrim, surround
       // The world fades out over the screen before the brief (W4); faded out, it is not drawn at all.
       const shown = (state ? state.track.fadeAt(y) : 1) * (coming ? coming.alpha : 1);
       canvas.style.opacity = shown.toFixed(3);
-      groundShown = editorShown;
-      // The ground and the cursor's ripples beneath it all, shown as the world's editor is (2026-11-16).
-      surroundings?.frame({ camera, now, aspect: viewport.width / viewport.height, shown: editorShown });
+      groundShown = rippleStrength;
+      surroundings?.frame({ camera, now, aspect: viewport.width / viewport.height, shown: rippleStrength,
+        flyby: road?.door === 'a' ? crossing(sections,y) : 0,
+        reading: !!road && readingCityChapter(sections, y, viewport.height) });
       // While a flight plays at a stop, it is dimmed behind the stop's words (2026-11-26, `wordsRect.js`).
       const wordsBox = flight && section?.kind === 'rest' && section.stopId ? document.querySelector(`[data-world-stop="${CSS.escape(section.stopId)}"] [data-world-words]`) : null;
       const words = wordsBox ? wordsRectNdc(wordsBox.getBoundingClientRect(), viewport) : NO_WORDS;
@@ -374,7 +369,6 @@ export function createHomeWorld({ renderer, atlas, tier, canvas, scrim, surround
       data.landed = landed.join(',');
       if (words !== NO_WORDS) data.wordsRect = words.map((v) => v.toFixed(3)).join(',');
       else delete data.wordsRect;
-      data.editor = editorShown.toFixed(2);
       data.progress = state ? state.track.progressAt(y).toFixed(3) : '0.000';
       if (scrim) scrim.style.opacity = section?.kind === 'rest' ? shown.toFixed(3) : '0';
       return camera;

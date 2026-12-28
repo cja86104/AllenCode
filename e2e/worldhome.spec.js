@@ -3,6 +3,23 @@ import { expect, test } from '@playwright/test';
 
 /** Code World W1.3: the engine on the home page behind `/?world=1`. */
 
+for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+  test(`3D scroll cue fades with the welcome at ${viewport.width}px`, async ({page}) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/?world=1');
+    await page.locator('canvas[data-world][data-ready="true"]').waitFor();
+    const gate = page.locator('[data-chapter="gate"]');
+    const cue = gate.getByText('Scroll to enter');
+    const welcome = gate.locator('h1');
+    await expect(cue).toHaveCSS('opacity','0');
+    for (const fraction of [.25,.65,0]) {
+      await gate.evaluate((el,p)=>window.scrollTo(0,(el.offsetHeight-innerHeight)*p),fraction);
+      await expect.poll(()=>welcome.evaluate(el=>Number(getComputedStyle(el).opacity))).toBeCloseTo(Math.min(1,fraction*2),1);
+      await expect(cue).toHaveCSS('opacity',await welcome.evaluate(el=>getComputedStyle(el).opacity));
+    }
+  });
+}
+
 /** @param {import('@playwright/test').Page} page @param {number} progress */
 async function scrollJourney(page, progress) {
   // The journey comes in its own chunk (W2.5): the canvas can be ready a moment before it is.
@@ -100,6 +117,17 @@ test.describe('taking a road at the split (Code World W1.4)', () => {
     await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 });
     await page.mouse.move(x + dx, y + dy, { steps: 4 });
     await page.mouse.up();
+  }
+
+  for (const door of ['a', 'b']) {
+    test('the projected gateway selects road ' + door + ' directly', async ({ page }) => {
+      await atTheFork(page);
+      const { width, height } = page.viewportSize() ?? { width: 1280, height: 720 };
+      const x = width / 2 + (door === 'a' ? -1 : 1) * height * 0.175;
+      await page.mouse.move(x, height * 0.38);
+      await page.mouse.click(x, height * 0.38);
+      await expect(page.locator('canvas[data-world]')).toHaveAttribute('data-road', door);
+    });
   }
 
   test('before a road is taken the journey ends at the split, with no door’s chapters below', async ({ page }) => {

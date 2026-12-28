@@ -12,7 +12,6 @@ import {
   forkSigns,
   landmarkStand,
   sketchFrame,
-  roadGateway,
   ROAD_DENSITY,
   BETWEEN_SHARE,
   SCREEN_FLOOR,
@@ -365,28 +364,24 @@ describe('the road’s edges, side paths and stands (Code World R5)', () => {
     }
   });
 
-  it('draws each side path as road, its edges starting at the main road’s edge and never inside it', () => {
+  it('keeps the code on the main road at every destination', () => {
     for (const spur of spurPaths(layout)) {
-      const scatter = part(`spur-road:${spur.stopId}`);
-      const edges = part(`spur-edges:${spur.stopId}`);
-      expect(scatter.glyphs.length).toBeGreaterThan(0);
-      for (let i = 0; i < scatter.glyphs.length; i += 1) expect(distanceToPath(ground(scatter, i), spur.path)).toBeLessThanOrEqual(0.8 + F32);
-      const perSide = edges.glyphs.length / 2;
-      for (const first of [0, perSide]) expect(Math.abs(distanceToPath(ground(edges, first), layout.path) - 1.6)).toBeLessThanOrEqual(0.35);
-      for (let i = 0; i < edges.glyphs.length; i += 1) expect(distanceToPath(ground(edges, i), layout.path)).toBeGreaterThanOrEqual(1.6 - 0.05);
+      expect(parts.some(p=>p.name==='spur-road:'+spur.stopId || p.name==='spur-edges:'+spur.stopId)).toBe(false);
     }
   });
 
-  it('opens the main road’s edge where each side path joins it', () => {
+  it('keeps the main edge continuous past the building entrances', () => {
     const edges = part('onward-edges');
     for (const spur of spurPaths(layout)) {
       const [from, to] = spur.path;
       const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
       const mouth = [from[0] + ((to[0] - from[0]) / length) * 1.6, from[1] + ((to[1] - from[1]) / length) * 1.6];
+      let nearest = Infinity;
       for (let i = 0; i < edges.glyphs.length; i += 1) {
         const [x, z] = ground(edges, i);
-        expect(Math.hypot(x - mouth[0], z - mouth[1])).toBeGreaterThanOrEqual(0.8 - 0.05);
+        nearest = Math.min(nearest,Math.hypot(x - mouth[0], z - mouth[1]));
       }
+      expect(nearest).toBeLessThan(.4);
     }
   });
 
@@ -433,13 +428,8 @@ describe('the road’s edges, side paths and stands (Code World R5)', () => {
     }
   });
 
-  it('builds a stand per landmark, outside every landmark’s own part', () => {
-    for (const landmark of layout.landmarks) {
-      const stand = parts.find((p) => p.name === `stand:${landmark.stopId}`);
-      expect(stand, landmark.stopId).toBeDefined();
-      expect(stand?.stopId).toBeUndefined();
-      expect(stand?.shape.flow).toBeDefined();
-    }
+  it('keeps the home roads free of billboard posts', () => {
+    expect(parts.some(p => p.name.startsWith('stand:'))).toBe(false);
   });
 });
 
@@ -473,7 +463,7 @@ describe('the road is as full on every door (Code World W3.1)', () => {
       }
     });
 
-    it(`${tier}: the road between the landmarks is BETWEEN_SHARE of the opening's density, the run-on an eighth, the side paths the road's`, () => {
+    it(`${tier}: the road between the landmarks is BETWEEN_SHARE of the opening's density, the run-on an eighth`, () => {
       const parts = buildRoadWorld(tier, sources, 1, { stops, layout, budget: worldBudgetFor('a', tier) });
       const onward = layout.path.slice(ROAD_PATHS.business.length - 1);
       const last = layout.along[layout.along.length - 1];
@@ -481,10 +471,7 @@ describe('the road is as full on every door (Code World W3.1)', () => {
       const runOn = Math.floor((ROAD_DENSITY[tier] / 8) * 3.2 * (area(onward, 1) - last));
       // Within a glyph each: the test and the code multiply in a different order before rounding down.
       expect(Math.abs(count(parts, 'onward-road') + count(parts, 'run-on-road') - (between + runOn))).toBeLessThanOrEqual(2);
-      for (const spur of layout.spurs) {
-        const spurLength = Math.hypot(spur.path[1][0] - spur.path[0][0], spur.path[1][1] - spur.path[0][1]) - 1.6;
-        expect(count(parts, `spur-road:${spur.stopId}`)).toBe(Math.max(1, Math.floor(ROAD_DENSITY[tier] * BETWEEN_SHARE[tier] * 1.6 * spurLength)));
-      }
+      expect(parts.some(p=>p.name.startsWith('spur-'))).toBe(false);
     });
 
     it(`${tier}: the screens share what the budget leaves, SCREEN_FLOOR each at least, and the whole fits`, () => {
@@ -516,15 +503,15 @@ describe('the family road’s world (Code World W3.3)', () => {
   const layout = layoutRoad(stops, 'b', roadSizes(stops, stopSources));
   const sources = { gate: gate.code, road: ambient.code, stops: stopSources };
 
-  it('builds a screen, a stand and a side path per template, nothing for done for you, within every budget', () => {
+  it('builds a screen without a stand or side path per template, nothing for done for you, within every budget', () => {
     for (const tier of /** @type {const} */ (['low', 'mid', 'high'])) {
       // With the budget the site builds the family road with (cut around the camera, 2026-11-16).
       const budget = worldBudgetFor('b', tier);
       const parts = buildRoadWorld(tier, sources, 1, { stops, layout, budget });
       for (const stop of stops.slice(0, -1)) {
         expect(parts.find((p) => p.name === `landmark:${stop.id}`)?.shape.glyphs.length, `${tier} ${stop.id}`).toBeGreaterThanOrEqual(400);
-        expect(parts.find((p) => p.name === `stand:${stop.id}`)).toBeDefined();
-        expect(parts.find((p) => p.name === `spur-road:${stop.id}`)).toBeDefined();
+        expect(parts.find((p) => p.name === `stand:${stop.id}`)).toBeUndefined();
+        expect(parts.some(p=>p.name==='spur-road:'+stop.id || p.name==='spur-edges:'+stop.id)).toBe(false);
       }
       expect(parts.some((p) => p.name.endsWith(':done-for-you'))).toBe(false);
       expect(parts.reduce((sum, p) => sum + p.shape.glyphs.length, 0)).toBeLessThanOrEqual(budget);
@@ -590,52 +577,13 @@ describe('where the roads meet (Code World W4.2)', () => {
   }
 });
 
-describe('the "our work/" sign across the road (Chris, 2026-11-16)', () => {
-  const WHITE_R = 1;
-  it('writes its label in white on a board across the road, on two ember posts at the road’s edges', () => {
-    const sign = roadGateway('our work/', { at: [-10, -70], heading: [0, -1], halfWidth: 1.6 }, 1);
-    const label = [...'our work/'].filter((c) => c.trim());
-    let letters = '';
-    /** @type {number[]} */
-    const postX = [];
-    for (let i = 0; i < sign.glyphs.length; i += 1) {
-      const [x, y, z] = [sign.positions[i * 3], sign.positions[i * 3 + 1], sign.positions[i * 3 + 2]];
-      expect(z).toBeCloseTo(-70, 6);
-      if (Math.abs(sign.colors[i * 4] - WHITE_R) < 1e-6 && Math.abs(sign.colors[i * 4 + 1] - 1) < 1e-6) {
-        letters += String.fromCharCode(sign.glyphs[i]);
-        expect(y).toBeGreaterThanOrEqual(3);
-        expect(Math.abs(x + 10)).toBeLessThan(1.6);
-      } else {
-        expect(Math.abs(sign.colors[i * 4] - 0xf9 / 255)).toBeLessThan(1e-6);
-        postX.push(Math.round((x + 10) * 10) / 10);
-      }
-    }
-    expect(letters).toBe(label.join(''));
-    expect([...new Set(postX)].sort((a, b) => a - b)).toEqual([-1.6, 1.6]);
-  });
-
-  it('leaves a letter’s gap where the label has a space, so it reads "our work/", not "ourwork/"', () => {
-    const sign = roadGateway('our work/', { at: [0, 0], heading: [0, -1], halfWidth: 1.6 }, 1);
-    /** @type {number[]} */
-    const xs = [];
-    for (let i = 0; i < sign.glyphs.length; i += 1) if (sign.colors[i * 4 + 1] === 1) xs.push(sign.positions[i * 3]);
-    xs.sort((a, b) => a - b);
-    const steps = xs.slice(1).map((x, i) => Math.round((x - xs[i]) * 1000) / 1000);
-    // Seven letter-to-letter steps: one of them, between "r" and "w", is two letters wide.
-    expect(steps).toHaveLength(7);
-    const step = Math.min(...steps);
-    expect(steps.filter((d) => Math.abs(d - step * 2) < 1e-3)).toHaveLength(1);
-    expect(steps.filter((d) => Math.abs(d - step) < 1e-3)).toHaveLength(6);
-    // Centred across the road.
-    expect(xs[0] + xs[xs.length - 1]).toBeCloseTo(0, 6);
-  });
-
-  it('is part of the business road’s world, within every budget', () => {
+describe('the approach to products', () => {
+  it('keeps the road clear of overhead boards within every budget', () => {
     const road = routeFor('a').road;
     if (!road) throw new Error('no road');
     for (const tier of /** @type {const} */ (['low', 'mid', 'high'])) {
       const parts = buildRoadWorld(tier, { gate: gate.code, road: ambient.code, stops: road.sources }, 1, { stops: road.stops, layout: road.layout, budget: worldBudgetFor('a', tier) });
-      expect(parts.find((p) => p.name === 'sign:our work/')?.shape.glyphs.length).toBeGreaterThan(8);
+      expect(parts.some(p => p.name.startsWith('sign:'))).toBe(false);
       expect(parts.reduce((sum, p) => sum + p.shape.glyphs.length, 0)).toBeLessThanOrEqual(worldBudgetFor('a', tier));
       expect(parts.find((p) => p.name === 'trunk-road')?.shape.glyphs.length, `${tier}: the trunk at full density`).toBe(Math.floor(ROAD_DENSITY[tier] * 4 * 37));
     }

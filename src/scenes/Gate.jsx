@@ -110,9 +110,36 @@ function Headline({ opacity, sized }) {
  * types this site's entry point into the file, then its characters lift and land as the headline,
  * and the real h1 takes over. Static (reduced motion, no WebGL): the code beside the headline.
  *
- * @param {{ includeDrafts: boolean }} props Whether unapproved excerpts may show (the public site passes false).
+ * @param {{ includeDrafts: boolean, world?: boolean }} props Whether unapproved excerpts may show (the public site passes false).
  */
-export default function Gate({ includeDrafts }) {
+export default function Gate({ includeDrafts, world = false }) {
+  return world ? <BridgeOpening /> : <PlainGate includeDrafts={includeDrafts} />;
+}
+
+function BridgeOpening() {
+  const ref = useRef(/** @type {HTMLElement | null} */ (null));
+  const { progress } = useSectionProgress(ref, true);
+  const { intro } = gateTimeline(progress);
+  const welcomeOpacity = Math.min(1, progress * 2);
+  return (
+    <section ref={ref} data-chapter="gate" className="relative h-[280vh]">
+      <div className="pin-frame sticky top-0 overflow-hidden">
+        <p style={{ opacity: intro }} className="mono absolute inset-x-0 top-1/4 px-6 text-center text-xs uppercase tracking-[0.3em] text-ember">
+          {GATE_LINE}
+        </p>
+        <div className="absolute inset-0 flex items-center justify-center px-6">
+          <Headline opacity={welcomeOpacity} sized />
+        </div>
+        <p style={{ opacity: welcomeOpacity, visibility: welcomeOpacity ? 'visible' : 'hidden' }} className="mono absolute bottom-8 left-0 right-0 text-center text-xs uppercase tracking-[0.35em] text-white/80">
+          Scroll to enter
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** @param {{includeDrafts: boolean}} props */
+function PlainGate({ includeDrafts }) {
   const excerpt = getExcerpt('gate', { includeDrafts });
   const reducedMotion = usePrefersReducedMotion();
   const { mode } = useField();

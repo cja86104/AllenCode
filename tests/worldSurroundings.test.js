@@ -2,8 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { cutWorld, worldBudgetFor, WINDOW_RADIUS, RECUT_AFTER } from '../src/world/surroundings.js';
 import { budgetFor, buildRoadWorld, codeRoad, ROAD_DENSITY, ROAD_PATHS } from '../src/world/shapes.js';
+import { placeInk } from '../src/world/places.js';
 import { routeFor } from '../src/world/route.js';
 import { roadAt, roadLength } from '../src/world/roadLayout.js';
+import { ridgePart } from '../tools/blender/ridge.js';
+import { groundMesh, groundRoads, GROUND_CELL } from '../src/world/ground.js';
+import { ridgeGlyphs, relief, SPAN_COUNT, spanRange } from '../src/world/terrain.js';
+import { buildWorld, emptyShape, inkOf } from '../src/world/shapes.js';
+import underfire from '../src/content/excerpts/product-underfire-ai.js';
 import gate from '../src/content/excerpts/gate.js';
 import ambient from '../src/content/excerpts/ambient.js';
 
@@ -25,7 +31,7 @@ function world(door, tier) {
   if (!road) throw new Error('no road');
   const landed = Object.fromEntries(road.stops.map((s) => [s.id, picture(320, 200)]));
   const parts = buildRoadWorld(tier, { gate: gate.code, road: ambient.code, stops: road.sources }, 1, { stops: road.stops, layout: road.layout, budget: worldBudgetFor(door, tier) }, landed);
-  return { road, parts };
+  return { road, parts: placeInk(road.layout,parts) };
 }
 
 /** Points every `step` units along a polyline. @param {ReadonlyArray<Readonly<[number, number, number?]>>} line @param {number} step */
@@ -124,6 +130,11 @@ describe('the budget, cut by cut', () => {
           most = Math.max(most, count);
         }
         expect(most).toBeLessThanOrEqual(budgetFor(tier));
+        // A window can straddle a cell at each end. Every fourth column stays clear.
+        const side = Math.ceil(2 * WINDOW_RADIUS / GROUND_CELL) + 2;
+        expect(most + SPAN_COUNT + side * (side - Math.floor(side / 4))).toBeLessThanOrEqual(budgetFor(tier));
+        const ridge = ridgePart();
+        expect(most + ridge.shape.glyphs.length).toBeLessThanOrEqual(budgetFor(tier));
       });
     }
   }
@@ -138,3 +149,40 @@ describe('the budget, cut by cut', () => {
     }
   });
 });
+
+it('keeps the Blender ridge near the opening and culls it beyond the fog window', () => {
+  const ridge = ridgePart();
+  expect(ridge.shape.glyphs).toHaveLength(297);
+  expect(ridge.shape.positions.every(Number.isFinite)).toBe(true);
+  expect(ridge.shape.colors.every((v) => v >= 0 && v <= 1)).toBe(true);
+  expect(cutWorld([ridge], [0, -24], WINDOW_RADIUS)[0].shape).toBe(ridge.shape);
+  expect(cutWorld([ridge], [0, -200], WINDOW_RADIUS)[0].shape.glyphs).toHaveLength(0);
+});
+
+for (const tier of TIERS) {
+  it(`fits the Blender terrain and opening together on ${tier}`, () => {
+    const roads = groundRoads(null);
+    roads.terrain = tier === 'low' ? 'compact' : 'wide';
+    const mesh = groundMesh(roads, [0, -29], WINDOW_RADIUS);
+    const chars = inkOf(ambient.code);
+    const ridge = ridgeGlyphs(mesh, chars, emptyShape);
+    const count = ridge.shape.glyphs.length;
+    expect(count).toBeGreaterThan(SPAN_COUNT);
+    expect(spanRange([ridge], [{ start: 0, count }])).toEqual({ start: count - SPAN_COUNT, count: SPAN_COUNT });
+    const span = ridge.shape.positions.slice(-3 * SPAN_COUNT);
+    expect(SPAN_COUNT).toBeGreaterThan(0);
+    for (let i = 0; i < span.length; i += 3) {
+      expect(Math.abs(span[i]) > 2 || span[i+1] > 4).toBe(true);
+      expect(span[i+2]).toBeLessThanOrEqual(-6);
+      expect(span[i+2]).toBeGreaterThanOrEqual(-38);
+    }
+    expect(relief(0, -22, -2, tier === 'low')).toBe(-5);
+    expect(ridge.shape.sizes.every((size) => size > 0)).toBe(true);
+    expect(Math.max(...mesh.positions.filter((_, i) => i % 3 === 1))).toBeGreaterThan(8);
+    expect(Math.min(...mesh.positions.filter((_, i) => i % 3 === 1))).toBeLessThan(-2);
+    expect(ridge.shape.glyphs.every((g) => chars.includes(String.fromCharCode(g)))).toBe(true);
+    const parts = buildWorld(tier, { gate: gate.code, road: ambient.code, landmark: underfire.code }, 1, count);
+    expect(parts.reduce((total, part) => total + part.shape.glyphs.length, count)).toBe(budgetFor(tier));
+    expect(relief(0, -40, 0, tier === 'low')).toBe(0);
+  });
+}

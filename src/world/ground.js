@@ -1,4 +1,5 @@
 // @ts-check
+import { relief } from './terrain.js';
 import { ROAD_PATHS } from './shapes.js';
 
 /**
@@ -13,7 +14,7 @@ import { ROAD_PATHS } from './shapes.js';
 /**
  * A door's roads on the ground: its own road with its hills (one line, or near a cut the separate pieces
  * of it that pass near), and the flat roads only to keep the grid off them.
- * @typedef {{ hilly: ReadonlyArray<ReadonlyArray<Readonly<Point2>>>, flat: ReadonlyArray<{ path: ReadonlyArray<Readonly<Point2>>, half: number }>, half: number }} GroundRoads
+ * @typedef {{ terrain?: 'compact' | 'wide', hilly: ReadonlyArray<ReadonlyArray<Readonly<Point2>>>, flat: ReadonlyArray<{ path: ReadonlyArray<Readonly<Point2>>, half: number }>, half: number }} GroundRoads
  */
 /** @typedef {[number, number, number]} Vec3 */
 
@@ -119,7 +120,7 @@ export function groundAt(roads, x, z) {
   const height = Number.isFinite(own.distance) ? own.height * (1 - smoothstep(GROUND_SHOULDER, GROUND_FLAT, own.distance)) : 0;
   let offRoad = own.distance - roads.half;
   for (const line of roads.flat) offRoad = Math.min(offRoad, nearest(line.path, x, z).distance - line.half);
-  return { height, offRoad };
+  return { height: roads.terrain ? height + relief(x, z, offRoad, roads.terrain === 'compact') : height, offRoad };
 }
 
 /**
@@ -161,6 +162,7 @@ function near(roads, [cx, cz], reach) {
     hilly: roads.hilly.flatMap((line) => split(line)),
     flat: roads.flat.flatMap((line) => split(line.path).map((path) => ({ path, half: line.half }))),
     half: roads.half,
+    terrain: roads.terrain,
   };
 }
 

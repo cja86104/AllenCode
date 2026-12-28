@@ -1,6 +1,6 @@
 // @ts-check
 import { describe, expect, it } from 'vitest';
-import { buildRoadWorld, codeRoad, roadEdges, roadGateway, screenSculpture, ROAD_COLORS, EDGE_LINES, FRAME_INSET } from '../src/world/shapes.js';
+import { buildRoadWorld, codeRoad, roadEdges, screenSculpture, ROAD_COLORS, EDGE_LINES, FRAME_INSET } from '../src/world/shapes.js';
 import { packShapes } from '../src/world/worldRenderer.js';
 import { WORLD_VERTEX_SHADER } from '../src/world/worldShaders.js';
 import { routeFor } from '../src/world/route.js';
@@ -176,15 +176,5 @@ describe('the road’s characters on the hills (Chris, 2026-11-16: C)', () => {
     }
   });
 
-  it('stands the "our work/" sign on the ground where it crosses the road', () => {
-    const sign = roadGateway('our work/', { at: [0, -10], heading: [0, -1], halfWidth: 1.6, ground: 2 }, 1);
-    /** @type {number[]} */
-    const posts = [];
-    /** @type {number[]} */
-    const label = [];
-    for (let i = 0; i < sign.glyphs.length; i += 1) (sign.colors[i * 4 + 1] === 1 ? label : posts).push(sign.positions[i * 3 + 1]);
-    // Stored as 32-bit floats: to five places.
-    expect(Math.min(...posts)).toBeCloseTo(2, 5);
-    for (const y of label) expect(y).toBeCloseTo(2 + 3.3, 5);
-  });
+
 });

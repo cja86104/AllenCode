@@ -2,7 +2,7 @@
 import { LANDMARK } from './landmark.js';
 import { ROAD_NAMES } from './roadNames.js';
 import { landedShape } from './worldFlight.js';
-import { roadAt, roadBetween, roadHeadingAt, roadLength } from './roadPath.js';
+import { roadBetween, roadLength } from './roadPath.js';
 
 /**
  * The prototype world, generated in code from real approved excerpts (no models, nothing invented).
@@ -447,78 +447,36 @@ export function landmarkStand(roadCode, landmark, seed) {
 }
 
 /**
- * The fork's two signposts, built from their own labels: each label across a board in white, and
- * its characters repeated down an ember post. The first label stands on the left, the second on
- * the right.
+ * Gateway lettering rises from each branch. Negative flow stores its stagger.
  * @param {ReadonlyArray<string>} labels
- * @param {{ at: Vec3 }} options Where the road forks, on the ground.
+ * @param {{ at: Vec3 }} options
  * @param {number} seed
  * @returns {Shape}
  */
 export function forkSigns(labels, { at }, seed) {
   const random = seeded(seed);
-  const postGlyphs = 11;
-  const count = labels.reduce((sum, label) => sum + inkOf(label).length + postGlyphs, 0);
-  const shape = emptyShape(count, 0.26);
+  const markers = 11;
+  const count = labels.reduce((sum, label) => sum + inkOf(label).length + markers, 0);
+  const shape = emptyShape(count, 0.37);
+  const flow = new Float32Array(count);
+  const sizes = new Float32Array(count);
   let i = 0;
   labels.forEach((label, n) => {
     const ink = inkOf(label);
     const side = n === 0 ? -1 : 1;
-    // Each board starts 2.0 out from the road's middle, clear of the trunk, so a longer label stands
-    // further out (templates/custom/, 2026-11-25); business/ keeps its place at 3.2.
-    const x0 = at[0] + side * Math.max(3.2, 2.0 + ((ink.length - 1) * 0.3) / 2);
-    const z0 = at[2] - 1;
+    const spacing = Math.min(0.4, 4.75 / ink.length);
     ink.forEach((char, j) => {
-      // White, so the words read against the dark (Chris, 2026-11-10: ember letters "get washed out").
-      put(shape, i, x0 + (j - (ink.length - 1) / 2) * 0.3, at[1] + 2.2, z0, char, WHITE, 1);
-      i += 1;
+      sizes[i] = spacing * 1.16;
+      flow[i] = -1 - random() * 3;
+      put(shape, i++, at[0] + side*3.85 + (j-(ink.length-1)/2)*spacing, at[1]+3.85, at[2]-9.8, char, WHITE, 1);
     });
-    for (let k = 0; k < postGlyphs; k += 1) {
-      put(shape, i, x0 + (random() - 0.5) * 0.04, at[1] + k * 0.19, z0, ink[k % ink.length], EMBER, 0.55);
-      i += 1;
+    for (let k = 0; k < markers; k++) {
+      sizes[i] = 0.23;
+      put(shape, i++, at[0]+side*(1.85+k*.32), at[1]+.12, at[2]-k*.8, ink[k%ink.length], EMBER, .85);
     }
   });
-  return shape;
+  return { ...shape, flow, sizes };
 }
-
-/**
- * A sign across the road (Chris, 2026-11-16: "a sign for our work"): the label in white on a board
- * above the road, its characters repeated up an ember post at each of the road's edges, facing back
- * up the road so the camera reads it as it drives under.
- * @param {string} label
- * @param {{ at: Point2, heading: Point2, halfWidth: number, ground?: number }} options Where on the road's centre line, which way it runs there, half its width, and the ground's height there (2026-11-16: hills; 0 when absent).
- * @param {number} seed
- * @returns {Shape}
- */
-export function roadGateway(label, { at, heading, halfWidth, ground = 0 }, seed) {
-  const random = seeded(seed);
-  const ink = inkOf(label);
-  const postGlyphs = 17;
-  const shape = emptyShape(ink.length + postGlyphs * 2, 0.26);
-  // Across the road, to the traveller's right.
-  const right = [-heading[1], heading[0]];
-  const place = (/** @type {number} */ across) => [at[0] + right[0] * across, at[1] + right[1] * across];
-  // The label's letters keep their places, a space a letter wide, so "our work/" reads as two words.
-  const slots = [...label];
-  let i = 0;
-  let k = 0;
-  slots.forEach((slot, j) => {
-    if (!slot.trim()) return;
-    const [x, z] = place((j - (slots.length - 1) / 2) * 0.3);
-    put(shape, i, x, ground + 3.3, z, ink[k], WHITE, 1);
-    i += 1;
-    k += 1;
-  });
-  for (const side of [-1, 1]) {
-    for (let k = 0; k < postGlyphs; k += 1) {
-      const [x, z] = place(side * halfWidth);
-      put(shape, i, x + (random() - 0.5) * 0.001, ground + k * 0.19, z, ink[k % ink.length], EMBER, 0.55);
-      i += 1;
-    }
-  }
-  return shape;
-}
-
 /**
  * A landmark: a screen-shaped sculpture of `code`, its frame drawn densely and its face filled,
  * which resolves into the product's real screen when the camera arrives (Task P4).
@@ -589,7 +547,7 @@ export const ROAD_PATHS = Object.freeze({
  * @param {number} seed
  * @returns {Array<{ name: string, shape: Shape }>}
  */
-export function buildWorld(tier, sources, seed) {
+export function buildWorld(tier, sources, seed, reserve = 0, showLandmark = true) {
   const edgeSpacing = EDGE_SPACING_BY_TIER[tier];
   const editor = editorSlab(sources.gate, seed);
   const signs = forkSigns([ROAD_NAMES.a, ROAD_NAMES.b], { at: [0, 0, -40] }, seed + 1);
@@ -605,7 +563,7 @@ export function buildWorld(tier, sources, seed) {
     family: scatterCount(density, ROAD_PATHS.family, 3.2),
   };
   const fixed = [editor, signs, edges.trunk, edges.business, edges.family].reduce((sum, shape) => sum + shape.glyphs.length, 0);
-  const rest = budgetFor(tier) - fixed - scatter.trunk - scatter.business - scatter.family;
+  const rest = budgetFor(tier) - reserve - fixed - scatter.trunk - scatter.business - scatter.family;
   if (rest <= 0) throw new Error(`The ${tier} budget leaves no glyphs for the landmark.`);
   return [
     { name: 'editor', shape: editor },
@@ -618,7 +576,7 @@ export function buildWorld(tier, sources, seed) {
     { name: 'signs', shape: signs },
     {
       name: 'landmark',
-      shape: screenSculpture(sources.landmark, { width: LANDMARK.width, height: LANDMARK.height, center: LANDMARK.center, count: rest }, seed + 5),
+      shape: screenSculpture(sources.landmark, { width: LANDMARK.width, height: LANDMARK.height, center: LANDMARK.center, count: showLandmark ? rest : 0 }, seed + 5),
     },
   ];
 }
@@ -646,17 +604,16 @@ export const SCREEN_FLOOR = Object.freeze({ low: 300, mid: 400, high: 400 });
  * at least nine tenths of their glyphs).
  */
 export const BETWEEN_SHARE = Object.freeze({ low: 0.42, mid: 0.35, high: 0.42 });
-/** Half the onward road's width, and half a side path's (R5). */
+/** Half the onward road's width. */
 const ROAD_HALF = 1.6;
-const SPUR_HALF = 0.8;
 
 /**
  * The home's world with a road beyond the fork (Code World W2.3): the opening as `buildWorld` builds
  * it (without the prototype's lone landmark), the road running on past the branch with its ember
  * edges, a landmark per stop (a screen sculpture of its excerpt for products and services, the
  * audit's file as a slab, Crew Advisors' file unfinished with its cursor), how I work's commits lit on
- * the road's edge, a side path to each landmark and a stand under it (R5). Within the tier's budget:
- * the editor, signs, edges, slabs and stands are exact; the road's scatter is laid by `ROAD_DENSITY`
+ * the road's edge. Within the tier's budget:
+ * the editor, signs, edges, and slabs are exact; the road's scatter is laid by `ROAD_DENSITY`
  * (W3.1: the same on every door); the screens share what is left, `SCREEN_FLOOR` each at least.
  * @param {Tier} tier
  * @param {{ gate: string, road: string, stops: Readonly<Record<string, string>> }} sources Approved
@@ -682,12 +639,6 @@ export function buildRoadWorld(tier, sources, seed, road, landed = {}) {
     business: roadEdges(sources.road, { path: ROAD_PATHS.business, width: 3.2, spacing: edgeSpacing }, seed + 7),
     family: roadEdges(sources.road, { path: ROAD_PATHS.family, width: 3.2, spacing: edgeSpacing }, seed + 8),
   };
-  // Each side path leaves the road at its edge: its mouth is where the main edge opens.
-  const spurs = layout.spurs.map(({ stopId, path: [from, to] }) => {
-    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    const mouth = /** @type {Point2} */ ([from[0] + ((to[0] - from[0]) / length) * ROAD_HALF, from[1] + ((to[1] - from[1]) / length) * ROAD_HALF]);
-    return { stopId, path: [mouth, to], length: length - ROAD_HALF };
-  });
   // The onward road's edges carry on at the branch's spacing, where the branch's last ones left off.
   const branchLength = ROAD_PATHS.business.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - ROAD_PATHS.business[i][0], p[1] - ROAD_PATHS.business[i][1]), 0);
   const carryOn = (Math.floor(branchLength / edgeSpacing + 1e-9) + 1) * edgeSpacing - branchLength;
@@ -699,21 +650,12 @@ export function buildRoadWorld(tier, sources, seed, road, landed = {}) {
       spacing: edgeSpacing,
       from: carryOn,
       highlights: layout.commits,
-      openings: { points: spurs.map((spur) => spur.path[0]), radius: SPUR_HALF + edgeSpacing / 2 },
     },
     seed + 9,
   );
-  const spurEdges = spurs.map((spur, n) => roadEdges(sources.road, { path: spur.path, width: SPUR_HALF * 2, spacing: edgeSpacing }, seed + 40 + n));
-  const stands = layout.landmarks.map((landmark, n) => landmarkStand(sources.road, landmark, seed + 60 + n));
   // The other road coming in to where the roads meet (W4): its edges and a little code, no landmarks.
   const other = /** @type {Point2[]} */ (layout.other ?? []);
   const otherEdges = other.length > 1 ? roadEdges(sources.road, { path: other, width: ROAD_HALF * 2, spacing: edgeSpacing }, seed + 13) : null;
-  // Signs across the road ("our work/" before the products, 2026-11-16).
-  const gateways = (layout.signs ?? []).map((sign, n) => {
-    const { point, height } = roadAt(layout, sign.along);
-    const heading = roadHeadingAt(layout, sign.along);
-    return { name: `sign:${sign.label}`, shape: roadGateway(sign.label, { at: point, heading, halfWidth: ROAD_HALF, ground: height }, seed + 70 + n) };
-  });
 
   /** @type {Array<{ name: string, shape: Shape, stopId?: string, cursor?: number }>} */
   const exact = [];
@@ -740,10 +682,10 @@ export function buildRoadWorld(tier, sources, seed, road, landed = {}) {
     }
   });
 
-  const fixedShapes = [editor, signs, edges.trunk, edges.business, edges.family, onwardEdges, ...spurEdges, ...stands, ...(otherEdges ? [otherEdges] : []), ...gateways.map((g) => g.shape), ...exact.map((part) => part.shape)];
+  const fixedShapes = [editor, signs, edges.trunk, edges.business, edges.family, onwardEdges, ...(otherEdges ? [otherEdges] : []), ...exact.map((part) => part.shape)];
   const fixed = fixedShapes.reduce((sum, shape) => sum + shape.glyphs.length, 0);
   // The scatter by density: the opening, the road between the landmarks (to the last stop), the
-  // run-on into the fog, and the side paths.
+  // run-on into the fog.
   const density = ROAD_DENSITY[tier];
   const lastAlong = layout.along.length > 0 ? layout.along[layout.along.length - 1] : 0;
   // Split by distance along the road, round the bend where the roads meet (W4).
@@ -756,9 +698,8 @@ export function buildRoadWorld(tier, sources, seed, road, landed = {}) {
     between: scatterCount(density * BETWEEN_SHARE[tier], between, ROAD_HALF * 2),
     runOn: scatterCount(density / 8, runOn, ROAD_HALF * 2),
     other: other.length > 1 ? scatterCount(density / 8, other, ROAD_HALF * 2) : 0,
-    spurs: spurs.map((spur) => Math.max(1, scatterCount(density * BETWEEN_SHARE[tier], spur.path, SPUR_HALF * 2))),
   };
-  const scattered = scatter.trunk + scatter.business + scatter.family + scatter.between + scatter.runOn + scatter.other + scatter.spurs.reduce((sum, n) => sum + n, 0);
+  const scattered = scatter.trunk + scatter.business + scatter.family + scatter.between + scatter.runOn + scatter.other;
   const budget = road.budget ?? budgetFor(tier);
   let remainder = budget - fixed - scattered;
   const floor = SCREEN_FLOOR[tier];
@@ -766,11 +707,13 @@ export function buildRoadWorld(tier, sources, seed, road, landed = {}) {
     // The budget, not the density, is the limit: the scatter gives way so every screen keeps its floor.
     const keep = Math.max(0, budget - fixed - floor * screens.length) / scattered;
     for (const key of /** @type {const} */ (['trunk', 'business', 'family', 'between', 'runOn', 'other'])) scatter[key] = Math.floor(scatter[key] * keep);
-    scatter.spurs = scatter.spurs.map((n) => Math.max(1, Math.floor(n * keep)));
     remainder = floor * screens.length;
   }
   if (remainder <= 0) throw new Error(`The ${tier} budget leaves no glyphs for the road.`);
-  const perScreen = screens.length > 0 ? Math.floor(remainder / screens.length) : 0;
+  // Keep the previous chapter densities when the posts and overhead boards release their glyphs.
+  // Spending the savings at every building can overflow the busiest phone cut.
+  const capacity = { low: 696, mid: 1130, high: 1770 }[tier];
+  const perScreen = screens.length > 0 ? Math.min(capacity, Math.floor(remainder / screens.length)) : 0;
 
   return [
     { name: 'editor', shape: editor },
@@ -789,13 +732,7 @@ export function buildRoadWorld(tier, sources, seed, road, landed = {}) {
         ]
       : []),
     { name: 'onward-edges', shape: onwardEdges },
-    ...spurs.flatMap((spur, n) => [
-      { name: `spur-road:${spur.stopId}`, shape: codeRoad(sources.road, { path: spur.path, width: SPUR_HALF * 2, count: scatter.spurs[n] }, seed + 50 + n) },
-      { name: `spur-edges:${spur.stopId}`, shape: spurEdges[n] },
-    ]),
-    ...layout.landmarks.map((landmark, n) => ({ name: `stand:${landmark.stopId}`, shape: stands[n] })),
     { name: 'signs', shape: signs },
-    ...gateways,
     ...screens.flatMap(({ stopId, landmark, code }, n) => {
       const image = landed[stopId];
       const place = layout.landmarks.indexOf(landmark) + 1;

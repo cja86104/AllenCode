@@ -1,6 +1,11 @@
 // @ts-check
-import { budgetFor } from './shapes.js';
-import { createRippleTrail, GROUND_CELL, groundMesh, groundRoads, rayThrough, RIPPLE_LIFE, RIPPLE_MAX, stretchGroundRoads, traceGround } from './ground.js';
+import { routeFor } from './route.js';
+import { createCity } from './city.js';
+import { createAircraft } from './aircraft.js';
+import { ridgeGlyphs, RIDGE_SHADER, MIST_NOISE, BAND_SHADERS, MIST } from './terrain.js';
+import ambient from '../content/excerpts/ambient.js';
+import { budgetFor, emptyShape, inkOf } from './shapes.js';
+import { createRippleTrail, GROUND_CELL, groundAt, groundMesh, groundRoads, rayThrough, RIPPLE_LIFE, RIPPLE_MAX, stretchGroundRoads, traceGround } from './ground.js';
 
 /** @typedef {import('./shapes.js').Shape} Shape */
 /** @typedef {{ name: string, shape: Shape, stopId?: string, cursor?: number }} Part */
@@ -138,36 +143,7 @@ const OPENING_CENTER = [0, -29];
  * - `tint`: how far far-off code sinks into its colour as it fades;
  * - `drift`: how fast it moves over the ground, in units per millisecond (x, z).
  */
-export const MIST = Object.freeze({
-  color: Object.freeze([0.5, 0.66, 0.8]),
-  ground: 0.26,
-  clearAbove: 3.8,
-  band: 0.11,
-  deep: 0.05,
-  tint: 0.55,
-  drift: Object.freeze([0.00005, 0.00002]),
-});
-
-/** Fractal value noise, for the mist's drift (shared by the ground's shader and the band's). */
-const MIST_NOISE = `float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 w = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), w.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), w.x), w.y);
-}
-float fbm(vec2 p) {
-  float v = 0.0;
-  float a = 0.5;
-  for (int i = 0; i < 5; i += 1) {
-    v += a * vnoise(p);
-    p *= 2.03;
-    a *= 0.5;
-  }
-  return v;
-}
-`;
-
+export { MIST } from './terrain.js';
 /** The ground's grid lines, faint grey, and the ripples' dim orange (#f97316). */
 const GROUND_SHADERS = {
   vertex: `#version 300 es
@@ -230,50 +206,8 @@ ${MIST_NOISE}void main() {
   float far = 1.0 - smoothstep(uFogFar * 0.95, uFogFar * 1.45, vDepth);
   float mist = low * smoothstep(0.32, 0.78, drift) * smoothstep(2.5, 11.0, vDepth) * far * ${MIST.ground.toFixed(3)} * uShown;
   color += vec3(${MIST.color.map((c) => c.toFixed(3)).join(', ')}) * mist;
-  outColor = vec4(color, min(base + glow + mist, 1.0));
-}
-`,
-};
-
-/**
- * The mist's band along the horizon, behind the ground: from the camera's ray through each pixel, how
- * far the ground is along it (taken as flat) and so how deep in the fog, with the band itself just
- * above and below the horizon. The ground's own shader adds the mist on the ground: drifting, thickest
- * on the low ground and gone over the crests, clear just in front of the camera, fading out past the
- * fog's far edge.
- */
-const BAND_SHADERS = {
-  vertex: `#version 300 es
-out vec2 vNdc;
-void main() {
-  vec2 corners[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
-  vNdc = corners[gl_VertexID];
-  gl_Position = vec4(vNdc, 0.0, 1.0);
-}
-`,
-  fragment: `#version 300 es
-precision highp float;
-in vec2 vNdc;
-uniform vec3 uEye;
-uniform vec3 uForward;
-uniform vec3 uRight;
-uniform vec3 uUp;
-uniform float uTan;
-uniform float uAspect;
-uniform float uTime;
-uniform float uShown;
-uniform float uFogNear;
-uniform float uFogFar;
-out vec4 outColor;
-
-${MIST_NOISE}void main() {
-  vec3 dir = normalize(uForward + vNdc.x * uTan * uAspect * uRight + vNdc.y * uTan * uUp);
-  float dist = dir.y < -0.0005 ? min(uEye.y / -dir.y, 400.0) : 400.0;
-  float deep = smoothstep(uFogNear, uFogFar * 1.4, dist);
-  float band = exp(-abs(dir.y) * 16.0);
-  float moving = 0.55 + 0.45 * fbm(vec2(atan(dir.x, dir.z) * 3.0 + uTime * 0.00002, dir.y * 18.0));
-  float a = (band * ${MIST.band.toFixed(3)} + deep * ${MIST.deep.toFixed(3)}) * moving * uShown;
-  outColor = vec4(vec3(${MIST.color.map((c) => c.toFixed(3)).join(', ')}) * a, a);
+${RIDGE_SHADER}
+  outColor = vec4(color, min(base + glow + mist + ridge, 1.0));
 }
 `,
 };
@@ -351,10 +285,22 @@ function createGroundLayer(gl) {
   gl.bindVertexArray(null);
   let count = 0;
   let wide = false;
+  /** @type {ReturnType<typeof createCity> | undefined} */
+  let city;
+  /** @type {ReturnType<typeof createAircraft> | undefined} */
+  let aircraft;
   const ripples = new Float32Array(RIPPLE_MAX * 3);
   return {
+    /** @param {import('../field/glyphAtlas.js').Atlas} atlas @param {string[]} chars
+     * @param {boolean} compact @param {ReturnType<typeof import('./roadLayout.js').layoutRoad> | null} layout
+     * @param {number[]} center @param {ReturnType<typeof groundRoads>} [family] */
+    scenery(atlas, chars, compact, layout, center, family) {
+      city ??= createCity(gl, atlas, chars, compact, compile);
+      if (layout) city.cut(layout, center, RECUT_AFTER, family && ((x,z) => groundAt(family,x,z))); else city.opening();
+    },
     /** @param {ReturnType<typeof groundMesh>} mesh */
     set(mesh) {
+      city?.reset();
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, positions);
       gl.bufferData(gl.ARRAY_BUFFER, mesh.positions, gl.STATIC_DRAW);
@@ -370,7 +316,7 @@ function createGroundLayer(gl) {
      * @param {{ viewProjection: Float32Array, fogNear: number, fogFar: number, camera: { eye: [number, number, number], target: [number, number, number], fov: number }, time: number, width: number, height: number }} frame
      * @param {number} shown @param {ReadonlyArray<{ x: number, z: number, age: number }>} lit
      */
-    draw({ viewProjection, fogNear, fogFar, camera, time, width, height }, shown, lit) {
+    draw({ viewProjection, fogNear, fogFar, camera, time, width, height }, shown, lit, reading = false, flyby = 0) {
       if (count === 0 || shown <= 0) return;
       // The mist's band, first: the camera's basis, for its ray through each pixel.
       const fx = camera.target[0] - camera.eye[0];
@@ -394,6 +340,11 @@ function createGroundLayer(gl) {
       gl.uniform1f(b.fogFar, fogFar);
       gl.bindVertexArray(bandVao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      city?.draw(viewProjection, camera.eye, time, shown, reading);
+      if (flyby > 0) {
+        aircraft ??= createAircraft(gl,compile);
+        aircraft.draw(flyby,width/height,time);
+      }
       gl.bindVertexArray(null);
       for (let i = 0; i < RIPPLE_MAX; i += 1) {
         const p = lit[i];
@@ -411,6 +362,8 @@ function createGroundLayer(gl) {
       gl.bindVertexArray(null);
     },
     destroy() {
+      city?.destroy();
+      aircraft?.destroy();
       gl.deleteBuffer(positions);
       gl.deleteBuffer(offRoad);
       gl.deleteBuffer(indices);
@@ -431,10 +384,11 @@ function createGroundLayer(gl) {
  * - The ripples: a mouse (not touch) moving over the page is traced from the camera to the ground; off
  *   the road and within the fog's reach, each place joins the ripple trail. The canvas is marked
  *   `data-ripples` with how many are lit, for tests.
- * @param {{ tier: Tier, renderer: { context: WebGL2RenderingContext }, canvas: HTMLCanvasElement }} deps
+ * @param {{ tier: Tier, renderer: { context: WebGL2RenderingContext, atlas: import('../field/glyphAtlas.js').Atlas }, canvas: HTMLCanvasElement }} deps
  */
 export function createSurroundings({ tier, renderer, canvas }) {
   const ground = createGroundLayer(renderer.context);
+  const chars = inkOf(ambient.code);
   const trail = createRippleTrail();
   /** The roads under the cut, worked out once per road. @type {WeakMap<object, ReturnType<typeof groundRoads>>} */
   const roadsOf = new WeakMap();
@@ -444,7 +398,9 @@ export function createSurroundings({ tier, renderer, canvas }) {
   let pointer = { x: 0, y: 0, moved: false };
   /** @type {ReadonlyArray<{ x: number, z: number, age: number }>} */
   let lit = [];
-  let shown = 1;
+  const shown = 1;
+  let reading = false;
+  let flyby = 0;
   /** @param {PointerEvent} event */
   const move = (event) => {
     if (event.pointerType !== 'mouse') return;
@@ -462,13 +418,17 @@ export function createSurroundings({ tier, renderer, canvas }) {
      * The world to draw around a point on the ground, with the ground's mesh under it.
      * @param {ReadonlyArray<Part>} world @param {[number, number]} center
      * @param {ReturnType<typeof import('./roadLayout.js').layoutRoad>} layout
+     * @param {'a' | 'b'} door
      * @returns {Part[]}
      */
-    cut(world, center, layout) {
+    cut(world, center, layout, door) {
       roads = roadsOf.get(layout) ?? groundRoads(layout);
       roadsOf.set(layout, roads);
-      ground.set(groundMesh(roads, center, WINDOW_RADIUS));
-      return cutWorld(world, center, WINDOW_RADIUS);
+      roads.terrain = tier === 'low' ? 'compact' : 'wide';
+      const mesh = groundMesh(roads, center, WINDOW_RADIUS);
+      ground.set(mesh);
+      ground.scenery(renderer.atlas, chars, tier === 'low', layout, center, door === 'b' ? roads : undefined);
+      return [...cutWorld(world, center, WINDOW_RADIUS), ridgeGlyphs(mesh, chars, emptyShape)];
     },
     /**
      * An inner page's ground (2026-11-17): flat under its straight road, centred halfway along it.
@@ -479,17 +439,23 @@ export function createSurroundings({ tier, renderer, canvas }) {
       const [a, b] = [path[0], path[path.length - 1]];
       ground.set(groundMesh(roads, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], WINDOW_RADIUS));
     },
-    /** The opening's ground, before a door is taken: flat, centred on the trunk and both branches. */
+    /** The opening's ground, before a door is taken, centred on the trunk and both branches. */
     opening() {
       roads = groundRoads(null);
-      ground.set(groundMesh(roads, OPENING_CENTER, WINDOW_RADIUS));
+      roads.terrain = tier === 'low' ? 'compact' : 'wide';
+      const mesh = groundMesh(roads, OPENING_CENTER, WINDOW_RADIUS);
+      ground.set(mesh);
+      ground.scenery(renderer.atlas, chars, tier === 'low', routeFor('a').road?.layout ?? null, OPENING_CENTER);
+      return ridgeGlyphs(mesh, chars, emptyShape);
     },
     /**
      * Each frame: traces a moved mouse to the ground and keeps the ripple trail.
-     * @param {{ camera: { eye: [number, number, number], target: [number, number, number], fov: number }, now: number, aspect: number, shown: number }} frame
+     * @param {{ camera: { eye: [number, number, number], target: [number, number, number], fov: number }, now: number, aspect: number, shown: number, reading?: boolean, flyby?: number }} frame
      */
-    frame({ camera, now, aspect, shown: visible }) {
-      shown = visible;
+    frame({ camera, now, aspect, shown: visible, reading: atStop = false, flyby: pass = 0 }) {
+      // The landscape is visible from the first frame. Only ripples wait for the intro.
+      reading = atStop;
+      flyby = pass;
       if (pointer.moved && roads && visible > 0) {
         pointer.moved = false;
         const hit = traceGround(roads, camera.eye, rayThrough(camera, aspect, pointer.x, pointer.y), FOG_FAR);
@@ -500,7 +466,7 @@ export function createSurroundings({ tier, renderer, canvas }) {
     },
     /** The ground and its ripples, beneath the glyphs (the renderer's `underlay`). @param {{ viewProjection: Float32Array, fogNear: number, fogFar: number, camera: { eye: [number, number, number], target: [number, number, number], fov: number }, time: number, width: number, height: number }} frame */
     underlay(frame) {
-      ground.draw(frame, shown, lit);
+      ground.draw(frame, shown, lit, reading, flyby);
     },
     /** Far code sinks into the mist's colour as it fades (the renderer's `haze`). */
     haze: { color: /** @type {[number, number, number]} */ ([...MIST.color]), tint: MIST.tint },

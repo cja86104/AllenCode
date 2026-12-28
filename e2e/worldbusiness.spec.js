@@ -29,20 +29,16 @@ const PRODUCTS = ['my-teachers-toolbox', 'underfire-ai', 'founders-helm'];
 const SERVICES = ['immersive-web-experiences', 'mvp-sprints', 'custom-saas-builds', 'custom-web-development', 'ui-ux-design', 'ai-integration'];
 
 test.describe('the world starts as today does (Code World R4)', () => {
-  test('the gate’s empty file types and flies into the headline, drawn by the world; the world’s own file stays hidden until then', async ({ page }) => {
+  test('the bridge opens without editor text, a cursor or a gate flight', async ({ page }) => {
     await open(page);
-    await expect(canvas(page)).toHaveAttribute('data-section', 'gate');
-    await expect(page.locator('[data-chapter="gate"] [data-editor-frame]')).toBeVisible();
-    await expect(canvas(page)).toHaveAttribute('data-editor', '0.00');
     const gate = await spanOf(page, '[data-world-segment="gate"]');
-    await scrollTo(page, gate.from + (gate.to - gate.from) * 0.75);
-    await expect(canvas(page)).toHaveAttribute('data-flight', /^gate:/);
-    await expect(canvas(page)).toHaveAttribute('data-editor', '0.00');
-    await scrollTo(page, gate.to);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const journey = await spanOf(page, '[data-world-journey]');
-    await scrollTo(page, journey.from + 50);
-    await expect.poll(async () => Number(await canvas(page).getAttribute('data-editor'))).toBeGreaterThan(0.9);
+    for (const y of [0, gate.to * 0.25, gate.to * 0.75, gate.to, journey.from + 50]) {
+      await scrollTo(page, y);
+      await expect(page.locator('[data-chapter="gate"] :is([data-editor-frame],[data-editor-code],.gate-cursor)')).toHaveCount(0);
+      await expect(canvas(page)).not.toHaveAttribute('data-flight', /^gate:/);
+      if (y === gate.to) await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('opacity', '1');
+    }
   });
 
   test('taking business/ lays today’s chapters along the road, services first', async ({ page }) => {

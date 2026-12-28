@@ -12,6 +12,11 @@ export default defineConfig({
         // stable budget line (Code World W1.3). Neither is loaded before first paint.
         manualChunks(id) {
           if (/node_modules\/(gsap|lenis)\//.test(id)) return 'vendor-scroll';
+          if (/\/src\/world\/(gateways|journeyProgress)\.js$/.test(id)) return 'world-gateways';
+          if (id.endsWith('/src/world/places.js')) return 'world-places';
+          if (id.endsWith('/src/world/city.js')) return 'business-city';
+          if (id.endsWith('/src/world/aircraft.js')) return 'aircraft';
+          if (id.endsWith('/src/world/terrain.js')) return 'world-terrain';
           return undefined;
         },
       },

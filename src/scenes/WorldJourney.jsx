@@ -1,5 +1,6 @@
 // @ts-check
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { entranceAt, highlight, hover, selectEntrance } from '../world/gateways.js';
 import { useDoor } from '../door/DoorProvider.jsx';
 import { DOORS } from '../door/Fork.jsx';
 import { ROAD_NAMES } from '../world/roadNames.js';
@@ -29,6 +30,7 @@ export default function WorldJourney() {
   const sectionRef = useRef(/** @type {HTMLElement | null} */ (null));
   // Set when the visitor takes a road here, so the page glides down it once the journey has grown.
   const glidePending = useRef(false);
+  useEffect(() => selectEntrance(door), [door]);
   const atFork = stopId === 'the-fork';
 
   /** Glides the page to just inside the road taken: its own stop, where the camera turns onto it. */
@@ -78,6 +80,7 @@ export default function WorldJourney() {
       if (event.key === 'ArrowLeft') take('a');
       else if (event.key === 'ArrowRight') take('b');
     };
+
     const onDown = (/** @type {PointerEvent} */ event) => {
       if (event.button !== 0) return;
       start = { x: event.clientX, y: event.clientY };
@@ -94,6 +97,8 @@ export default function WorldJourney() {
       }
       const target = event.target instanceof Element ? event.target : null;
       const isTap = Math.hypot(dx, dy) < 8;
+      const entrance = isTap && entranceAt(event);
+      if (entrance) { take(entrance); return; }
       if (event.pointerType === 'touch' && isTap && !target?.closest('a, button, input, select, textarea, label')) {
         take(event.clientX < window.innerWidth / 2 ? 'a' : 'b');
       }
@@ -115,6 +120,7 @@ export default function WorldJourney() {
       }
     };
     window.addEventListener('keydown', onKey);
+    window.addEventListener('pointermove', hover);
     window.addEventListener('pointerdown', onDown);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onCancel);
@@ -122,6 +128,8 @@ export default function WorldJourney() {
     return () => {
       window.clearTimeout(wheelTimer);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointermove', hover);
+      highlight(null);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onCancel);
@@ -202,6 +210,9 @@ export default function WorldJourney() {
                             type="button"
                             tabIndex={active ? 0 : -1}
                             aria-pressed={door === option.door}
+                            onFocus={() => highlight(option.door)}
+                            onBlur={() => highlight(null)}
+                            onPointerMove={() => highlight(option.door)}
                             onClick={() => take(option.door)}
                             className="mono rounded-full border border-white/25 bg-night/70 px-5 py-3 text-left text-xs uppercase tracking-widest text-white hover:border-ember hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember aria-pressed:border-ember aria-pressed:text-ember"
                           >

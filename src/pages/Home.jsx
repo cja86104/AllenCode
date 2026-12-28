@@ -63,7 +63,7 @@ export default function Home() {
         // chunk loads, a screen of room holds its place.
         <>
           <div data-world-segment="gate">
-            <Gate includeDrafts={false} />
+            <Gate includeDrafts={false} world />
           </div>
           <Suspense fallback={<div aria-hidden="true" className="h-screen" />}>
             <WorldJourney />
