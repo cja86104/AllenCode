@@ -13,8 +13,9 @@ import { BuilderText } from './Builder.jsx';
 import IdeaSketch from './IdeaSketch.jsx';
 import { businessRoadStops, familyRoadStops } from '../world/roads.js';
 
-// Fetch the expanded stories only when the family road mounts.
+// Both roads use their first approach for the welcome.
 const Welcome = lazy(() => import('./TemplateWelcome.jsx'));
+// Fetch the expanded stories only when the family road mounts.
 const RoadTemplate = lazy(() => import('../content/roadStories.js').then(({ roadStories }) => ({
   /** @param {{template: (typeof templates)[number]}} props */
   default: ({ template }) => <TemplateText template={template} story={roadStories[template.id]} />,
@@ -42,7 +43,7 @@ export default function WorldRoadChapters({ door, includeDrafts }) {
   const stops = door === 'a' ? businessRoadStops({ includeDrafts }) : familyRoadStops({ includeDrafts });
   return (
     <>
-      {stops.map((stop) => {
+      {stops.map((stop, index) => {
         let chapter = null;
         if (stop.kind === 'template') {
           const template = templates.find(t => t.id === stop.id);
@@ -82,8 +83,8 @@ export default function WorldRoadChapters({ door, includeDrafts }) {
         if (!chapter) return null;
         return (
           <div key={stop.id}>
-            <div aria-hidden={stop.id !== 'hearth'} style={{ height: ROAD_BEFORE[door] }}>
-              {stop.id === 'hearth' && <Suspense fallback={null}><Welcome /></Suspense>}
+            <div aria-hidden={index !== 0} style={{ height: ROAD_BEFORE[door] }}>
+              {index === 0 && <Suspense fallback={null}><Welcome door={door} /></Suspense>}
             </div>
             <div data-world-segment="rest" data-world-stop={stop.id}>
               {chapter}

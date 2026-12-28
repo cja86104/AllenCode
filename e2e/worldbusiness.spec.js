@@ -84,7 +84,13 @@ test.describe('business buildings', () => {
     test.setTimeout(90000);
     await open(page);
     await takeBusiness(page);
+    const welcome = page.locator('[data-template-welcome="a"]');
+    await welcome.scrollIntoViewIfNeeded();
+    await expect(welcome.getByRole('heading')).toBeInViewport();
+    await expect(welcome).toContainText('my services and products');
+    await expect(welcome.getByRole('link')).toHaveAttribute('href','mailto:chris@allencodeco.com');
     for(const id of SERVICES) await checkDetails(page,id,'/services');
+    await expect(welcome).not.toBeInViewport();
   });
 
   test('Crew Advisors opens from its building without an editor',async ({page})=>{
