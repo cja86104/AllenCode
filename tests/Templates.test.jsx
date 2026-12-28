@@ -32,8 +32,8 @@ const renderTemplates = () =>
 describe('Templates page', () => {
   it('lists the five Hearth features and explains local storage', () => {
     renderTemplates();
-    const card = screen.getByRole('heading', { name: 'Hearth - Family Home Page' }).closest('article');
-    if (!card) throw new Error('Missing Hearth card');
+    const card = document.querySelector('article[data-template="hearth"]');
+    if (!(card instanceof HTMLElement)) throw new Error('Missing Hearth card');
     const details = within(card).getByText('What’s inside').closest('details');
     if (!details) throw new Error('Missing feature disclosure');
     expect(details.open).toBe(false);
