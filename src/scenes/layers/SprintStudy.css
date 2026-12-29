@@ -1,0 +1,46 @@
+.sprint-content {
+  display:grid; grid-template-columns:minmax(260px, .46fr) 1fr;
+  gap:clamp(20px,3vw,48px); align-items:center; padding:clamp(18px,3vw,44px);
+  background:radial-gradient(ellipse at 85% 10%,#25190f,transparent 60%);
+}
+.sprint-story .mono {font-size:12px; letter-spacing:.15em; text-transform:uppercase; color:#ff983f}
+.sprint-story h3 {font-size:clamp(32px,3.2vw,48px); line-height:1.05; margin:16px 0; font-style:italic}
+.sprint-story p,.sprint-study figcaption {font-size:14px; line-height:1.55; color:#c7c3bd}
+.sprint-study figure {min-width:0}
+.sprint-study figcaption {margin-top:14px}
+.sprint-steps {margin:24px 0 12px}
+.sprint-steps button,.sprint-story a {
+  display:flex; width:100%; align-items:center; min-height:46px; font-size:14px;
+}
+.sprint-steps button {border-top:1px solid #ffffff29; color:#cfcbc6}
+.sprint-steps button[aria-pressed=true],.sprint-story a {color:#ff983f}
+.sprint-steps button[aria-pressed=true]::after {content:''; margin-left:auto; width:7px; height:7px; background:currentColor}
+.sprint-steps button:hover,.sprint-story a:hover {color:white}
+.sprint-study video {display:block; width:100%; aspect-ratio:16/10; background:#060607}
+.sprint-compare {
+  position:relative; color:#493b30; background-color:#f2e8d3;
+  background-image:linear-gradient(#69533812 1px,transparent 1px),linear-gradient(90deg,#69533812 1px,transparent 1px);
+  background-size:18px 18px; isolation:isolate;
+}
+.sprint-compare svg {display:block; width:100%}
+.sprint-compare img,.sprint-compare input {position:absolute; inset:0; width:100%; height:100%}
+.sprint-compare span {
+  position:absolute; top:0; bottom:0; width:2px; background:#ff872d; color:transparent;
+  display:grid; place-items:center; font-size:0; pointer-events:none;
+}
+.sprint-compare span::before {
+  content:'↔'; position:absolute; display:grid; place-items:center; width:34px; height:34px;
+  color:#110d09; background:#ff872d; border-radius:50%; font-size:20px;
+}
+.sprint-compare input {margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y}
+.sprint-compare:focus-within {outline:2px solid #ff872d; outline-offset:4px}
+@media(max-width:840px){
+  .sprint-content {display:flex;flex-direction:column; align-items:stretch; gap:14px}
+  .sprint-story {display:contents}
+  .sprint-story h3 {font-size:clamp(26px,6vw,38px); margin:0}
+  .sprint-steps {display:flex; gap:8px; margin:0}
+  .sprint-steps button {justify-content:center; border-bottom:1px solid; font-size:clamp(11px,3.2vw,14px)}
+  .sprint-steps button[aria-pressed=true]::after {display:none}
+  .sprint-story a {order:1}
+  .sprint-compare span::before {width:28px; height:28px}
+}

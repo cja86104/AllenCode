@@ -23,6 +23,27 @@ test('on door a Immersive Web Experiences shows with its loop; the AI systems ch
 });
 
 for (const width of [390, 1360]) {
+  test(`MVP sprint comparison and product tour at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height:820});
+    await openWithDoor(page, 'a');
+    const launch = page.getByRole('button', {name:'See the sprint'});
+    await launch.click();
+    const study = page.getByRole('dialog', {name:'UnderFire AI'});
+    const divider = study.getByRole('slider');
+    await divider.press('Home');
+    await expect(divider).toHaveAttribute('aria-valuetext','0% wireframe, 100% landing page');
+    await divider.press('End');
+    await expect(study.locator('img')).toHaveCSS('clip-path', /100%/);
+    await study.getByRole('button', {name:/Product tour/}).click();
+    await expect(study.locator('video')).toHaveAttribute('src','/media/products/underfire-ai.mp4');
+    await expect(study.getByRole('link')).toHaveAttribute('href','https://underfireai.com');
+    await study.getByRole('button', {name:/Compare designs/}).click();
+    await expect(divider).toHaveValue('100');
+    await study.getByRole('button', {name:'Close sprint'}).click();
+    await expect(launch).toBeFocused();
+    await expect(study).toBeHidden();
+  });
+
   test(`opening inspector separates and restores the live artwork at ${width}px`, async ({ page }) => {
     await page.setViewportSize({width, height: 820});
     await openWithDoor(page, 'a');

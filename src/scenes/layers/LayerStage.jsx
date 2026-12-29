@@ -1,9 +1,13 @@
 // @ts-check
+import { lazy, Suspense } from 'react';
 import LayerStack from './LayerStack.jsx';
-import OpeningInspector from './OpeningInspector.jsx';
 import StepTabs from './StepTabs.jsx';
 import Provenance from './Provenance.jsx';
 import { layerTimeline } from './layerTimeline.js';
+
+// Service-specific tools load independently of the shared steps and provenance.
+const OpeningInspector = lazy(() => import('./OpeningInspector.jsx'));
+const SprintStudy = lazy(() => import('./SprintStudy.jsx'));
 
 /** @typedef {import('./layerTimeline.js').StepId} StepId */
 
@@ -22,7 +26,10 @@ export default function LayerStage({ excerpt, screen, progress, flat, view, widt
     <div data-layer-stage style={{ width }} className="space-y-4">
       <div className="relative">
         <LayerStack excerpt={excerpt} screen={screen} progress={progress} flat={flat} view={view} width={width} />
-        {excerpt.id === 'service-immersive' && <OpeningInspector />}
+        <Suspense fallback={null}>
+          {excerpt.id === 'service-immersive' && <OpeningInspector />}
+          {excerpt.id === 'service-mvp' && <SprintStudy screen={screen} />}
+        </Suspense>
       </div>
       {/* Never narrower than the steps' words need on a desktop (a portrait screen makes a narrow stack). */}
       <div style={phone ? undefined : { minWidth: CONTROLS_MIN_PX }} className="space-y-4">
