@@ -22,6 +22,29 @@ test('on door a Immersive Web Experiences shows with its loop; the AI systems ch
   await expect(page.locator('[data-chapter="intelligent-ai-systems"]')).toHaveCount(0);
 });
 
+for (const width of [390, 1360]) {
+  test(`opening inspector separates and restores the live artwork at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({width, height: 820});
+    await openWithDoor(page, 'a');
+    const launch = page.getByRole('button', {name:'Explore layers'});
+    await launch.click();
+    const dialog = page.getByRole('dialog', {name:'Inside the opening'});
+    const separation = dialog.getByRole('slider', {name:'Separate layers'});
+    await separation.press('End');
+    await expect(dialog.locator('.source-print')).not.toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 0)');
+    await dialog.getByRole('slider', {name:'Headline transition'}).press('End');
+    await expect(dialog.locator('.source-phrase').last()).toHaveCSS('opacity','1');
+    await dialog.getByRole('button', {name:'Orbit'}).click();
+    await expect(dialog.locator('.source-orbit')).toBeHidden();
+    await dialog.getByRole('button', {name:'Reset opening'}).click();
+    await expect(separation).toHaveValue('0');
+    await expect(dialog.locator('.source-orbit')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(launch).toBeFocused();
+  });
+}
+
 test('door b does not show the service chapters', async ({ page }) => {
   await openWithDoor(page, 'b');
   await expect(page.locator('[data-chapter="mvp-sprints"]')).toHaveCount(0);

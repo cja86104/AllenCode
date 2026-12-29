@@ -1,5 +1,6 @@
 // @ts-check
 import LayerStack from './LayerStack.jsx';
+import OpeningInspector from './OpeningInspector.jsx';
 import StepTabs from './StepTabs.jsx';
 import Provenance from './Provenance.jsx';
 import { layerTimeline } from './layerTimeline.js';
@@ -19,7 +20,10 @@ export default function LayerStage({ excerpt, screen, progress, flat, view, widt
   const current = flat ? view : layerTimeline(progress).step;
   return (
     <div data-layer-stage style={{ width }} className="space-y-4">
-      <LayerStack excerpt={excerpt} screen={screen} progress={progress} flat={flat} view={view} width={width} />
+      <div className="relative">
+        <LayerStack excerpt={excerpt} screen={screen} progress={progress} flat={flat} view={view} width={width} />
+        {excerpt.id === 'service-immersive' && <OpeningInspector />}
+      </div>
       {/* Never narrower than the steps' words need on a desktop (a portrait screen makes a narrow stack). */}
       <div style={phone ? undefined : { minWidth: CONTROLS_MIN_PX }} className="space-y-4">
         <StepTabs current={current} onPick={onPick} phone={phone} />

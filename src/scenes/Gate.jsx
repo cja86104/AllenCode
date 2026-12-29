@@ -1,5 +1,4 @@
 // @ts-check
-import './SourceOpening.css';
 import { useMemo, useRef } from 'react';
 import { useField } from '../field/fieldBus.js';
 import { usePrefersReducedMotion } from '../field/environment.js';
@@ -68,7 +67,6 @@ function BridgeOpening() {
 /** @param {{includeDrafts: boolean}} props */
 function PlainGate({ includeDrafts }) {
   const excerpt = getExcerpt('gate', { includeDrafts });
-  const ink = useMemo(() => excerpt ? texture(excerpt.code) : undefined, [excerpt]);
   const reducedMotion = usePrefersReducedMotion();
   const { mode } = useField();
   const isStatic = reducedMotion || mode === 'static' || !excerpt;
@@ -94,44 +92,52 @@ function PlainGate({ includeDrafts }) {
   return (
     <section ref={sectionRef} data-chapter="gate" data-noscript-unpin className="source-gate">
       <div className="pin-frame sticky top-0 overflow-hidden">
-        <div className="source-print" onPointerMove={inspect} onPointerDown={inspect}
-          onPointerLeave={clearLens} onPointerCancel={clearLens}
-          onPointerUp={event => { if (event.pointerType !== 'mouse') clearLens(event); }}>
-          <svg className="source-orbit" viewBox="-200 -200 400 400" aria-hidden="true"
-            style={{ transform: 'rotate(' + turn * 56 + 'deg)' }}>
-            {Array.from({length:32}, (_,i) =>
-              <ellipse key={i} rx="177" ry="74" transform={'rotate(' + i*4 + ')'} />)}
-          </svg>
-          <div className="source-index mono">
-            <p>{GATE_LINE}</p>
-            <span aria-hidden="true">{turn < .5 ? '01' : '02'} / 02</span>
-          </div>
-          <div className="source-type">
-            {['Built by','Proven through'].map((line,i) => {
-              const offset = i - turn;
-              return (
-                <div key={line} className="source-phrase" style={{
-                  opacity: 1 - Math.abs(offset),
-                  transform: 'translateY(' + offset*100 + '%)',
-                }}>
-                  {[true,false].map(pattern => (
-                    <div key={String(pattern)} aria-hidden={pattern} style={pattern ? ink : undefined}>
-                      <b>{line}</b>{' '}
-                      <em className="font-serif-display">{i ? 'creation' : 'curiosity'}<span>.</span></em>
-                    </div>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-          <div className="source-baseline mono">
-            <a href="#choose-path">Scroll to enter <span aria-hidden="true">&darr;</span></a>
-            <span aria-hidden="true">src/{excerpt.file}</span>
-          </div>
-        </div>
+        <SourcePrint excerpt={excerpt} turn={turn} />
       </div>
       <h1 className="sr-only">{HEADLINE_LINES.join(' ')}</h1>
     </section>
+  );
+}
+
+/** @param {{excerpt: import('../content/excerpts/index.js').Excerpt, turn:number, preview?:boolean}} props */
+export function SourcePrint({excerpt, turn, preview = false}) {
+  const ink = useMemo(() => texture(excerpt.code), [excerpt]);
+  return (
+    <div className="source-print" onPointerMove={inspect} onPointerDown={inspect}
+      onPointerLeave={clearLens} onPointerCancel={clearLens}
+      onPointerUp={event => { if (event.pointerType !== 'mouse') clearLens(event); }}>
+      <svg className="source-orbit" viewBox="-200 -200 400 400" aria-hidden="true"
+        style={{ transform: 'rotate(' + turn * 56 + 'deg)' }}>
+        {Array.from({length:32}, (_,i) =>
+          <ellipse key={i} rx="177" ry="74" transform={'rotate(' + i*4 + ')'} />)}
+      </svg>
+      <div className="source-index mono">
+        <p>{GATE_LINE}</p>
+        <span aria-hidden="true">{turn < .5 ? '01' : '02'} / 02</span>
+      </div>
+      <div className="source-type">
+        {['Built by','Proven through'].map((line,i) => {
+          const offset = i - turn;
+          return (
+            <div key={line} className="source-phrase" style={{
+              opacity: 1 - Math.abs(offset),
+              transform: 'translateY(' + offset*100 + '%)',
+            }}>
+              {[true,false].map(pattern => (
+                <div key={String(pattern)} aria-hidden={pattern} style={pattern ? ink : undefined}>
+                  <b>{line}</b>{' '}
+                  <em className="font-serif-display">{i ? 'creation' : 'curiosity'}<span>.</span></em>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <div className="source-baseline mono">
+        {preview ? <span>Allen Code Co.</span> : <a href="#choose-path">Scroll to enter <span aria-hidden="true">&darr;</span></a>}
+        <span aria-hidden="true">src/{excerpt.file}</span>
+      </div>
+    </div>
   );
 }
 
@@ -140,8 +146,9 @@ function inspect(event) {
   const el = event.currentTarget;
   const box = el.querySelector('.source-type')?.getBoundingClientRect();
   if (!box) return;
-  el.style.setProperty('--lens-x', event.clientX - box.left + 'px');
-  el.style.setProperty('--lens-y', event.clientY - box.top + 'px');
+  const scale = el.getBoundingClientRect().width / el.offsetWidth || 1;
+  el.style.setProperty('--lens-x', (event.clientX - box.left) / scale + 'px');
+  el.style.setProperty('--lens-y', (event.clientY - box.top) / scale + 'px');
   el.dataset.inspect = '';
 }
 
