@@ -7,6 +7,7 @@ import Home from './pages/Home.jsx';
 import Templates from './pages/Templates.jsx';
 import ProductPages from './pages/ProductPages.jsx';
 import Services from './pages/Services.jsx';
+import About from './pages/About.jsx';
 import { PageMetaContext } from './hooks/pageMetaContext.js';
 
 /** @typedef {import('./hooks/pageMetaContext.js').PageMeta} PageMeta */
@@ -20,7 +21,7 @@ const ORIGIN = 'https://www.allencodeco.com';
  * character did not fit at the end, writing NUL bytes into the page (found on the live
  * /products/underfire-ai, before "— 40ms").
  */
-const routes = createRoutes(Home, Templates, Contact, ProductPages, Services);
+const routes = createRoutes(Home, Templates, Contact, ProductPages, Services, About);
 
 /**
  * Renders one page of the site to HTML as a first visit sees it (Phase 9): the build writes the

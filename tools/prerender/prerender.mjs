@@ -29,6 +29,7 @@ function withRouteStyles(chunk) {
 const homeTemplate = withRouteStyles('Home');
 const productTemplate = withRouteStyles('ProductPages');
 const servicesTemplate = withRouteStyles('Services');
+const aboutTemplate = withRouteStyles('About');
 const paths = sitemapPaths(readFileSync(join(root, 'public', 'sitemap.xml'), 'utf8'));
 
 /** @type {{ render: (url: string) => Promise<{ html: string, meta: { title: string, description: string, noindex: boolean }, status: number }> }} */
@@ -42,7 +43,7 @@ for (const path of paths) {
     throw new Error(`Prerendering ${path} failed.`, { cause: error });
   });
   if (status !== 200) throw new Error(`Prerendering ${path} answered ${status}, not 200.`);
-  const shell = path === '/' ? homeTemplate : path === '/services' ? servicesTemplate
+  const shell = path === '/' ? homeTemplate : path === '/about' ? aboutTemplate : path === '/services' ? servicesTemplate
     : /^\/products(?:\/|$)/.test(path) ? productTemplate : template;
   pages.push({ file: outputFile(path), html: applyHead(injectApp(shell, html), { path, ...meta }) });
 }

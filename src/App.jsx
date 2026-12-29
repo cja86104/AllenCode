@@ -9,7 +9,6 @@ import Noise from './components/Noise';
 import CustomCursor from './components/CustomCursor';
 import FieldLayer from './field/FieldLayer.jsx';
 import DoorProvider from './door/DoorProvider.jsx';
-import About from './pages/About';
 import CheckoutSuccess from './pages/CheckoutSuccess';
 import NotFound from './pages/NotFound';
 import RouteError from './pages/RouteError.jsx';
@@ -25,6 +24,8 @@ const loadProducts = () => import('./pages/ProductPages.jsx');
 const ProductPages = lazy(loadProducts);
 const loadServices = () => import('./pages/Services.jsx');
 const Services = lazy(loadServices);
+const loadAbout = () => import('./pages/About.jsx');
+const About = lazy(loadAbout);
 const loadTemplates = () => import('./pages/Templates.jsx');
 const Home = lazy(loadHome);
 const Templates = lazy(loadTemplates);
@@ -110,9 +111,10 @@ function AppShell() {
  * @param {import('react').ComponentType} [ContactPage]
  * @param {import('react').ComponentType} [ProductPage]
  * @param {import('react').ComponentType} [ServicesPage]
+ * @param {import('react').ComponentType} [AboutPage]
  * @returns {import('react-router-dom').RouteObject[]}
  */
-export function createRoutes(HomePage, TemplatesPage, ContactPage = Contact, ProductPage = ProductPages, ServicesPage = Services) {
+export function createRoutes(HomePage, TemplatesPage, ContactPage = Contact, ProductPage = ProductPages, ServicesPage = Services, AboutPage = About) {
   const products = <Suspense fallback={<div aria-hidden="true" className="min-h-screen" />}><ProductPage /></Suspense>;
   return [
     {
@@ -142,7 +144,9 @@ export function createRoutes(HomePage, TemplatesPage, ContactPage = Contact, Pro
             </Suspense>
           ),
         },
-        { path: '/about', element: <About /> },
+        { path: '/about', element: (
+          <Suspense fallback={<div aria-hidden="true" className="min-h-screen" />}><AboutPage /></Suspense>
+        ) },
         { path: '/contact', element: (
           <Suspense fallback={<div aria-hidden="true" className="min-h-screen" />}>
             <ContactPage />
@@ -180,6 +184,7 @@ async function resolvePage(load) {
 export async function loadInitialRoutes(pathname) {
   const path = pathname.replace(/\/+$/, '').toLowerCase();
   if (path === '') return createRoutes(await resolvePage(loadHome), Templates);
+  if (path === '/about') return createRoutes(Home, Templates, Contact, ProductPages, Services, await resolvePage(loadAbout));
   if (path === '/services') return createRoutes(Home, Templates, Contact, ProductPages, await resolvePage(loadServices));
   if (/^\/products(?:\/[^/]+)?$/.test(path)) return createRoutes(Home, Templates, Contact, await resolvePage(loadProducts));
   if (path === '/contact') return createRoutes(Home, Templates, await resolvePage(loadContact));

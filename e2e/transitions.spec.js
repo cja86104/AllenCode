@@ -6,7 +6,7 @@ const NAV_PAGES = [
   { link: 'Products', path: '/products', heading: /Inside the products/ },
   { link: 'Services', path: '/services', heading: /Custom work/ },
   { link: 'Templates', path: '/templates', heading: /Start with a direction/ },
-  { link: 'About', path: '/about', heading: /I run one studio/ },
+  { link: 'About', path: '/about', heading: /Chris Allen/ },
   { link: 'Contact', path: '/contact', heading: /Tell me what you're building/ },
 ];
 
@@ -23,6 +23,23 @@ test('every route still loads by link from the nav, and the logo leads home', as
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { level: 1, name: /Welcome to Allen Code Co/ })).toHaveCount(1);
 });
+
+for (const width of [390, 1360]) {
+  test('Studio founder story and contact at '+width+'px', async ({page})=>{
+    await page.setViewportSize({width,height:820});
+    if (width===390) await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto('/about');
+    const story = page.locator('main [data-about]');
+    await expect(story.getByRole('heading',{level:1})).toHaveText('Chris Allen');
+    await expect(story.getByRole('img',{name:/Chris Allen/})).toBeInViewport();
+    await expect(story.locator('ol li')).toHaveCount(5);
+    await expect(story.getByRole('link',{name:'Explore services'})).toHaveAttribute('href','/services');
+    await expect(story.getByRole('link',{name:'chris@allencodeco.com'})).toHaveAttribute('href','mailto:chris@allencodeco.com');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await story.getByRole('link',{name:'Work with me'}).click();
+    await expect(page).toHaveURL(/\/contact$/);
+  });
+}
 
 test('a product card opens its showcase, and the showcase leads back', async ({ page }) => {
   await page.goto('/products');
