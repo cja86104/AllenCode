@@ -218,4 +218,124 @@
     <path d="M-80 -56 674 504Q720 539 766 504L1520 -56" stroke="url(#bronze)" fill="none"/>
     <ellipse cx="720" cy="525" rx="715" ry="590" fill="url(#hearth)"/>
   </g>
+  <defs>
+    <g id="album" fill="#101417" stroke="url(#bronze)">
+      <rect width="810" height="675" rx="14" stroke-width="9"/>
+      <path d="M36 36H774V639H36Z" fill="url(#glass)" stroke-width="2"/>
+      <path d="M36 36H148L36 148ZM774 639V527L662 639Z" fill="url(#bronze)"/>
+    </g>
+    <path id="needle" d="M0 0Q-106 -220 0 -535Q64 -262 0 0L0 -490" fill="url(#glass)" stroke="url(#lip)" stroke-width="2"/>
+    <path id="place" d="M-47 -370L-62 -542Q0 -565 62 -542L47 -370Q0 -354 -47 -370Z" fill="url(#steel)" stroke="url(#bronze)" stroke-width="3"/>
+    <g id="band" fill="none" stroke="url(#bronze)">
+      <circle r="450" stroke-width="32"/><circle r="462" stroke="#f8c498" stroke-width="2"/>
+      <circle r="426" stroke-width="3"/>
+    </g>
+  </defs>
+  <g id="template-hearth">
+    <use xlink:href="#album" transform="translate(-230 290) rotate(-19)"/>
+    <use xlink:href="#album" transform="translate(805 25) rotate(15)"/>
+    <ellipse cx="790" cy="410" rx="930" ry="670" fill="url(#hearth)"/>
+  </g>
+  <g id="template-evergreen" transform="translate(235 960) rotate(41)">
+    <path d="M0 140V-1500" stroke="#718780" stroke-width="6"/>
+    <g transform="translate(0 0) scale(1.35)"><use xlink:href="#needle" transform="rotate(-49)"/><use xlink:href="#needle" transform="rotate(49)"/></g>
+    <g transform="translate(0 -123) scale(1.26)"><use xlink:href="#needle" transform="rotate(-49)"/><use xlink:href="#needle" transform="rotate(49)"/></g>
+    <g transform="translate(0 -246) scale(1.1700000000000002)"><use xlink:href="#needle" transform="rotate(-49)"/><use xlink:href="#needle" transform="rotate(49)"/></g>
+    <g transform="translate(0 -369) scale(1.08)"><use xlink:href="#needle" transform="rotate(-49)"/><use xlink:href="#needle" transform="rotate(49)"/></g>
+    <g transform="translate(0 -492) scale(0.9900000000000001)"><use xlink:href="#needle" transform="rotate(-49)"/><use xlink:href="#needle" transform="rotate(49)"/></g>
+    <g transform="translate(0 -615) scale(0.9000000000000001)"><use xlink:href="#needle" transform="rotate(-49)"/><use xlink:href="#needle" transform="rotate(49)"/></g>
+    <g transform="translate(0 -738) scale(0.81)"><use xlink:href="#needle" transform="rotate(-49)"/><use xlink:href="#needle" transform="rotate(49)"/></g>
+    <g transform="translate(0 -861) scale(0.7200000000000001)"><use xlink:href="#needle" transform="rotate(-49)"/><use xlink:href="#needle" transform="rotate(49)"/></g>
+    <g transform="translate(0 -984) scale(0.6300000000000001)"><use xlink:href="#needle" transform="rotate(-49)"/><use xlink:href="#needle" transform="rotate(49)"/></g>
+  </g>
+  <g id="template-keepsake" fill="none" stroke="url(#bronze)" transform="translate(50 705)">
+    <circle r="145" stroke-width="9"/>
+    <circle r="225" stroke-width="3"/>
+    <circle r="315" stroke-width="3"/>
+    <circle r="419" stroke-width="9"/>
+    <circle r="534" stroke-width="3"/>
+    <circle r="667" stroke-width="3"/>
+    <circle r="810" stroke-width="9"/>
+    <circle r="980" stroke-width="3"/>
+    <circle r="1160" stroke-width="3"/>
+    <circle r="1350" stroke-width="9"/>
+    <circle r="850" fill="url(#hearth)" stroke="none"/>
+  </g>
+  <g id="template-vow" transform="translate(447 460) rotate(-19)">
+    <use xlink:href="#band"/><use xlink:href="#band" x="562"/>
+    <path d="M213 -397A450 450 0 0 1 359 -271" fill="none" stroke="url(#bronze)" stroke-width="32"/>
+  </g>
+  <g id="template-gather" transform="translate(1004 460) scale(1.2)">
+    <circle r="343" fill="url(#hearth)" stroke="url(#bronze)" stroke-width="9"/>
+      <use xlink:href="#place" transform="rotate(0)"/>
+      <use xlink:href="#place" transform="rotate(20)"/>
+      <use xlink:href="#place" transform="rotate(40)"/>
+      <use xlink:href="#place" transform="rotate(60)"/>
+      <use xlink:href="#place" transform="rotate(80)"/>
+      <use xlink:href="#place" transform="rotate(100)"/>
+      <use xlink:href="#place" transform="rotate(120)"/>
+      <use xlink:href="#place" transform="rotate(140)"/>
+      <use xlink:href="#place" transform="rotate(160)"/>
+      <use xlink:href="#place" transform="rotate(180)"/>
+      <use xlink:href="#place" transform="rotate(200)"/>
+      <use xlink:href="#place" transform="rotate(220)"/>
+      <use xlink:href="#place" transform="rotate(240)"/>
+      <use xlink:href="#place" transform="rotate(260)"/>
+      <use xlink:href="#place" transform="rotate(280)"/>
+      <use xlink:href="#place" transform="rotate(300)"/>
+      <use xlink:href="#place" transform="rotate(320)"/>
+      <use xlink:href="#place" transform="rotate(340)"/>
+  </g>
+  <g id="template-folio" transform="translate(730 440) rotate(-30) scale(1.7)">
+      <use xlink:href="#place" transform="rotate(0)"/>
+      <use xlink:href="#place" transform="rotate(40)"/>
+      <use xlink:href="#place" transform="rotate(80)"/>
+      <use xlink:href="#place" transform="rotate(120)"/>
+      <use xlink:href="#place" transform="rotate(160)"/>
+      <use xlink:href="#place" transform="rotate(200)"/>
+      <use xlink:href="#place" transform="rotate(240)"/>
+      <use xlink:href="#place" transform="rotate(280)"/>
+      <use xlink:href="#place" transform="rotate(320)"/>
+    <path d="M-850 -305H850M-850 305H850M-360 -600V600M360 -600V600" stroke="url(#lip)" stroke-width="3"/>
+  </g>
+  <g id="template-copper-thistle" transform="translate(1140 530) scale(1.28)">
+    <use xlink:href="#band"/>
+      <use xlink:href="#needle" transform="rotate(0)"/>
+      <use xlink:href="#needle" transform="rotate(12)"/>
+      <use xlink:href="#needle" transform="rotate(24)"/>
+      <use xlink:href="#needle" transform="rotate(36)"/>
+      <use xlink:href="#needle" transform="rotate(48)"/>
+      <use xlink:href="#needle" transform="rotate(60)"/>
+      <use xlink:href="#needle" transform="rotate(72)"/>
+      <use xlink:href="#needle" transform="rotate(84)"/>
+      <use xlink:href="#needle" transform="rotate(96)"/>
+      <use xlink:href="#needle" transform="rotate(108)"/>
+      <use xlink:href="#needle" transform="rotate(120)"/>
+      <use xlink:href="#needle" transform="rotate(132)"/>
+      <use xlink:href="#needle" transform="rotate(144)"/>
+      <use xlink:href="#needle" transform="rotate(156)"/>
+      <use xlink:href="#needle" transform="rotate(168)"/>
+      <use xlink:href="#needle" transform="rotate(180)"/>
+      <use xlink:href="#needle" transform="rotate(192)"/>
+      <use xlink:href="#needle" transform="rotate(204)"/>
+      <use xlink:href="#needle" transform="rotate(216)"/>
+      <use xlink:href="#needle" transform="rotate(228)"/>
+      <use xlink:href="#needle" transform="rotate(240)"/>
+      <use xlink:href="#needle" transform="rotate(252)"/>
+      <use xlink:href="#needle" transform="rotate(264)"/>
+      <use xlink:href="#needle" transform="rotate(276)"/>
+      <use xlink:href="#needle" transform="rotate(288)"/>
+      <use xlink:href="#needle" transform="rotate(300)"/>
+      <use xlink:href="#needle" transform="rotate(312)"/>
+      <use xlink:href="#needle" transform="rotate(324)"/>
+      <use xlink:href="#needle" transform="rotate(336)"/>
+      <use xlink:href="#needle" transform="rotate(348)"/>
+    <circle r="303" fill="#101315" stroke="url(#bronze)" stroke-width="4"/>
+    <circle r="300" fill="url(#hearth)"/>
+  </g>
+  <g id="template-done-for-you" transform="translate(720 460) rotate(-16)" fill="none" stroke="url(#bronze)">
+    <rect x="-585" y="-370" width="1170" height="740" rx="14" stroke-width="8"/>
+    <path d="M-1100 -330H1100M-1100 330H1100M-545 -800V800M545 -800V800" stroke-width="2"/>
+    <path d="M-545 -185V-330H-400M400 330H545V185" stroke-width="16"/>
+  </g>
 </svg>

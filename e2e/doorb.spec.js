@@ -24,6 +24,28 @@ async function openDoorB(page) {
   await expect(page.locator('canvas[data-field="webgl"]')).toHaveAttribute('data-ready', 'true');
 }
 
+for (const width of [390,1360]) {
+  test('Studio template artwork follows each stop at '+width+'px', async ({page})=>{
+    await page.setViewportSize({width,height:820});
+    if (width===390) await page.emulateMedia({reducedMotion:'reduce'});
+    await openWithDoor(page,'b');
+    const active = page.locator('.studio-plate[data-active=true]');
+    const ids = ['evergreen','keepsake','vow','gather','folio','copper-thistle'];
+    for (const id of ['hearth',...ids,'done-for-you']) {
+      const i = ids.indexOf(id);
+      if (width===1360 && i>=0) {
+        await scrollSection(page,page.locator('[data-template-chapter]'),(i+.5)/ids.length);
+      } else {
+        const selector = id==='hearth' ? '[data-door-b-intro]' : id==='done-for-you'
+          ? '[data-chapter="done-for-you"]' : '[data-door-b-template="'+id+'"]';
+        await page.locator(selector).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      }
+      await expect(active).toHaveAttribute('data-plate',id);
+      await expect.poll(()=>active.locator('use').evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(0);
+    }
+  });
+}
+
 test('choosing door b then scrolling reaches the family-site transformation', async ({ page }) => {
   await openDoorB(page);
   await expect(page.locator('[data-product]')).toHaveCount(0);

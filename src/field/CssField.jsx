@@ -1,11 +1,13 @@
 // @ts-check
 import {useEffect, useRef} from 'react';
 import {useCurrentFile} from '../pathbar/pathBarStore.js';
-import {SERVICE_CHAPTERS} from '../data/homeOrder.js';
+import {DOOR_B_TEMPLATES, SERVICE_CHAPTERS} from '../data/homeOrder.js';
 import {products} from '../data/products.js';
 import './Studio.css';
 
 const plates = [
+  ...['hearth', ...DOOR_B_TEMPLATES.map(t=>t.id), 'done-for-you']
+    .map(slug=>({slug,id:'template-'+slug,file:'03_templates/'+slug})),
   {slug:'builder',id:'workshop-print',file:'05_who-builds-it'},
   {slug:'idea',id:'workshop-plan',file:'06_your-idea'},
   {slug:'brief',id:'workshop-letter',file:'07_start'},

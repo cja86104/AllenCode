@@ -5,6 +5,7 @@
   mask-image:linear-gradient(90deg,#000 0%,#0006 17%,#0004 39%,#0008 64%,#000 100%);
 }
 .studio-plate[data-active=true] {opacity:.86; visibility:visible; transform:none}
+.studio-plate[data-active=true]:has(use[href*="#template-"]) {opacity:.58}
 .studio-plate[data-plate="ui-ux-design"][data-active=true] {opacity:.65}
 @media(max-aspect-ratio:1/1) {
   .studio-plate {

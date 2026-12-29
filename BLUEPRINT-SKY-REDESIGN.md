@@ -91,6 +91,7 @@
 | Studio surface 2 (2026-12-29) | Seven Studio business service backgrounds follow the path bar and fade back to the AC relief after Technical Audits. Reduced motion switches directly. | npm run verify passed, 735 tests, 20 focused Chromium checks. Verified all seven in iPhone WebKit emulation with motion on and reduced. Physical phone untested. |
 | Studio surface 3 (2026-12-29) | Four Studio products now follow the service plates with layered pages, a voice waveform, compass and woven bands. The AC relief returns at How I Work. | npm run verify passed (735 tests), 16 focused Chromium checks passed. Confirmed all four product backgrounds in iPhone WebKit emulation. Physical phone untested. |
 | Studio surface 4 (2026-12-29) | Workshop. Three inlays for How I Work, engraved fingerprint for the builder, drafting sheet for the visitor idea, folded envelope dimming on brief focus. | npm run verify passed (735 tests), 15 focused Chromium checks passed. Confirmed idea handoff in Chromium and iPhone WebKit emulation. Physical phone untested. |
+| Studio surface 5 (2026-12-29) | Eight engraved backgrounds across Templates/Custom, Hearth through Done for you. | npm run verify passed (735 tests). Seven focused Chromium checks passed on the finished build. Six pinned templates checked in iPhone WebKit emulation. Physical phone untested. |
 
 ## Session rules (replace the unavailable `blueprint-guardian` agent)
 
