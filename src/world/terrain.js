@@ -2,6 +2,13 @@
 import span from '../../tools/blender/span.json';
 import points from '../../tools/blender/ridge.json';
 
+// Ease out of the bridge valley between the fork and the ends of both branches.
+/** @param {number} z */
+function beyondFork(z) {
+  const t = Math.min(1, Math.max(0, (-z - 40) / 15));
+  return t * t * (3 - 2 * t);
+}
+
 // Sample the Blender grid along the road and across its flanks. Mirror the
 // ends so the two ranges join continuously even as a new window is built.
 /** @param {number} x @param {number} z @param {number} distance */
@@ -9,7 +16,11 @@ export function relief(x, z, distance, compact = false) {
   // The deck stays on the trunk. Drop the ground below it between abutments.
   const gorge = Math.min(1, (16 - Math.abs(z + 22)) / 6, (8 - Math.abs(x)) / 4);
   const drop = gorge > 0 ? -5 * gorge : 0;
-  if (compact) distance *= 2.1;
+  // Keep the same 16-unit setback on every tier. Fit both ranges into the
+  // remaining distance before the fog, without moving the bridge or its banks.
+  const blend = beyondFork(z);
+  const opening = compact ? distance * 2.1 : distance;
+  distance = opening * (1 - blend) + (5 + (distance - 16) * 39 / 28) * blend;
   if (distance <= 5 || distance >= 44) return drop;
   const far = distance >= 24;
   const along = z * 0.56 + x * 0.32 + (far ? 19 : 0);
@@ -69,7 +80,8 @@ export function ridgeGlyphs(mesh, chars, allocate) {
     const x = positions[3*i], y = positions[3*i+1], z = positions[3*i+2];
     shape.positions.set([x, y + 0.06, z], n * 3);
     shape.glyphs[n] = chars[Math.abs(x * 37 + z * 73) % chars.length].charCodeAt(0);
-    const light = Math.min(0.9, y * 0.105);
+    // Glyphs render above the scene, so keep distant ridge lettering faint.
+    const light = Math.min(0.9, y * 0.105) * (1 - .8 * beyondFork(z));
     shape.colors.set(y > 6 ? [249/255, 115/255, 22/255, light] : [0.57, 0.69, 0.8, light], n*4);
   });
   return { name: 'terrain:divide', spanCount: visible.length, shape: { ...shape, sizes } };

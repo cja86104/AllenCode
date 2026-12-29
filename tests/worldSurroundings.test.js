@@ -150,6 +150,19 @@ describe('the budget, cut by cut', () => {
   });
 });
 
+it('keeps both ridge ranges beyond the building corridor on every tier after the fork', () => {
+  for (const x of [-24, 24]) {
+    for (const z of [-55, -96, -210]) {
+      const heights = Array.from({ length: 45 }, (_, d) => relief(x, z, d));
+      expect(heights.slice(0, 17).every(h => h === 0)).toBe(true);
+      expect(heights).toEqual(heights.map((_, d) => relief(x, z, d, true)));
+      expect(Math.max(...heights.slice(17, 30))).toBeGreaterThan(0);
+      expect(Math.max(...heights.slice(30, 44))).toBeGreaterThan(0);
+      expect(heights[44]).toBe(0);
+    }
+  }
+});
+
 it('keeps the Blender ridge near the opening and culls it beyond the fog window', () => {
   const ridge = ridgePart();
   expect(ridge.shape.glyphs).toHaveLength(297);

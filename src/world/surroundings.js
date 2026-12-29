@@ -282,11 +282,6 @@ function createGroundLayer(gl) {
       gl.uniform1f(b.fogFar, fogFar);
       gl.bindVertexArray(bandVao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      city?.draw(viewProjection, camera.eye, time, shown, reading,weather[0],clearance);
-      if (flyby > 0) {
-        aircraft ??= createAircraft(gl,compile);
-        aircraft.draw(flyby,width/height,time);
-      }
       gl.bindVertexArray(null);
       for (let i = 0; i < RIPPLE_MAX; i += 1) {
         const p = lit[i];
@@ -304,6 +299,12 @@ function createGroundLayer(gl) {
       gl.bindVertexArray(vao);
       gl.drawElements(gl.TRIANGLES, count, wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
       gl.bindVertexArray(null);
+      // The world blends without a depth buffer. Keep the ridges behind the facades.
+      city?.draw(viewProjection, camera.eye, time, shown, reading,weather[0],clearance);
+      if (flyby > 0) {
+        aircraft ??= createAircraft(gl,compile);
+        aircraft.draw(flyby,width/height,time);
+      }
     },
     destroy() {
       city?.destroy();

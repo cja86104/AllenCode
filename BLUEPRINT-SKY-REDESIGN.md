@@ -75,6 +75,7 @@
 | Business road welcome (2026-12-28) | Shared first approach welcome with business-specific copy and email. Template welcome retained. | npm run verify passed, two focused Chromium checks passed. iPhone WebKit emulation confirmed email target and first service. |
 | About workbench (2026-12-28) | Direct 3D About entry. Blender kitchen and developer desk turn with five career milestones. Plain view retained. | npm run verify passed (734 tests), 18 focused Chromium tests passed. Production preview reviewed in Chromium and iPhone 13 WebKit emulation, including keyboard contact link. Physical device unverified. |
 | Contact signal dish (2026-12-28) | Direct Contact entry, Blender Signal.blend follows field focus and form status. Separate Contact route chunk with prerendered form. Plain and reduced motion retained. | npm run verify 734 passed, npm run test:e2e 23 focused Chromium checks passed. WebKit iPhone 13 emulation checked focus and prefill. No live message or physical device test. |
+| Ridge setback (2026-12-28) | Both roads ease to a 16-unit setback past the fork. Ridge letters fade, buildings draw after terrain. | npm run verify 735 passed, npm run test:e2e 11 focused Chromium checks passed. Reviewed desktop Chromium and emulated iPhone WebKit. No physical phone test. |
 
 ## Session rules (replace the unavailable `blueprint-guardian` agent)
 
