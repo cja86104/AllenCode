@@ -22,7 +22,49 @@ test('on door a Immersive Web Experiences shows with its loop; the AI systems ch
   await expect(page.locator('[data-chapter="intelligent-ai-systems"]')).toHaveCount(0);
 });
 
+test('service dialogs keep a visible pointer above their content', async ({page}) => {
+  await openWithDoor(page,'a');
+  const launches = page.locator('.inspect-launch');
+  await expect(launches).toHaveCount(4);
+  const dot = page.locator('[data-cursor-dot]');
+  for (const launch of await launches.all()) {
+    await launch.click();
+    const modal = page.getByRole('dialog');
+    await expect(dot).toHaveCSS('visibility','hidden');
+    await expect(modal).toHaveCSS('cursor', /url.*6 6, auto/);
+    const close = modal.locator('header button').first();
+    await close.hover();
+    await expect(close).toHaveCSS('cursor', /url.*12 12, pointer/);
+    await close.click();
+    await expect(dot).toHaveCSS('visibility','visible');
+  }
+});
+
 for (const width of [390, 1360]) {
+  test(`Responsive story at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width,height:820});
+    await openWithDoor(page,'a');
+    const launch = page.getByRole('button',{name:'Resize the story'});
+    await launch.click();
+    const study = page.getByRole('dialog',{name:'One story, every screen'});
+    const slider = study.getByRole('slider');
+    await expect(slider).toHaveValue('390');
+    const columns = () => study.locator('article').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    await expect.poll(columns).toBe(1);
+    await study.getByRole('button',{name:'Tablet'}).click();
+    await expect.poll(columns).toBe(2);
+    await expect(study.locator('img')).toHaveCSS('order','0');
+    await study.getByRole('button',{name:'Desktop'}).click();
+    await expect(study.locator('img')).toHaveCSS('order','1');
+    await slider.press('End');
+    await expect(slider).toHaveValue('1440');
+    expect(await study.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+    await slider.press('Home');
+    await expect.poll(columns).toBe(1);
+    await study.getByRole('button',{name:'Close layout'}).click();
+    await expect(launch).toBeFocused();
+  });
+
   test(`Founders Helm dial at ${width}px`, async ({page}) => {
     await page.setViewportSize({width,height:820});
     await openWithDoor(page,'a');

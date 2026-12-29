@@ -1,0 +1,41 @@
+.web-controls {
+  display:grid; grid-template-columns:auto 1fr 8ch; align-items:center; gap:20px;
+  padding:8px 20px; font-size:13px; background:#161616; color:#ffac6c;
+}
+.web-controls button {min-height:44px; padding:0 12px; color:#ddd}
+.web-controls button[aria-pressed=true] {color:#ff9c55; box-shadow:inset 0 -2px #ff832f}
+.web-controls input {width:100%; min-width:0; height:44px; accent-color:#ff8838; cursor:ew-resize}
+.web-controls span {text-align:right}
+.web-mat {
+  padding:clamp(10px,2vw,26px); background:radial-gradient(#ffffff25 1px,transparent 1px) center/18px 18px,#0c0d0e;
+  min-height:min(68dvh,680px);
+}
+.web-mat>p {text-align:center; font-size:13px; color:#dad8d4; margin:15px auto 0; max-width:48ch}
+.web-frame {display:flex; justify-content:center; overflow:hidden}
+.web-sheet {flex:none; container-type:inline-size; transform-origin:top center; align-self:flex-start}
+.web-sheet article {display:grid; background:#f0e9db; color:#211a16; border-top:6px solid #ed6b20}
+.web-sheet img {width:100%; height:72cqw; object-fit:cover; object-position:50% 4%; filter:grayscale(1)}
+.web-sheet article>div {padding:6cqw; align-self:center}
+.web-sheet .mono {letter-spacing:.16em; text-transform:uppercase; font-size:13px; color:#963809}
+.web-sheet h3 {font-size:9cqw; line-height:1.02; font-style:italic; margin:4cqw 0}
+.web-sheet p:last-child {font-size:16px; line-height:1.48; max-width:50ch}
+@container (min-width:620px) {
+  .web-sheet article {grid-template-columns:38% 1fr}
+  .web-sheet img {height:100%; object-position:center}
+  .web-sheet article>div {padding:4cqw}
+  .web-sheet h3 {font-size:5.4cqw; margin:2cqw 0}
+  .web-sheet p:last-child {font-size:clamp(16px,1.55cqw,22px)}
+}
+@container (min-width:1000px) {
+  .web-sheet article {grid-template-columns:1fr 35%; padding:3cqw}
+  .web-sheet img {order:1}
+  .web-sheet article>div {padding:2cqw 5cqw 2cqw 1cqw}
+  .web-sheet h3 {font-size:5cqw}
+}
+@media(max-width:660px) {
+  .web-controls {grid-template-columns:1fr 8ch; gap:0 8px; padding:0 12px}
+  .web-controls div {grid-column:1/-1; display:flex; justify-content:space-between}
+  .web-controls button {padding:0 6px}
+  .web-mat {min-height:58dvh}
+}
+.web-window {height:min(94dvh,960px); scrollbar-gutter:stable; background:#0c0d0e}
