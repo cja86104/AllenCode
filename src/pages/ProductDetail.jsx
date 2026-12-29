@@ -1,7 +1,7 @@
 // @ts-check
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, ExternalLink, Lock } from 'lucide-react';
-import { catalog } from '../data/catalog.js';
+import { catalog, productIntro } from '../data/catalog.js';
 import Reveal from '../components/Reveal';
 import Magnetic from '../components/Magnetic';
 import MediaLoop from '../components/MediaLoop.jsx';
@@ -82,7 +82,7 @@ export default function ProductDetail() {
             )}
           </div>
           <h1 className={`${DISPLAY} mt-6 text-5xl sm:text-7xl`}>{product.name}</h1>
-          <p className="mt-4 max-w-2xl text-lg text-white/70">{product.tagline}</p>
+          <p className="mt-4 max-w-2xl text-lg text-white/70">{productIntro(product)}</p>
         </header>
 
         <Reveal instant>
@@ -352,6 +352,24 @@ export default function ProductDetail() {
             </Magnetic>
           </div>
         </Reveal>
+
+        <nav aria-label="More products" className="mt-20">
+          <h2 className="mono mb-3 text-xs uppercase tracking-[0.3em] text-ember">Explore more products</h2>
+          {catalog.filter(item => item.slug !== product.slug).map(item => (
+            <Link
+              key={item.slug}
+              to={`/products/${item.slug}`}
+              viewTransition
+              className="flex items-center justify-between gap-6 border-t border-white/10 py-6 hover:border-ember focus-visible:outline-ember"
+            >
+              <span className="grid flex-1 gap-2 sm:grid-cols-2 sm:items-center">
+                <span className={`${DISPLAY} text-2xl sm:text-3xl`}>{item.name}</span>
+                <span className="text-sm leading-relaxed text-white/70">{productIntro(item)}</span>
+              </span>
+              <ArrowUpRight aria-hidden="true" className="shrink-0 text-ember" />
+            </Link>
+          ))}
+        </nav>
       </div>
     </div>
   );

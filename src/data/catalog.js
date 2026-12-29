@@ -25,3 +25,18 @@ import { products } from './products.js';
 
 /** @type {readonly Product[]} */
 export const catalog = products;
+
+/** Shared introduction for the showroom and each product detail page. @param {Product} product */
+export function productIntro(product) {
+  let tagline = product.tagline;
+  if (product.slug === 'underfire-ai') {
+    tagline = 'Practice job interviews with AI interviewers, negotiate salary and get feedback on your answers.';
+  }
+  if (product.slug === 'founders-helm' && product.modules) {
+    tagline = `${product.modules.length} tools in one workspace for founders and business owners. Manage contacts, build landing pages, track projects and send invoices.`;
+  }
+  if (product.slug === 'crew-advisors') {
+    tagline = 'Build an AI advisory board for sales, marketing, mergers and acquisitions, finance, operations, copywriting and PR. Each advisor remembers your business and past decisions.';
+  }
+  return tagline;
+}

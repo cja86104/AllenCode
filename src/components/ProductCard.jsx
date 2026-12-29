@@ -1,6 +1,7 @@
 // @ts-check
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ExternalLink, Lock } from 'lucide-react';
+import { productIntro } from '../data/catalog.js';
 import Reveal from './Reveal';
 import MediaLoop from './MediaLoop.jsx';
 import TypingFile from './TypingFile.jsx';
@@ -53,16 +54,7 @@ function CardMedia({ product, index }) {
  * @param {{ product: import('../data/catalog.js').Product, index: number, showroom?:boolean }} props
  */
 export default function ProductCard({ product, index, showroom = false }) {
-  let tagline = product.tagline;
-  if (showroom && product.slug === 'underfire-ai') {
-    tagline = 'Practice job interviews with AI interviewers, negotiate salary and get feedback on your answers.';
-  }
-  if (showroom && product.slug === 'founders-helm' && product.modules) {
-    tagline = `${product.modules.length} tools in one workspace for founders and business owners. Manage contacts, build landing pages, track projects and send invoices.`;
-  }
-  if (showroom && product.slug === 'crew-advisors') {
-    tagline = 'Build an AI advisory board for sales, marketing, mergers and acquisitions, finance, operations, copywriting and PR. Each advisor remembers your business and past decisions.';
-  }
+  const tagline = showroom ? productIntro(product) : product.tagline;
   const isPrivate = product.status === 'private';
   const isComingSoon = product.status === 'coming-soon';
   const isLive = product.status === 'live';

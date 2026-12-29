@@ -33,6 +33,19 @@ test('a product card opens its showcase, and the showcase leads back', async ({ 
   await expect(page).toHaveURL(/\/products$/);
 });
 
+test('phone showcases link directly to the other products', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/products/underfire-ai');
+  await expect(page.locator('main header')).toContainText('Practice job interviews');
+  const more = page.getByRole('navigation', { name: 'More products' });
+  await expect(more.getByRole('link')).toHaveCount(3);
+  await expect(more.locator('[href="/products/underfire-ai"]')).toHaveCount(0);
+  await more.getByRole('link', { name: /Founders Helm/ }).click();
+  await expect(page.locator('main header')).toContainText('10 tools in one workspace');
+  await expect(more.locator('[href="/products/founders-helm"]')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
 test('links move pages with a view transition where the browser has one', async ({ page }) => {
   await page.addInitScript(() => {
     const original = document.startViewTransition;
