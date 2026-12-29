@@ -16,12 +16,12 @@ export function relief(x, z, distance, compact = false) {
   // The deck stays on the trunk. Drop the ground below it between abutments.
   const gorge = Math.min(1, (16 - Math.abs(z + 22)) / 6, (8 - Math.abs(x)) / 4);
   const drop = gorge > 0 ? -5 * gorge : 0;
-  // Keep the same 16-unit setback on every tier. Fit both ranges into the
-  // remaining distance before the fog, without moving the bridge or its banks.
-  const blend = beyondFork(z);
-  const opening = compact ? distance * 2.1 : distance;
-  distance = opening * (1 - blend) + (5 + (distance - 16) * 39 / 28) * blend;
-  if (distance <= 5 || distance >= 44) return drop;
+  // Preserve the compact valley's narrower profile on the roads too.
+  // Offset in Blender sample space so both tiers retain the same proportions.
+  distance *= compact ? 2.1 : 1;
+  if (distance >= 44) return drop;
+  distance -= 1.5 * beyondFork(z);
+  if (distance <= 5) return drop;
   const far = distance >= 24;
   const along = z * 0.56 + x * 0.32 + (far ? 19 : 0);
   const u = Math.abs(((along % 64 + 64) % 64) - 32);
@@ -80,8 +80,8 @@ export function ridgeGlyphs(mesh, chars, allocate) {
     const x = positions[3*i], y = positions[3*i+1], z = positions[3*i+2];
     shape.positions.set([x, y + 0.06, z], n * 3);
     shape.glyphs[n] = chars[Math.abs(x * 37 + z * 73) % chars.length].charCodeAt(0);
-    // Glyphs render above the scene, so keep distant ridge lettering faint.
-    const light = Math.min(0.9, y * 0.105) * (1 - .8 * beyondFork(z));
+    // Glyphs render above the scene, so soften the lettering over buildings.
+    const light = Math.min(0.9, y * 0.105) * (1 - .35 * beyondFork(z));
     shape.colors.set(y > 6 ? [249/255, 115/255, 22/255, light] : [0.57, 0.69, 0.8, light], n*4);
   });
   return { name: 'terrain:divide', spanCount: visible.length, shape: { ...shape, sizes } };

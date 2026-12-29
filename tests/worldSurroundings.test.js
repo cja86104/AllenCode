@@ -150,15 +150,19 @@ describe('the budget, cut by cut', () => {
   });
 });
 
-it('keeps both ridge ranges beyond the building corridor on every tier after the fork', () => {
+it('keeps both ranges in view beside each road with a narrower valley on compact screens', () => {
   for (const x of [-24, 24]) {
     for (const z of [-55, -96, -210]) {
       const heights = Array.from({ length: 45 }, (_, d) => relief(x, z, d));
-      expect(heights.slice(0, 17).every(h => h === 0)).toBe(true);
-      expect(heights).toEqual(heights.map((_, d) => relief(x, z, d, true)));
-      expect(Math.max(...heights.slice(17, 30))).toBeGreaterThan(0);
-      expect(Math.max(...heights.slice(30, 44))).toBeGreaterThan(0);
+      const compact = heights.map((_, d) => relief(x, z, d, true));
+      expect(heights.slice(0, 7).every(h => h === 0)).toBe(true);
+      expect(compact.slice(0, 4).every(h => h === 0)).toBe(true);
+      expect(Math.max(...heights.slice(7, 22))).toBeGreaterThan(2.5);
+      expect(Math.max(...compact.slice(4, 11))).toBeGreaterThan(2.5);
+      expect(Math.max(...heights.slice(26, 44))).toBeGreaterThan(2.5);
+      expect(Math.max(...compact.slice(13, 21))).toBeGreaterThan(2.5);
       expect(heights[44]).toBe(0);
+      expect(compact[21]).toBe(0);
     }
   }
 });
