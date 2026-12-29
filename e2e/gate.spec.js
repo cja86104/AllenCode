@@ -37,6 +37,24 @@ test('with storage blocked the fork still works and reappears on reload', async 
   await expect(page.getByRole('button', { name: DOOR_A })).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('the split follows hover and keyboard focus without choosing a path', async ({ page }) => {
+  await page.setViewportSize({ width: 1360, height: 820 });
+  await page.goto(HOME);
+  const a = page.getByRole('button', { name: DOOR_A });
+  const b = page.getByRole('button', { name: DOOR_B });
+  const difference = async () => (await a.evaluate(el => el.clientWidth)) - (await b.evaluate(el => el.clientWidth));
+  await b.hover();
+  await expect.poll(difference).toBeLessThan(-80);
+  await b.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(a).toBeFocused();
+  await expect.poll(difference).toBeGreaterThan(80);
+  for (const path of [a,b]) {
+    await expect(path).toHaveAttribute('aria-pressed','false');
+    await expect(path.locator('.fork-arrow')).toHaveText('↗');
+  }
+});
+
 test('the fork buttons are reachable by keyboard', async ({ page }) => {
   await page.goto(HOME);
   let reached = false;
@@ -102,6 +120,12 @@ for (const width of [320,390,1440]) {
     }
     await page.getByRole('link', {name:'Scroll to enter'}).click();
     await expect(page.getByRole('button', {name:DOOR_A})).toBeInViewport();
+    if (width < 801) {
+      for (const path of [DOOR_A, DOOR_B]) {
+        const card = page.getByRole('button', {name:path});
+        expect(await card.evaluate(el => el.clientWidth / (el.parentElement?.clientWidth || 1))).toBe(1);
+      }
+    }
   });
 }
 

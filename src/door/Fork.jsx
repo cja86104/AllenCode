@@ -1,4 +1,5 @@
 // @ts-check
+import './Fork.css';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useDoor } from './DoorProvider.jsx';
@@ -42,12 +43,7 @@ const SETTLE_MS = 1900;
 const SURGE = 2.6;
 const SURGE_MS = 1700;
 
-/**
- * The fork (spec section 4, step 3): two files to open, business/ and family/. Hovering or focusing a
- * file types its promise. Choosing one opens it full width while the other folds away, the code
- * field flares, and the page glides into that door's first chapter. With reduced motion the choice
- * applies at once and the page jumps there.
- */
+/** Both paths preserve their chapter target and the shared field transition. */
 export default function Fork() {
   const { door, setDoor } = useDoor();
   const reducedMotion = usePrefersReducedMotion();
@@ -86,7 +82,7 @@ export default function Fork() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div role="group" aria-label="What brings you here?" className="grid w-full gap-5 sm:grid-cols-2 [perspective:1200px]">
+      <div role="group" aria-label="What brings you here?" className="fork-pair">
         <AnimatePresence initial={false} mode="popLayout">
           {shown.map((option) => {
             const chosen = door === option.door;
@@ -95,7 +91,6 @@ export default function Fork() {
             return (
               <motion.button
                 key={option.door}
-                layout
                 type="button"
                 aria-pressed={chosen}
                 aria-describedby={promiseId}
@@ -105,47 +100,18 @@ export default function Fork() {
                   setDoor(option.door);
                   setOpening(option.door);
                 }}
-                exit={{ opacity: 0, rotateX: 55, scale: 0.92, transition: { duration: 0.35, ease: 'easeIn' } }}
-                transition={{ layout: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
-                className={`group relative overflow-hidden rounded-xl border bg-night/85 text-left backdrop-blur-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ember ${
-                  isOpening ? 'sm:col-span-2' : ''
-                } ${chosen ? 'border-ember shadow-[0_0_40px_-12px_rgba(249,115,22,0.6)]' : 'border-white/15 hover:border-ember/70'}`}
+                exit={{ opacity: 0, transition: { duration: reducedMotion ? 0 : .28 } }}
               >
-                {/* The file name and the promise are kept out of the button's name, which is the choice
-                    itself; the promise is still read, as the button's description. */}
-                <span
-                  aria-hidden="true"
-                  className="mono flex items-center justify-between border-b border-white/10 px-5 py-2.5 text-[11px] tracking-widest text-white/55"
-                >
-                  <span>{option.file}</span>
-                  <span
-                    aria-hidden="true"
-                    className={`h-2 w-2 rounded-full transition-colors ${chosen ? 'bg-ember' : 'bg-white/20 group-hover:bg-ember/70'}`}
-                  />
+                <span className="fork-index mono" aria-hidden="true">
+                  {isOpening ? `opening ${option.file}` : option.file}
+                  <span>{chosen ? 'Selected' : option.door === 'a' ? '01' : '02'}</span>
                 </span>
-                <span className="block px-5 pb-6 pt-6 sm:px-7 sm:pb-7">
-                  <span className="block font-serif-display text-3xl italic leading-tight text-white sm:text-4xl">
-                    {option.label}
-                  </span>
-                  <span id={promiseId} aria-hidden="true" className="mono mt-6 flex items-center text-xs text-white/65">
-                    <span aria-hidden="true" className="mr-2 text-ember">
-                      &gt;
-                    </span>
-                    <span className="fork-type" data-shown={chosen || isOpening ? 'true' : undefined}>
-                      {isOpening ? `opening ${option.file}` : option.promise}
-                    </span>
-                    <span aria-hidden="true" className="gate-cursor" />
-                  </span>
+                <span className="fork-art" aria-hidden="true"><i /><i /><i /></span>
+                <span className="fork-copy">
+                  <span className="fork-label">{option.label}</span>
+                  <span id={promiseId} aria-hidden="true" className="mono">{option.promise}</span>
                 </span>
-                {isOpening && (
-                  <motion.span
-                    aria-hidden="true"
-                    initial={{ x: '-100%' }}
-                    animate={{ x: '100%' }}
-                    transition={{ duration: OPEN_MS / 1000, ease: 'easeInOut' }}
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-ember/25 to-transparent"
-                  />
-                )}
+                <span aria-hidden="true" className="fork-arrow">&#8599;</span>
               </motion.button>
             );
           })}

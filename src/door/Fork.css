@@ -1,0 +1,111 @@
+#choose-path {
+  position:relative; z-index:1; margin:auto; width:87%; max-width:1536px;
+  padding:3svh 0 8svh; background:#080808;
+}
+#choose-path h2 {
+  display:flex; align-items:center; gap:1.5em; margin-bottom:1.6rem;
+  color:#ff913d; font-size:clamp(10px,.9vw,14px); text-transform:uppercase; letter-spacing:.15em;
+}
+#choose-path h2::after {content:''; flex:1; height:1px; background:#ffffff38}
+.fork-pair {
+  display:grid; position:relative; grid-template-columns:1fr 1fr;
+  grid-template-rows:clamp(475px,68svh,820px);
+}
+.fork-pair button {
+  --pad:clamp(22px,2.6vw,52px);
+  position:relative; min-width:0; overflow:hidden; text-align:left;
+  display:grid; grid-template-rows:auto 1fr auto; padding:var(--pad);
+  grid-row:1; color:#faf7eb; isolation:isolate; container-type:inline-size;
+}
+.fork-pair button:focus-visible {outline:3px solid #ff7921; outline-offset:-5px}
+.fork-index {
+  display:flex; justify-content:space-between; text-transform:uppercase;
+  letter-spacing:.14em; font-size:clamp(10px,.85vw,14px); font-weight:700;
+}
+.fork-copy {display:grid; gap:1rem; padding-right:3rem}
+.fork-label {font-weight:600; font-size:clamp(26px,8.2cqw,68px); line-height:1.03; letter-spacing:-.05em; text-wrap:balance}
+.fork-copy .mono {font-size:clamp(11px,2.6cqw,14px); line-height:1.45}
+.fork-arrow {
+  display:grid; place-items:center; position:absolute; right:var(--pad); bottom:var(--pad);
+  width:42px; height:42px; border-radius:50%; border:1px solid; font-size:24px;
+}
+.fork-art {display:grid; place-items:center; position:relative; min-height:0; z-index:-1}
+.fork-art i {position:absolute; display:block; aspect-ratio:1}
+[data-door-card=a] {
+  grid-column:1; background:radial-gradient(ellipse at 50% 37%,#283747,transparent 65%),#0c131b;
+}
+[data-door-card=a]::before {
+  content:''; position:absolute; inset:0; z-index:-2;
+  background-image:linear-gradient(#9cc7f217 1px,transparent 1px),linear-gradient(90deg,#9cc7f217 1px,transparent 1px);
+  background-size:32px 32px; mask-image:linear-gradient(transparent,#000 30%,#000 52%,transparent 85%);
+}
+[data-door-card=a] :is(.fork-index,.fork-arrow) {color:#ff9444}
+[data-door-card=a] .fork-art i {
+  width:min(43cqw,23svh,254px); transform:translateY(var(--lift,0%)) scaleY(.52) rotate(45deg);
+  border:1px solid #92c7ef; background:linear-gradient(135deg,#365679cf,#101a2ade);
+  box-shadow:5px 5px #17273c,6px 6px #6998bc;
+}
+[data-door-card=a] i::after {
+  content:''; position:absolute; inset:9%; border:1px solid #a6d9ff8c;
+  background:repeating-linear-gradient(90deg,#9bc2fa80 0 1px,transparent 1px 10%),
+             repeating-linear-gradient(#9bc2fa80 0 1px,transparent 1px 10%);
+}
+[data-door-card=a] .fork-art i:first-child {--lift:24%}
+[data-door-card=a] .fork-art i:last-child {
+  --lift:-24%; background:linear-gradient(120deg,#ff701b99,#24160efa); border-color:#ffa65b;
+  box-shadow:5px 5px #622a0d,6px 6px #ff8f30,0 0 38px #ff731b36;
+}
+[data-door-card=a] i:last-child::after {
+  display:grid; place-items:center; content:'</>'; font:bold min(12cqw,6svh) monospace; color:#ffd9b1;
+  background:transparent; border:1px dashed #ffc587a6;
+}
+.fork-pair [data-door-card=b] {
+  grid-column:2; color:#331f14; background:radial-gradient(ellipse at 50% 36%,#fff5d9,#d3af89);
+}
+[data-door-card=b] .fork-label {
+  font:italic 400 clamp(32px,10.2cqw,76px)/.98 'Instrument Serif',Georgia,serif; letter-spacing:-.018em;
+}
+[data-door-card=b] .fork-art i {
+  width:min(42cqw,23svh,252px); border:clamp(5px,.6vw,12px) solid #fff9e9;
+  border-bottom-width:clamp(12px,1.7vw,30px); box-shadow:0 10px 22px #35190648,0 1px 3px #35190644;
+  background-size:cover; background-position:center;
+}
+[data-door-card=b] i:first-child {transform:translate(-32%,1%) rotate(-14deg)}
+[data-door-card=b] i:nth-child(2) {transform:translate(32%,-3%) rotate(13deg)}
+[data-door-card=b] i:last-child {transform:rotate(-3deg)}
+html:not([data-likely-world]) [data-door-card=b] i:first-child {background-image:url('../../templates/hearth/pictures/camp.webp')}
+html:not([data-likely-world]) [data-door-card=b] i:nth-child(2) {background-image:url('../../templates/hearth/pictures/sunset.webp')}
+html:not([data-likely-world]) [data-door-card=b] i:last-child {background-image:url('../../templates/hearth/pictures/lake.webp')}
+.fork-pair button:is(:focus-visible,:active,[data-opening]) .fork-arrow {background:#ff842c; color:#130e09; border-color:transparent}
+@media(min-width:801px) {
+  .fork-pair:has([data-door-card=a]:focus-visible) {grid-template-columns:1.16fr .84fr}
+  .fork-pair:has([data-door-card=b]:focus-visible) {grid-template-columns:.84fr 1.16fr}
+  .fork-pair:has(button[data-opening]) {grid-template-columns:1fr}
+  .fork-pair button[data-opening] {grid-column:1}
+}
+@media(hover:hover) and (min-width:801px) {
+  .fork-pair:not(:has(:focus-visible,[data-opening])):has([data-door-card=a]:hover) {grid-template-columns:1.16fr .84fr}
+  .fork-pair:not(:has(:focus-visible,[data-opening])):has([data-door-card=b]:hover) {grid-template-columns:.84fr 1.16fr}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .fork-pair {transition:grid-template-columns .55s cubic-bezier(.22,1,.36,1)}
+  .fork-art i,.fork-arrow {transition:transform .65s cubic-bezier(.22,1,.36,1),background-color .3s}
+  .fork-pair button:is(:hover,:focus-visible,[data-opening]) .fork-arrow {transform:rotate(45deg)}
+  [data-door-card=a]:is(:hover,:focus-visible,[data-opening]) .fork-art i:first-child {--lift:32%}
+  [data-door-card=a]:is(:hover,:focus-visible,[data-opening]) .fork-art i:last-child {--lift:-32%}
+  [data-door-card=b]:is(:hover,:focus-visible,[data-opening]) i:first-child {transform:translate(-52%,3%) rotate(-19deg)}
+  [data-door-card=b]:is(:hover,:focus-visible,[data-opening]) i:nth-child(2) {transform:translate(52%,1%) rotate(19deg)}
+}
+@media(max-width:800px) {
+  #choose-path {width:90%; scroll-margin-top:76px}
+  .fork-pair {grid-template-columns:1fr; grid-template-rows:repeat(2,clamp(265px,38svh,360px))}
+  .fork-pair button {--pad:18px; grid-column:1}
+  .fork-pair button[data-door-card=b] {grid-column:1; grid-row:2}
+  .fork-pair button[data-opening] {grid-row:1 / 3}
+  .fork-copy {gap:8px; padding-right:32px}
+  .fork-label {font-size:clamp(22px,7.5cqw,32px)}
+  [data-door-card=b] .fork-label {font-size:clamp(26px,8.5cqw,38px)}
+  .fork-pair .fork-art i:nth-child(n) {width:min(34cqw,13svh,130px)}
+  .fork-arrow {height:30px; width:30px; font-size:18px}
+  .fork-copy .mono {font-size:10px}
+}

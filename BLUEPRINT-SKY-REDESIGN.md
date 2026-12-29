@@ -80,6 +80,7 @@
 | Product showcase navigation (2026-12-28) | Product detail introductions match the showroom. Each showcase links to the other three after the contact prompt. | npm run verify 735 passed, 4 focused Chromium checks passed. WebKit iPhone 13 emulation verified touch navigation to Founders Helm with 3D on. |
 | Home scroll reset (2026-12-28) | Navigation to / resets scroll even from home. Reloads without an anchor disable browser scroll restoration before hydration. Road choice remains stored. | npm run verify passed, 4 focused Chromium checks passed. Logo and reload checked in both modes on desktop Chromium and emulated iPhone WebKit. |
 | Living Source opening (2026-12-29) | Plain home replaces the animated editor and flight with two scroll-driven typographic compositions, approved source inside letters, and direct fork link. Home CSS linked at prerender. Static fallback and 3D bridge retained. | npm run verify 735 passed. 17 focused Chromium checks passed. Reviewed desktop and emulated iPhone 13 WebKit. No physical phone test. |
+| Living Source split paths (2026-12-29) | Plain fork pairs technical layers with Hearth photographs. Hover and keyboard focus expand desktop panels. Touch selects in one tap. Existing road storage and chapter targets retained. | npm run verify 735 passed. 18 focused Chromium checks passed. WebKit iPhone 13 emulation checked stacked paths and family entry. No physical phone test. |
 
 ## Session rules (replace the unavailable `blueprint-guardian` agent)
 
