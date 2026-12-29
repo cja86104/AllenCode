@@ -1,6 +1,6 @@
 // @ts-check
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Outlet, RouterProvider, createBrowserRouter, useSearchParams } from 'react-router-dom';
+import { Outlet, RouterProvider, createBrowserRouter, useLocation, useSearchParams } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
@@ -44,6 +44,7 @@ const PlainFrameMeter = lazy(() => import('./components/PlainFrameMeter.jsx'));
  * on every page, not only the home page), the nav over the page, and the footer.
  */
 function AppShell() {
+  const { pathname } = useLocation();
   const world = useWorldPage();
   const hydrated = useHydrated();
   const [searchParams] = useSearchParams();
@@ -74,7 +75,7 @@ function AppShell() {
           {world === 'signal' ? null : world === 'workbench' ? <Workbench /> : world === 'studio' ? <DesignStudio /> : world === 'showroom' ? <Showroom /> : world === 'engineering' ? <EngineeringRoom /> : <WorldLayer />}
         </Suspense>
       ) : (
-        <FieldLayer />
+        <FieldLayer pathname={pathname} />
       )}
       {showPlainMeter && (
         <Suspense fallback={null}>

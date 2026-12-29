@@ -16,8 +16,10 @@ const plates = [
   ...products.map(({slug})=>({slug,id:'product-'+slug,file:'02_our-work/'+slug})),
 ];
 
-/** A permanent, text-free Studio surface. Only the light follows a fine pointer. */
-export default function CssField() {
+/** A permanent, text-free Studio surface. Only the light follows a fine pointer.
+ * @param {{children?: import('react').ReactNode}} props
+ */
+export default function CssField({children}) {
   const file = useCurrentFile();
   const active = plates.find(plate=>plate.file===file);
   const light = useRef(/** @type {HTMLDivElement|null} */ (null));
@@ -43,6 +45,7 @@ export default function CssField() {
           <use href={'/studio-plates.svg#'+id} />
         </svg>
       ))}
+      {children}
       <div ref={light} className="studio-light" />
     </div>
   );

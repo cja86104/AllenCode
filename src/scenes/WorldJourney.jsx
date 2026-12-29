@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { entranceAt, highlight, hover, selectEntrance } from '../world/gateways.js';
 import { useDoor } from '../door/DoorProvider.jsx';
-import { DOORS } from '../door/Fork.jsx';
+import { DOORS } from '../door/doors.js';
 import { ROAD_NAMES } from '../world/roadNames.js';
 import { branchForGesture, buildJourney } from '../world/journey.js';
 import { glideTo } from '../scroll/glide.js';

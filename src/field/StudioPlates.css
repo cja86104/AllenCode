@@ -30,7 +30,13 @@
 .studio-plate[data-plate="builder"][data-active=true] {opacity:.56}
 .studio-plate[data-plate="idea"][data-active=true] {opacity:.62}
 .studio-plate[data-plate="brief"][data-active=true] {opacity:.72}
+.studio-surface:has([data-page-plate]) .studio-metal {opacity:.12}
+.studio-surface .studio-plate[data-page-plate][data-active=true] {opacity:.5}
+body:has(main form:focus-within) .studio-plate[data-page-plate="workshop-letter"][data-active=true] {opacity:.23}
 body:has([data-chapter="brief"]:focus-within) .studio-plate[data-plate="brief"][data-active=true] {opacity:.4}
 @media(prefers-reduced-motion:no-preference) {
   .studio-metal::after {transition:opacity .5s}
+  @starting-style {
+    .studio-surface .studio-plate[data-page-plate][data-active=true] {opacity:0}
+  }
 }

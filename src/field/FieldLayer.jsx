@@ -2,6 +2,7 @@
 import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import CssField from './CssField.jsx';
 const FieldScene = lazy(() => import('./FieldScene.jsx'));
+const PagePlate = lazy(() => import('./PagePlate.jsx'));
 
 /**
  * If the renderer's code cannot load (a dropped connection, or a page left open across a deploy
@@ -57,13 +58,24 @@ export function useAfterFirstPaint() {
   return ready;
 }
 
-/** The Studio surface persists beneath optional chapter transformations. */
-export default function FieldLayer() {
+/** The Studio surface persists beneath optional chapter transformations.
+ * @param {{pathname?: string}} props
+ */
+export default function FieldLayer({pathname = '/'}) {
   const ready = useAfterFirstPaint();
+  const path = pathname.replace(/\/+$/, '').toLowerCase();
 
   return (
     <>
-      <CssField />
+      <CssField>
+        {path && ready && (
+          <FieldBoundary key={path}>
+            <Suspense fallback={null}>
+              <PagePlate path={path} />
+            </Suspense>
+          </FieldBoundary>
+        )}
+      </CssField>
       {ready && (
         <FieldBoundary>
           <Suspense fallback={null}>

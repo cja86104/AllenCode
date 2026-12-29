@@ -11,6 +11,8 @@ export default defineConfig({
         // GSAP and Lenis in one named chunk, shared by the code field and the Code World, so each has a
         // stable budget line (Code World W1.3). Neither is loaded before first paint.
         manualChunks(id) {
+          // Both journeys read these choices. Keep the 3D fork independent of the Studio home bundle.
+          if (id.endsWith('/src/door/doors.js')) return 'door-choices';
           if (/node_modules\/(gsap|lenis)\//.test(id)) return 'vendor-scroll';
           if (/\/src\/world\/(gateways|journeyProgress)\.js$/.test(id)) return 'world-gateways';
           if (id.endsWith('/src/world/places.js')) return 'world-places';
