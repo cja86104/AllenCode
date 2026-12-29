@@ -69,7 +69,7 @@ export default function FieldLayer({pathname = '/'}) {
     <>
       <CssField>
         {path && ready && (
-          <FieldBoundary key={path}>
+          <FieldBoundary>
             <Suspense fallback={null}>
               <PagePlate path={path} />
             </Suspense>

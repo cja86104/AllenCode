@@ -93,6 +93,7 @@
 | Studio surface 4 (2026-12-29) | Workshop. Three inlays for How I Work, engraved fingerprint for the builder, drafting sheet for the visitor idea, folded envelope dimming on brief focus. | npm run verify passed (735 tests), 15 focused Chromium checks passed. Confirmed idea handoff in Chromium and iPhone WebKit emulation. Physical phone untested. |
 | Studio surface 5 (2026-12-29) | Eight engraved backgrounds across Templates/Custom, Hearth through Done for you. | npm run verify passed (735 tests). Seven focused Chromium checks passed on the finished build. Six pinned templates checked in iPhone WebKit emulation. Physical phone untested. |
 | Studio surface 6 (2026-12-29) | Five inner pages and four product details carry Studio engravings. Contact dims on focus. Shared door data split from Home. | npm run verify passed (735 tests, journey 2.25/2.30 kB), 10 focused Chromium checks passed. Nine direct links, Contact focus and Back passed in iPhone WebKit emulation on standalone rerun. Physical phone untested. |
+| Studio surface 7 (2026-12-29) | Studio inner pages blend persistent engravings with a 380 ms angled reveal on supported transitions. Reduced motion skips the effect. | npm run verify passed (735 tests), 12 focused Chromium checks passed. About to Contact via touch and Back passed in iPhone WebKit emulation. Physical phone untested. |
 
 ## Session rules (replace the unavailable `blueprint-guardian` agent)
 

@@ -36,6 +36,24 @@ body:has(main form:focus-within) .studio-plate[data-page-plate="workshop-letter"
 body:has([data-chapter="brief"]:focus-within) .studio-plate[data-plate="brief"][data-active=true] {opacity:.4}
 @media(prefers-reduced-motion:no-preference) {
   .studio-metal::after {transition:opacity .5s}
+  /* Cut along the brushed grain. The live incoming snapshot carries the
+     engraving blend, including navigation with the browser's Back button. */
+  :root:has([data-page-plate])::view-transition-old(root) {
+    animation:none; mix-blend-mode:normal;
+  }
+  :root:has([data-page-plate])::view-transition-new(root) {
+    animation:studio-cut .38s cubic-bezier(.24,.72,.24,1) both;
+    mix-blend-mode:normal;
+  }
+  @keyframes studio-cut {
+    from {clip-path:polygon(0 0,0 0,-18% 100%,0 100%)}
+    to {clip-path:polygon(0 0,118% 0,100% 100%,0 100%)}
+  }
+  /* Keep a single live cursor above both page snapshots. */
+  body:has(.studio-surface) [data-cursor-dot] {view-transition-name:studio-cursor}
+  ::view-transition-group(studio-cursor) {animation:none; z-index:1}
+  ::view-transition-old(studio-cursor) {display:none}
+  ::view-transition-new(studio-cursor) {animation:none}
   @starting-style {
     .studio-surface .studio-plate[data-page-plate][data-active=true] {opacity:0}
   }
