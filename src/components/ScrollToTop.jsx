@@ -11,9 +11,12 @@ import { useIsomorphicLayoutEffect } from '../ssr/useHydrated.js';
  * a phone cuts short.
  */
 export default function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, search, hash, key } = useLocation();
+  // The logo navigates to / even when we're already there. Preserve in-page
+  // navigation for filters and anchors, which manage their own scroll.
+  const homeVisit = pathname === '/' && !search && !hash ? key : null;
   useIsomorphicLayoutEffect(() => {
     glideTo(0, { instant: true });
-  }, [pathname]);
+  }, [pathname, homeVisit]);
   return null;
 }

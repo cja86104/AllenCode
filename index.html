@@ -9,6 +9,11 @@
          nothing moves as the world arrives; the app keeps the mark in step from then on. -->
     <script>
       (function () {
+        // Keep a reload at the opening even if the browser restores scroll after hydration.
+        // Leave normal history traversal and explicit anchors alone.
+        if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+          history.scrollRestoration = 'manual';
+        }
         try {
           var flag = new URLSearchParams(location.search).get('world');
           var off = flag === '0' || (flag !== '1' && sessionStorage.getItem('allencode:world') === '0');

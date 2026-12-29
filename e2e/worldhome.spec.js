@@ -1,5 +1,30 @@
 // @ts-check
 import { expect, test } from '@playwright/test';
+import { inChapter } from './world.js';
+
+for (const action of ['logo', 'reload']) {
+  test(`desktop ${action} returns a scrolled road to the opening`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => sessionStorage.setItem('allencode:door', 'a'));
+    await page.goto('/');
+    const ready = page.locator('canvas[data-world][data-ready="true"]');
+    await ready.waitFor();
+    await page.locator('[data-world-stop="mvp-sprints"]').waitFor({ state: 'attached' });
+    await inChapter(page, 'mvp-sprints', .5);
+    const stop = page.locator('[data-active-stop]');
+    await expect(stop).not.toHaveAttribute('data-active-stop', 'Empty file');
+    if (action === 'reload') {
+      await page.reload();
+      expect(await page.evaluate(() => history.scrollRestoration)).toBe('manual');
+    } else {
+      await page.getByRole('link', { name: 'AllenCode Co.' }).click();
+    }
+    await ready.waitFor();
+    await expect(stop).toHaveAttribute('data-active-stop', 'Empty file');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.locator('[data-world-stop="mvp-sprints"]')).toBeAttached();
+  });
+}
 
 /** Code World W1.3: the engine on the home page behind `/?world=1`. */
 

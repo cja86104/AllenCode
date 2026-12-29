@@ -78,6 +78,7 @@
 | Ridge setback (2026-12-28) | Both roads ease to a 16-unit setback past the fork. Ridge letters fade, buildings draw after terrain. | npm run verify 735 passed, npm run test:e2e 11 focused Chromium checks passed. Reviewed desktop Chromium and emulated iPhone WebKit. No physical phone test. |
 | Roadside depth (2026-12-28) | **Chris-approved visual baseline for both roads on desktop and mobile** (revision f19f8c9a560f). Preserve the 2.1 compact scale and 1.5 sample offset after the fork. Supersedes the 16-unit setback. Restore compact scaling, start slopes at 6.5 wide or 3.1 compact, retain 65% ridge lettering and draw buildings last relative to terrain. | npm run verify 735 passed, npm run test:e2e 4 focused checks passed. Reviewed both roads in Chromium and emulated iPhone WebKit. |
 | Product showcase navigation (2026-12-28) | Product detail introductions match the showroom. Each showcase links to the other three after the contact prompt. | npm run verify 735 passed, 4 focused Chromium checks passed. WebKit iPhone 13 emulation verified touch navigation to Founders Helm with 3D on. |
+| Home scroll reset (2026-12-28) | Navigation to / resets scroll even from home. Reloads without an anchor disable browser scroll restoration before hydration. Road choice remains stored. | npm run verify passed, 4 focused Chromium checks passed. Logo and reload checked in both modes on desktop Chromium and emulated iPhone WebKit. |
 
 ## Session rules (replace the unavailable `blueprint-guardian` agent)
 
