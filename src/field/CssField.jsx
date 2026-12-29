@@ -6,6 +6,9 @@ import {products} from '../data/products.js';
 import './Studio.css';
 
 const plates = [
+  {slug:'builder',id:'workshop-print',file:'05_who-builds-it'},
+  {slug:'idea',id:'workshop-plan',file:'06_your-idea'},
+  {slug:'brief',id:'workshop-letter',file:'07_start'},
   ...SERVICE_CHAPTERS.filter(item=>item.excerptId!=='service-ai-systems')
     .map(({slug,excerptId})=>({slug,id:excerptId,file:'01_services/'+slug})),
   ...products.map(({slug})=>({slug,id:'product-'+slug,file:'02_our-work/'+slug})),
@@ -31,7 +34,7 @@ export default function CssField() {
   },[]);
   return (
     <div data-field="css" aria-hidden="true" className="studio-surface pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div className="studio-metal" data-service-surface={active?.slug} />
+      <div className="studio-metal" data-service-surface={active?.slug} data-inlays={file==='04_how-i-work' || undefined} />
       {file && plates.map(({slug,id})=>(
         <svg key={slug} className="studio-plate" data-plate={slug} data-active={active?.slug===slug}
           viewBox="0 0 1440 920" preserveAspectRatio="none" focusable="false">

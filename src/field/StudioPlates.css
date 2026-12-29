@@ -18,3 +18,18 @@
   .studio-plate {transition:opacity .52s,transform .8s ease,visibility 0s .8s}
   .studio-plate[data-active=true] {transition-delay:0s}
 }
+
+/* Three inset rails frame the three principles on the original AC relief. */
+.studio-metal::after {
+  content:""; position:absolute; inset:0; opacity:0;
+  background:repeating-linear-gradient(90deg,#080809 0 3px,#b27850 3px 5px,#553521 5px 8px,transparent 8px 18px) 0 0 / 54px 100% no-repeat;
+  transform:skewX(-18deg) translateX(14%);
+}
+.studio-metal[data-inlays]::after {opacity:.8}
+.studio-plate[data-plate="builder"][data-active=true] {opacity:.56}
+.studio-plate[data-plate="idea"][data-active=true] {opacity:.62}
+.studio-plate[data-plate="brief"][data-active=true] {opacity:.72}
+body:has([data-chapter="brief"]:focus-within) .studio-plate[data-plate="brief"][data-active=true] {opacity:.4}
+@media(prefers-reduced-motion:no-preference) {
+  .studio-metal::after {transition:opacity .5s}
+}
