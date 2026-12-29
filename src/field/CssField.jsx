@@ -2,12 +2,19 @@
 import {useEffect, useRef} from 'react';
 import {useCurrentFile} from '../pathbar/pathBarStore.js';
 import {SERVICE_CHAPTERS} from '../data/homeOrder.js';
+import {products} from '../data/products.js';
 import './Studio.css';
+
+const plates = [
+  ...SERVICE_CHAPTERS.filter(item=>item.excerptId!=='service-ai-systems')
+    .map(({slug,excerptId})=>({slug,id:excerptId,file:'01_services/'+slug})),
+  ...products.map(({slug})=>({slug,id:'product-'+slug,file:'02_our-work/'+slug})),
+];
 
 /** A permanent, text-free Studio surface. Only the light follows a fine pointer. */
 export default function CssField() {
   const file = useCurrentFile();
-  const active = SERVICE_CHAPTERS.find(({slug}) => file === '01_services/'+slug);
+  const active = plates.find(plate=>plate.file===file);
   const light = useRef(/** @type {HTMLDivElement|null} */ (null));
   useEffect(()=>{
     const node = light.current;
@@ -25,10 +32,10 @@ export default function CssField() {
   return (
     <div data-field="css" aria-hidden="true" className="studio-surface pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <div className="studio-metal" data-service-surface={active?.slug} />
-      {file && SERVICE_CHAPTERS.filter(item=>item.excerptId!=='service-ai-systems').map(({slug,excerptId})=>(
+      {file && plates.map(({slug,id})=>(
         <svg key={slug} className="studio-plate" data-plate={slug} data-active={active?.slug===slug}
           viewBox="0 0 1440 920" preserveAspectRatio="none" focusable="false">
-          <use href={'/studio-plates.svg#'+excerptId} />
+          <use href={'/studio-plates.svg#'+id} />
         </svg>
       ))}
       <div ref={light} className="studio-light" />

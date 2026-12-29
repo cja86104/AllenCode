@@ -98,4 +98,64 @@
     </g>
     <path d="M0 226H1440M0 752H1440" stroke="url(#lip)" stroke-width="2"/>
   </g>
+  <defs>
+    <linearGradient id="copperTab" x2=".9" y2=".34"><stop stop-color="#633115"/><stop offset=".65" stop-color="#d28643"/><stop offset="1" stop-color="#412110"/></linearGradient>
+    <g id="folio">
+      <path d="M-90 54H288Q339 54 356 96L651 834Q665 872 716 872H-90Z" fill="url(#steel)" stroke="url(#lip)" stroke-width="2"/>
+      <path d="M-80 72H273Q320 72 337 112L625 834" fill="none" stroke="#05080b" stroke-width="5"/>
+      <path d="M76 80V844M88 80V844" stroke="#b77d52" stroke-width="2"/>
+    </g>
+    <path id="voice" d="M-50 490H45C84 490 85 328 132 328S186 710 228 710S274 183 318 183S354 577 427 577S490 490 596 490H800C930 490 959 371 997 371S1053 644 1100 644S1152 104 1200 104S1246 803 1292 803S1330 433 1384 433S1419 490 1490 490" fill="none"/>
+    <g id="voice-bank" stroke="url(#lip)" stroke-width="1.4">
+      <use xlink:href="#voice"/><use xlink:href="#voice" y="8"/><use xlink:href="#voice" y="16"/>
+      <use xlink:href="#voice" y="24"/><use xlink:href="#voice" y="32"/>
+    </g>
+    <g id="needle">
+      <path d="M0 -420L52 0 0 -64 -52 0Z" fill="url(#steel)" stroke="url(#lip)" stroke-width="2"/>
+      <path d="M0 -420V-64L-52 0Z" fill="#0a1015" stroke="#b38c67"/>
+    </g>
+    <g id="strand">
+      <path d="M-190 0H165Q290 0 380 90L798 508Q866 576 962 576H1550" fill="none" stroke="#08090b" stroke-width="74"/>
+      <path d="M-190 0H165Q290 0 380 90L798 508Q866 576 962 576H1550" fill="none" stroke="url(#steel)" stroke-width="64"/>
+      <path d="M-190 -29H165Q301 -29 401 69L819 487Q878 547 962 547H1550" fill="none" stroke="url(#lip)" stroke-width="2"/>
+    </g>
+  </defs>
+  <g id="product-my-teachers-toolbox">
+    <g transform="rotate(-12 720 460)">
+      <use xlink:href="#folio" x="54" y="-64"/>
+      <use xlink:href="#folio" x="36" y="-42"/>
+      <use xlink:href="#folio" x="18" y="-20"/>
+      <use xlink:href="#folio"/>
+      <g transform="translate(1440 0) scale(-1 1)">
+        <use xlink:href="#folio" x="54" y="-64"/>
+        <use xlink:href="#folio" x="36" y="-42"/>
+        <use xlink:href="#folio" x="18" y="-20"/>
+        <use xlink:href="#folio"/>
+        <path d="M234 54V304L260 271 286 304V54Z" fill="url(#copperTab)"/>
+      </g>
+    </g>
+  </g>
+  <g id="product-underfire-ai">
+    <path d="M0 490H1440M318 0V920M1200 0V920" stroke="#6b5442" stroke-dasharray="3 9"/>
+    <use xlink:href="#voice-bank" y="-40"/><use xlink:href="#voice-bank" y="8"/>
+    <use xlink:href="#voice" stroke="#eb8035" stroke-width="3"/>
+    <rect y="832" width="1440" height="38" fill="url(#teeth)" opacity=".6"/>
+  </g>
+  <g id="product-founders-helm">
+    <g transform="translate(1070 518) rotate(24)">
+      <circle r="485" stroke="url(#lip)" fill="none" stroke-width="2"/>
+      <circle r="454" stroke="#bc8c67" fill="none" stroke-width="36" stroke-dasharray="2 12.263"/>
+      <circle r="405" fill="none" stroke="url(#steel)" stroke-width="24"/>
+      <use xlink:href="#needle"/><use xlink:href="#needle" transform="rotate(90)"/>
+      <use xlink:href="#needle" transform="rotate(180)"/><use xlink:href="#needle" transform="rotate(270)"/>
+      <circle r="51" fill="url(#steel)" stroke="#ce884d" stroke-width="3"/>
+      <path d="M0 -490V490M-1200 0H600" stroke="#c89a77"/>
+    </g>
+  </g>
+  <g id="product-crew-advisors">
+    <use xlink:href="#strand" y="62"/>
+    <use xlink:href="#strand" transform="translate(1440 142) scale(-1 1)"/>
+    <use xlink:href="#strand" y="222"/>
+    <use xlink:href="#strand" transform="translate(1440 302) scale(-1 1)"/>
+  </g>
 </svg>

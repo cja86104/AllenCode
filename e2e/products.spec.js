@@ -22,6 +22,22 @@ async function openDoorA(page) {
   await expect(page.locator('canvas[data-field="webgl"]')).toHaveAttribute('data-ready', 'true');
 }
 
+for (const width of [390,1360]) {
+  test(`Studio artwork follows products in both directions at ${width}px`, async ({page})=>{
+    await page.setViewportSize({width,height:820});
+    await openDoorA(page);
+    const active = page.locator('.studio-plate[data-active=true]');
+    for (const slug of ['my-teachers-toolbox','underfire-ai','founders-helm','crew-advisors','founders-helm']) {
+      const chapter = page.locator('[data-product="'+slug+'"]');
+      await chapter.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await expect(active).toHaveAttribute('data-plate',slug);
+      await expect.poll(()=>active.locator('use').evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(0);
+    }
+    await page.locator('[data-chapter="how-i-work"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await expect(active).toHaveCount(0);
+  });
+}
+
 test('door a reaches the four product chapters after the services, in products.js order', async ({ page }) => {
   await openDoorA(page);
   await expect(page.locator('[data-product]')).toHaveCount(4);
