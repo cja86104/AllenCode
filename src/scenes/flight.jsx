@@ -150,12 +150,9 @@ export function FlightEditor({ file, code, sourceBox, codeScale, codeOpacity, fr
 export function EditorPanel({ excerpt, visible = excerpt.code.length, cursor = false }) {
   return (
     <figure className="overflow-hidden rounded-xl border border-white/10 bg-night/80">
-      <figcaption className="sr-only">
-        {`Code from ${excerpt.file} (${excerpt.repo}), which becomes ${excerpt.becomes}.`}
-      </figcaption>
-      <div className="mono border-b border-white/10 px-4 py-2 text-[11px] tracking-widest text-white/60">
+      <figcaption className="mono border-b border-white/10 px-4 py-2 text-[11px] tracking-widest text-white/60">
         {excerpt.file}
-      </div>
+      </figcaption>
       {/* Long lines wrap rather than scroll, so no part of the code is hidden from a keyboard (WCAG 2.1.1). */}
       <pre className="mono whitespace-pre-wrap p-5 text-[13px] leading-[19px] [font-variant-ligatures:none] [overflow-wrap:anywhere]">
         <CodeLines code={excerpt.code} visible={visible} />

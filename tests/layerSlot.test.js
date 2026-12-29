@@ -14,7 +14,7 @@ describe('where a chapter’s stack sits (Living Source Phase 4)', () => {
     expect(stageFit({ x: 15, y: 300, w: 360, h: 420 }, 1.6, PHONE_STACK_PX).width).toBe(320);
   });
 
-  it('a short stage narrows it so the steps and provenance still fit under it', () => {
+  it('a short stage narrows it so the steps still fit under it', () => {
     const fit = stageFit({ x: 0, y: 0, w: 900, h: 450 }, 1.6, Number.POSITIVE_INFINITY);
     expect(fit.width).toBeCloseTo((450 - 150) * 1.6);
   });

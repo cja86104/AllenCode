@@ -235,12 +235,9 @@ export function AuditPanel({ excerpt, checked, current = -1, fontSize }) {
   const lines = excerpt.code.split('\n');
   return (
     <figure className="overflow-hidden rounded-xl border border-white/10 bg-night/80">
-      <figcaption className="sr-only">
-        {`Code from ${excerpt.file} (${excerpt.repo}), which becomes ${excerpt.becomes}.`}
-      </figcaption>
-      <div className="mono border-b border-white/10 px-4 py-2 text-[11px] tracking-widest text-white/60">
+      <figcaption className="mono border-b border-white/10 px-4 py-2 text-[11px] tracking-widest text-white/60">
         {excerpt.file}
-      </div>
+      </figcaption>
       <pre
         style={{ fontSize, lineHeight: 1.46 }}
         className="mono whitespace-pre-wrap py-4 [font-variant-ligatures:none] [overflow-wrap:anywhere]"
@@ -322,7 +319,7 @@ function AuditChapter({ service, excerpt, animate }) {
 
 /**
  * A service in C (Living Source Phase 4), the world off: its words as today and, where its code flew, the layer
- * stack with its steps and provenance. Pinned while the renderer runs (scroll pulls the stack apart and settles it
+ * stack with its steps. Pinned while the renderer runs (scroll pulls the stack apart and settles it
  * flat as the result lands; the steps glide to their points). Without it, or with reduced motion, flat: its code
  * beside the stack, the steps switching the view at once (rule 6). No WebGL flight is claimed.
  * @param {{ service: Service, excerpt: Excerpt, screen: Screen, motion: boolean }} props

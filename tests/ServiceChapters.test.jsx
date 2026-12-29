@@ -284,7 +284,7 @@ describe('ServiceChapters', () => {
       expect(chapter.querySelector(':scope > .pin-frame')).not.toBeNull();
       expect(await within(chapter).findByRole('group', { name: 'Steps' })).toBeInTheDocument();
       expect(chapter.querySelector('[data-layer-stack]')).not.toBeNull();
-      expect(chapter.querySelector('[data-provenance]')).toHaveTextContent(/commit [0-9a-f]{7}/);
+      expect(chapter.querySelector('[data-provenance]')).toBeNull();
       expect(fieldBus.get().transform).toBeNull();
     } finally {
       fieldBus.set({ mode: 'pending', transform: null });

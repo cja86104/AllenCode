@@ -11,11 +11,11 @@ import { CHAPTER_GRID } from './chapterType.js';
 /** @typedef {import('./layers/layerTimeline.js').StepId} StepId */
 /** @typedef {{ x: number, y: number, w: number, h: number }} Box */
 
-// C's stack, steps and provenance load as their own chunk, the first time a world-off chapter needs them
+// C's stack and steps load as their own chunk, the first time a world-off chapter needs them
 // (the home chunk's budget; Living Source Phase 4). The home page asks for it early once it is world-off.
 const LayerStage = lazy(() => import('./layers/index.js').then((module) => ({ default: module.LayerStage })));
 
-/** The room the steps and the provenance take under the stack, in px. */
+/** The reserved space for steps and breathing room under the tilted stack, in px. */
 export const CONTROLS_PX = 150;
 /** The stack's width on a phone at most (rule 7 of C: about 320 px). */
 export const PHONE_STACK_PX = 320;
@@ -87,7 +87,7 @@ export function flatStageWidth(w) {
 
 /**
  * A code-to-screen chapter in C (Living Source Phase 4), the world off: the chapter's own words and, where its
- * code flew, the layer stack with its steps and provenance. Pinned while the renderer runs (scroll pulls the stack
+ * code flew, the layer stack with its steps. Pinned while the renderer runs (scroll pulls the stack
  * apart and settles it flat as the result lands; the steps glide to their points); without it, or with reduced
  * motion, flat, its code beside the stack and the steps switching the view at once (rule 6). It claims no WebGL
  * flight.

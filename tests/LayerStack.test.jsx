@@ -1,7 +1,7 @@
 // @ts-check
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { LayerStack, Provenance, StepTabs } from '../src/scenes/layers/index.js';
+import { LayerStack, LayerStage, StepTabs } from '../src/scenes/layers/index.js';
 
 // What the stack asks of the loop is the contract here; MediaLoop's own playing is tested in MediaLoop.test.jsx.
 vi.mock('../src/components/MediaLoop.jsx', () => ({
@@ -101,15 +101,13 @@ describe('StepTabs', () => {
   });
 });
 
-describe('Provenance', () => {
-  it('names where the code comes from and what it becomes, with no link', () => {
-    const { container } = render(<Provenance excerpt={EXCERPT} />);
-    expect(container).toHaveTextContent('cja86104/underfireai');
-    expect(container).toHaveTextContent('lib/ai/mood-engine.ts');
-    expect(container).toHaveTextContent('lines 37–52');
-    expect(container).toHaveTextContent('bee33d2');
-    expect(container).toHaveTextContent('approved 2026-11-09');
-    expect(container).toHaveTextContent(EXCERPT.becomes);
-    expect(container.querySelector('a')).toBeNull();
+describe('LayerStage', () => {
+  it('keeps the three steps without publishing internal excerpt details', () => {
+    const { container } = render(<LayerStage excerpt={EXCERPT} screen={IMAGE} progress={1}
+      flat view="result" width={600} phone={false} onPick={vi.fn()} />);
+    expect(within(screen.getByRole('group', {name:'Steps'})).getAllByRole('button')).toHaveLength(3);
+    for (const text of [EXCERPT.repo, EXCERPT.path, EXCERPT.commit, 'approved 2026-11-09', EXCERPT.becomes]) {
+      expect(container).not.toHaveTextContent(text);
+    }
   });
 });

@@ -62,13 +62,13 @@ test('a step button glides the chapter to its step', async ({ page }) => {
   await expect(result).toBeFocused();
 });
 
-test('the provenance names the repository, path, lines and commit, and links nowhere', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 });
+test('chapter controls omit internal source credits with reduced motion', async ({ page }) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
   await openWithDoor(page, 'a');
-  const provenance = page.locator('[data-layer-chapter] [data-provenance]').first();
-  await expect(provenance).toContainText(/\S+\/\S+ · \S+/);
-  await expect(provenance).toContainText(/lines \d+–\d+ · commit [0-9a-f]{7}/);
-  await expect(page.locator('[data-provenance] a')).toHaveCount(0);
+  const sprint = page.locator('[data-chapter="mvp-sprints"]');
+  await expect(sprint.getByRole('group', {name:'Steps'})).toBeVisible();
+  await expect(sprint).not.toContainText(/cja86104\/underfireai|bee33d2|the UnderFire AI landing page it renders/i);
+  await expect(page.locator('[data-provenance]')).toHaveCount(0);
 });
 
 test('reduced motion: flat and still, the steps switch the view at once', async ({ page }) => {
