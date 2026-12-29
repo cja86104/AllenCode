@@ -84,7 +84,7 @@ const HOME_TREE = Object.freeze([
     null,
   ),
   branch('03_templates', 'b', 'Templates', templateFiles(), null),
-  branch('04_how-i-work', 'a', 'How I work', [], home('[data-chapter="how-i-work"]')),
+  branch('04_how-i-work', 'a', 'How we work', [], home('[data-chapter="how-i-work"]')),
   branch('05_who-builds-it', null, 'Who builds it', [], home('[data-chapter="builder"]')),
   branch('06_your-idea', null, 'Your idea', [], home('[data-chapter="idea"]')),
   branch('07_start', null, 'Start a project', [], home('[data-chapter="brief"]')),

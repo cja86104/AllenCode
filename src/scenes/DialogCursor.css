@@ -1,0 +1,13 @@
+/* Modal dialogs paint above the page cursor. Use browser-drawn versions of
+   the same dot and ring so scrolling and dialog clipping cannot hide them. */
+@media (pointer:fine) {
+  body.custom-cursor:has(:is(.inspect-window,.building-details)[open]) [data-cursor-dot] {visibility:hidden}
+  .custom-cursor :is(.inspect-window,.building-details),
+  .custom-cursor :is(.inspect-window,.building-details)::backdrop {
+    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='4' fill='%23f97316' stroke='%23201812'/%3E%3C/svg%3E") 6 6, auto;
+  }
+  .custom-cursor :is(.inspect-window,.building-details) :is(button,a,[data-cursor-hover]) {
+    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='%23f97316' stroke-width='2'/%3E%3C/svg%3E") 12 12, pointer;
+  }
+  .custom-cursor :is(.inspect-window,.building-details) input[type=range] {cursor:ew-resize}
+}

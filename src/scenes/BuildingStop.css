@@ -1,3 +1,5 @@
+@import './DialogCursor.css';
+
 .building-title {
   width: min(68vw, 66dvh, 48rem);
   aspect-ratio: 1.6;

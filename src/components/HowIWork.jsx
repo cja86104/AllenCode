@@ -4,12 +4,12 @@ import { usePrefersReducedMotion } from '../field/environment.js';
 import { commitTimeline } from '../scenes/chapterTimeline.js';
 import { useSectionProgress } from '../scenes/useSectionProgress.js';
 
-/** The three principles, verbatim from the previous home page. */
+/** The three studio principles. */
 export const PRINCIPLES = Object.freeze([
   {
     n: '01',
-    title: 'Solo, on purpose',
-    body: 'No account managers, no subcontractors, no game of telephone. Every line of code, every architecture decision, every client conversation runs through one person who ships.',
+    title: 'Founder-led development',
+    body: 'I lead the team and write code alongside them. You can talk with me about what you need and why it matters as we build.',
   },
   {
     n: '02',
@@ -111,7 +111,7 @@ export default function HowIWork() {
       style={live && scale < 1 ? { transform: `scale(${scale})` } : undefined}
       className="relative z-10 mx-auto w-full max-w-6xl px-6 lg:px-10"
     >
-      <p className="mono text-xs uppercase tracking-[0.3em] text-ember">How I Work</p>
+      <p className="mono text-xs uppercase tracking-[0.3em] text-ember">How We Work</p>
       <h2
         className={`mt-4 max-w-3xl font-serif-display italic leading-tight text-white ${compact ? 'text-3xl' : 'text-4xl sm:text-5xl'}`}
       >

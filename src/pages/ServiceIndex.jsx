@@ -77,7 +77,7 @@ export default function ServiceIndex() {
         <div>
           <p className="mono">Allen Code Co. / Services</p>
           <h1>Custom work, scoped upfront.</h1>
-          <p>Tell me what you want to build or what’s getting in the way. I’ll define the scope, timeline and deposit with you before I write the first line of code.</p>
+          <p>Tell me what you want to build or what’s getting in the way. My team and I will agree on the scope, timeline and deposit with you before we start building.</p>
         </div>
         <ServiceDrawing />
       </header>

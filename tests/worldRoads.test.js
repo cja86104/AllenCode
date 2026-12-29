@@ -48,7 +48,7 @@ describe('businessRoadStops (Code World W2.1)', () => {
       const service = services.find((s) => s.slug === stop.id);
       if (product) expect(stop.name).toBe(product.name);
       else if (service) expect(stop.name).toBe(service.name);
-      else expect(stop).toEqual({ id: 'how-i-work', name: 'How I work', kind: 'commits', excerptId: null });
+      else expect(stop).toEqual({ id: 'how-i-work', name: 'How we work', kind: 'commits', excerptId: null });
     }
     expect(stops.find((stop) => stop.id === 'underfire-ai')?.excerptId).toBe('product-underfire-ai');
     expect(stops.find((stop) => stop.id === 'technical-audits')?.excerptId).toBe('service-audit');

@@ -1,3 +1,5 @@
+@import '../DialogCursor.css';
+
 .inspect-launch {
   position:absolute; right:0; bottom:0;
   z-index:2; padding:0 14px; min-height:44px; border:1px solid #ff832f;
@@ -71,18 +73,4 @@ body:has(.inspect-window[open]) {overflow:hidden}
     transform-origin:center bottom;
     scale:.86;
   }
-}
-
-/* Modal dialogs paint above the page cursor. Use browser-drawn versions of
-   the same dot and ring so scrolling and dialog clipping cannot hide them. */
-@media (pointer:fine) {
-  body.custom-cursor:has(.inspect-window[open]) [data-cursor-dot] {visibility:hidden}
-  .custom-cursor .inspect-window,
-  .custom-cursor .inspect-window::backdrop {
-    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='4' fill='%23f97316' stroke='%23201812'/%3E%3C/svg%3E") 6 6, auto;
-  }
-  .custom-cursor .inspect-window :is(button,a,[data-cursor-hover]) {
-    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='%23f97316' stroke-width='2'/%3E%3C/svg%3E") 12 12, pointer;
-  }
-  .custom-cursor .inspect-window input[type=range] {cursor:ew-resize}
 }

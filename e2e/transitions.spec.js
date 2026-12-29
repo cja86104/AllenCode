@@ -36,7 +36,7 @@ for (const width of [390, 1360]) {
     await expect(story.getByRole('link',{name:'Explore services'})).toHaveAttribute('href','/services');
     await expect(story.getByRole('link',{name:'chris@allencodeco.com'})).toHaveAttribute('href','mailto:chris@allencodeco.com');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await story.getByRole('link',{name:'Work with me'}).click();
+    await story.getByRole('link',{name:'Work with us'}).click();
     await expect(page).toHaveURL(/\/contact$/);
   });
 }

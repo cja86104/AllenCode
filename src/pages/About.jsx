@@ -41,12 +41,12 @@ const TIMELINE = [
     title: 'Left hospitality full-time',
     story: 'I left the kitchen to run Allen Code Co. full time. I wanted to be the person who hears the problem, designs the solution and sees it through launch.',
     drawing: 'M7 56H89 M22 56V8H71V56 M32 56V15L60 6V48Z M52 32H55 M60 48L83 56',
-    body: 'Went all-in on Allen Code Co. as a solo, build-to-sell software studio.',
+    body: 'I left the kitchen to work on Allen Code Co. full time.',
   },
   {
     year: '2024–Now',
     title: 'Three live products, a fourth in the works, and a growing client roster',
-    story: 'I run My Teachers Toolbox, UnderFire AI and Founders Helm alongside my client work. Crew Advisors is the fourth product I’m building.',
+    story: 'My team and I work on client projects alongside My Teachers Toolbox, UnderFire AI and Founders Helm. We’re also building Crew Advisors.',
     drawing: 'M10 6H43V28H10Z M53 6H86V28H53Z M10 36H43V58H10Z M53 46V36H65 M74 36H86V46 M86 50V58H74 M65 58H53V50 M64 47H75 M69.5 41V53',
     body: 'My Teachers Toolbox, UnderFire AI, Founders Helm, and a private beta — plus a template store and client work running in parallel.',
   },
@@ -58,8 +58,8 @@ const VALUES = [
     body: 'Every commit is written like a stranger will read it, because eventually one will — a client, an acquirer, or future me.',
   },
   {
-    title: 'No delegation theater',
-    body: "I don't sell work I subcontract. If my name is on it, my hands built it.",
+    title: 'Work directly with me',
+    body: 'I stay involved as my team and I take your project from the first conversation through launch.',
   },
   {
     title: 'Built to be sold',
@@ -81,8 +81,8 @@ function StudioStory() {
         </figure>
         <div className="story-intro">
           <p>My first paid software project replaced three spreadsheets. I was still working in a kitchen.</p>
-          <p>Today I run Allen Code Co. on my own. When you tell me what you need, you’re talking to the person who’ll design it, write the code and put it live.</p>
-          <Link to="/contact" viewTransition>Work with me <ArrowUpRight aria-hidden="true" /></Link>
+          <p>I started Allen Code Co. on my own. Today I lead a team, and I’m still hands-on with the software we build together.</p>
+          <Link to="/contact" viewTransition>Work with us <ArrowUpRight aria-hidden="true" /></Link>
         </div>
       </header>
       <section className="story-years" aria-labelledby="story-title">
@@ -105,8 +105,8 @@ function StudioStory() {
       </section>
       <section className="story-close">
         <p className="mono">Working together</p>
-        <h2>What you get when you hire me</h2>
-        <p>I do the work myself. I write code another developer can follow and document how the pieces fit together. If you bring on a team or sell the business, they’ll have a place to start.</p>
+        <h2>What you get when you hire us</h2>
+        <p>We write code another developer can follow and document how the pieces fit together. If you bring on new developers or sell the business, they’ll have a place to start.</p>
         <div>
           <Link to="/services" viewTransition>Explore services <ArrowUpRight aria-hidden="true" /></Link>
           <a href="mailto:chris@allencodeco.com">chris@allencodeco.com <ArrowUpRight aria-hidden="true" /></a>
@@ -120,7 +120,7 @@ export default function About() {
   const workbench = useWorldPage() === 'workbench';
   usePageMeta(
     'About — Allen Code Co.',
-    'Chris Allen spent fifteen years in hospitality before teaching himself to code and building Allen Code Co., a solo build-to-sell software studio.',
+    'Chris Allen went from professional kitchens to founding Allen Code Co. Today he leads the team that builds software for clients and develops its own products.',
     { jsonLd: PAGE_LD },
   );
   if (!workbench) return <StudioStory />;
@@ -145,11 +145,9 @@ export default function About() {
               <span className="gate-cursor" />
             </p>
             <p className="mono mt-6 text-xs uppercase tracking-[0.3em] text-ember">About</p>
-            <h1 className={`${DISPLAY} mt-4 text-5xl sm:text-6xl`}>I run one studio. I write every line myself.</h1>
+            <h1 className={`${DISPLAY} mt-4 text-5xl sm:text-6xl`}>I started Allen Code Co. Today I lead the team.</h1>
             <p className="mt-6 text-lg text-white/70">
-              I&apos;m Chris Allen — a solo developer running Allen Code Co. out of a genuine belief that most software
-              doesn&apos;t need a team of twelve, a design sprint, and a launch party. It needs one person who&apos;s good
-              enough to build the whole thing and disciplined enough to finish it properly.
+              I&apos;m Chris Allen, founder and lead developer. My team and I build software for clients and run our own products. I still write code and work directly with clients.
             </p>
             <p className="mt-4 text-lg text-white/70">
               Before this, I spent fifteen years in professional kitchens. That job taught me more about shipping
@@ -158,7 +156,7 @@ export default function About() {
             </p>
             <Magnetic className="mt-8 block w-fit">
               <Link to="/contact" viewTransition className={BUTTON}>
-                Work with me <ArrowUpRight size={14} aria-hidden="true" />
+                Work with us <ArrowUpRight size={14} aria-hidden="true" />
               </Link>
             </Magnetic>
           </Reveal>

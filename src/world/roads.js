@@ -65,7 +65,7 @@ export function businessRoadStops({ includeDrafts = false, registry = approvedRe
   }
   if (stops.length > firstProduct) stops[firstProduct] = { ...stops[firstProduct], signBefore: OUR_WORK };
 
-  stops.push({ id: 'how-i-work', name: 'How I work', kind: 'commits', excerptId: null });
+  stops.push({ id: 'how-i-work', name: 'How we work', kind: 'commits', excerptId: null });
   return stops;
 }
 

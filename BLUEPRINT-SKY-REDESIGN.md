@@ -97,6 +97,7 @@
 | Studio products 8 (2026-12-29) | Static product collection, selected photograph expands into the detail page. Replaced catalog loops and typing, kept home chapters and showroom. Product routes load together with prebuilt styles. | npm run verify passed (735 tests), 20 focused Chromium checks passed. UnderFire image transition checked in iPhone WebKit emulation. Physical phone untested. |
 | Studio services 9 (2026-12-29) | Numbered Studio service index, phone picker, scoped terms and editable service brief. Engineering room retained. | npm run verify passed (735 tests), 9 focused Chromium checks passed. AI integration jump and Contact prefill passed in iPhone WebKit emulation. Physical phone untested. |
 | Studio About 10 (2026-12-29) | Founder portrait and five illustrated milestones, direct contact and services links. Existing 3D workshop retained. | npm run verify passed (735 tests), 9 focused Chromium checks passed. Portrait, timeline and Services link checked in iPhone WebKit emulation. Physical phone untested. |
+| Team wording (2026-12-29) | Updated current studio descriptions across About, home, Services, navigation and public metadata. Preserved personal history and the recorded 2023 excerpt. No design changes. | npm run verify passed (735 tests), 12 focused Chromium checks passed. About and Contact link passed in iPhone WebKit emulation. |
 
 ## Session rules (replace the unavailable `blueprint-guardian` agent)
 

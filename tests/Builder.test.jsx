@@ -14,7 +14,7 @@ describe('How I work', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Three rules that never bend.' })).toBeInTheDocument();
     const items = within(screen.getByRole('list')).getAllByRole('listitem');
     expect(items.map((item) => within(item).getByRole('heading', { level: 3 }).textContent)).toEqual([
-      'Solo, on purpose',
+      'Founder-led development',
       'Precision over speed-hacking',
       'Acquisition-ready from day one',
     ]);

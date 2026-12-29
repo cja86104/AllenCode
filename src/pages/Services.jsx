@@ -33,7 +33,7 @@ export default function Services() {
           path="services"
           eyebrow="Services"
           title="Custom work, scoped upfront."
-          lede="No hourly retainers, no scope creep. Every engagement below is fixed-scope, deposit-gated, and delivered by me — the person who'll actually write the code."
+          lede="No hourly retainers, no scope creep. My team and I agree on the scope, timeline and deposit with you before we start building."
         />
 
         <div className="mt-6 space-y-6">
