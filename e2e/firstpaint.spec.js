@@ -76,7 +76,7 @@ test.describe('with JavaScript off, every prebuilt page can be read', () => {
 /** @param {import('@playwright/test').Page} page */
 const gateBoxes = (page) =>
   page.evaluate(() =>
-    ['[data-editor-frame]', '[data-editor-code]', '[data-chapter="gate"] p'].map((selector) => {
+    ['.source-type', '.source-baseline', '[data-chapter="gate"] p'].map((selector) => {
       const el = document.querySelector(selector);
       if (!el) throw new Error(`${selector} is missing`);
       const r = el.getBoundingClientRect();

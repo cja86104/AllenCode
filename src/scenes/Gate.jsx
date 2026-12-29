@@ -1,87 +1,20 @@
 // @ts-check
-import { useEffect, useRef } from 'react';
-import { fieldBus, useField } from '../field/fieldBus.js';
-import { CODE_FONT_SIZE, CODE_LINE_HEIGHT, EDITOR_PADDING, editorSize } from '../field/editorMetrics.js';
+import './SourceOpening.css';
+import { useMemo, useRef } from 'react';
+import { useField } from '../field/fieldBus.js';
 import { usePrefersReducedMotion } from '../field/environment.js';
 import CodeBeside from '../field/CodeBeside.jsx';
-import CodeLines from '../field/CodeLines.jsx';
 import { getExcerpt } from '../content/excerpts/index.js';
 import { gateTimeline } from './gateTimeline.js';
 import { useSectionProgress } from './useSectionProgress.js';
-import { useHydrated } from '../ssr/useHydrated.js';
 import {
-  HEADLINE_COLOR,
   HEADLINE_FONT_SIZE_CSS,
   HEADLINE_LINE_HEIGHT,
   HEADLINE_LINES,
-  headlineLayout,
 } from './headline.js';
-
-/**
- * The gate's transformation key; it changes with the viewport so the field rebuilds the layout.
- * @param {number} w
- * @param {number} h
- */
-const gateKey = (w, h) => `gate:${w}x${h}`;
 
 /** Approved copy (spec section 4). */
 export const GATE_LINE = 'It all starts with an empty file…';
-const TITLE_BAR_HEIGHT = 30;
-
-/**
- * Editor scale that fits the code on narrow screens (1 at full size).
- * @param {string} code
- * @param {number} width
- */
-function editorScale(code, width) {
-  return Math.min(1, (width - 48) / editorSize(code).w);
-}
-
-/**
- * Where the editor's code area sits in a viewport: centered, clear of the edges and title bar.
- * @param {string} code
- * @param {number} width
- * @param {number} height
- * @returns {import('../field/types.js').Box}
- */
-function editorBox(code, width, height) {
-  const size = editorSize(code, editorScale(code, width));
-  return {
-    x: Math.max(24, (width - size.w) / 2),
-    y: Math.max(24 + TITLE_BAR_HEIGHT, (height - size.h) / 2),
-    ...size,
-  };
-}
-
-/**
- * The gate's editor, its code and the line above it placed for any screen in CSS: `editorBox` and
- * `editorScale` written with `100vw` and `100dvh` (what `window.innerWidth` and `innerHeight`
- * measure, and the pinned frame's height). The prebuilt page and the browser's first pass use these,
- * so a phone's first paint is laid out for the phone before the scripts run (Phase 9); once the page
- * has hydrated the measured numbers take over, at the same places.
- * @param {string} code
- */
-export function editorCss(code) {
-  const full = editorSize(code);
-  const room = 'calc(100vw - 48px)';
-  /** A length that is `px` at full size and shrinks with the screen as `editorScale` does. @param {number} px */
-  const scaled = (px) => `min(${px}px, calc(${room} * ${px / full.w}))`;
-  const w = `min(${full.w}px, ${room})`;
-  const h = scaled(full.h);
-  const x = `max(24px, calc((100vw - ${w}) / 2))`;
-  const y = `max(${24 + TITLE_BAR_HEIGHT}px, calc((100dvh - ${h}) / 2))`;
-  return {
-    line: { left: x, top: `max(8px, calc(${y} - ${TITLE_BAR_HEIGHT + 56}px))` },
-    frame: { left: x, top: `calc(${y} - ${TITLE_BAR_HEIGHT}px)`, width: w, height: `calc(${h} + ${TITLE_BAR_HEIGHT}px)` },
-    code: {
-      left: `calc(${x} + ${scaled(EDITOR_PADDING)})`,
-      top: `calc(${y} + ${scaled(EDITOR_PADDING)})`,
-      fontSize: scaled(CODE_FONT_SIZE),
-      lineHeight: scaled(CODE_LINE_HEIGHT),
-    },
-  };
-}
-
 /**
  * The approved headline as the page's h1. The lines keep a space between them so its accessible
  * name reads as one sentence.
@@ -105,13 +38,7 @@ function Headline({ opacity, sized }) {
   );
 }
 
-/**
- * Gate and awakening (spec section 4, steps 1 and 2): an empty editor and the approved line; scrolling
- * types this site's entry point into the file, then its characters lift and land as the headline,
- * and the real h1 takes over. Static (reduced motion, no WebGL): the code beside the headline.
- *
- * @param {{ includeDrafts: boolean, world?: boolean }} props Whether unapproved excerpts may show (the public site passes false).
- */
+/** @param {{ includeDrafts: boolean, world?: boolean }} props */
 export default function Gate({ includeDrafts, world = false }) {
   return world ? <BridgeOpening /> : <PlainGate includeDrafts={includeDrafts} />;
 }
@@ -141,40 +68,12 @@ function BridgeOpening() {
 /** @param {{includeDrafts: boolean}} props */
 function PlainGate({ includeDrafts }) {
   const excerpt = getExcerpt('gate', { includeDrafts });
+  const ink = useMemo(() => excerpt ? texture(excerpt.code) : undefined, [excerpt]);
   const reducedMotion = usePrefersReducedMotion();
   const { mode } = useField();
   const isStatic = reducedMotion || mode === 'static' || !excerpt;
   const sectionRef = useRef(/** @type {HTMLElement | null} */ (null));
-  const { progress, visible, viewport } = useSectionProgress(sectionRef, !isStatic);
-  const hydrated = useHydrated();
-
-  // The transformation exists only while the gate is on screen.
-  useEffect(() => {
-    if (isStatic || !excerpt || !visible) return undefined;
-    const { fontPx, targetBox, step } = headlineLayout(viewport.w, viewport.h);
-    const key = gateKey(viewport.w, viewport.h);
-    fieldBus.claimTransform({
-      key,
-      code: excerpt.code,
-      sourceBox: editorBox(excerpt.code, viewport.w, viewport.h),
-      codeScale: editorScale(excerpt.code, viewport.w),
-      target: {
-        kind: 'text',
-        text: HEADLINE_LINES.join('\n'),
-        font: `italic 400 ${fontPx}px "Instrument Serif", Georgia, serif`,
-        color: HEADLINE_COLOR,
-      },
-      targetBox,
-      step,
-    });
-    return () => fieldBus.releaseTransform(key);
-  }, [isStatic, excerpt, visible, viewport.w, viewport.h]);
-
-  const timeline = gateTimeline(progress);
-
-  useEffect(() => {
-    if (!isStatic && visible) fieldBus.setTransformProgress(gateKey(viewport.w, viewport.h), timeline.flight);
-  }, [isStatic, visible, timeline.flight, viewport.w, viewport.h]);
+  const { progress } = useSectionProgress(sectionRef, !isStatic);
 
   if (isStatic || !excerpt) {
     return (
@@ -189,79 +88,72 @@ function PlainGate({ includeDrafts }) {
     );
   }
 
-  const scale = editorScale(excerpt.code, viewport.w);
-  const box = editorBox(excerpt.code, viewport.w, viewport.h);
-  // Until the page has hydrated the viewport is not measured yet, so the layout is CSS (editorCss).
-  const css = hydrated ? null : editorCss(excerpt.code);
-  const typed = Math.round(timeline.typed * excerpt.code.length);
-  // Once the flight starts the renderer draws these characters in the same places, so the DOM copy
-  // steps aside; until the renderer is running it stays.
-  const codeOpacity = mode === 'webgl' && timeline.flight > 0 ? 0 : 1;
-  const frameOpacity = 1 - Math.min(1, timeline.flight * 4);
+  const shift = Math.min(1, Math.max(0, (progress - .18) / .54));
+  const turn = shift * shift * (3 - 2 * shift);
 
   return (
-    <section ref={sectionRef} data-chapter="gate" data-noscript-unpin className="relative h-[280vh]">
+    <section ref={sectionRef} data-chapter="gate" data-noscript-unpin className="source-gate">
       <div className="pin-frame sticky top-0 overflow-hidden">
-        <p
-          style={{ opacity: timeline.intro, ...(css ? css.line : { left: box.x, top: Math.max(8, box.y - TITLE_BAR_HEIGHT - 56) }) }}
-          className="mono absolute text-xs uppercase tracking-[0.3em] text-white"
-        >
-          {GATE_LINE}
-        </p>
-
-        <div
-          aria-hidden="true"
-          data-editor-frame
-          data-noscript-hide
-          style={{
-            opacity: frameOpacity,
-            ...(css
-              ? css.frame
-              : { left: box.x, top: box.y - TITLE_BAR_HEIGHT, width: box.w, height: box.h + TITLE_BAR_HEIGHT }),
-          }}
-          className="absolute rounded-xl border border-white/10 bg-night/70"
-        >
-          <div
-            style={{ height: TITLE_BAR_HEIGHT }}
-            className="mono flex items-center border-b border-white/10 px-4 text-[11px] tracking-widest text-white/60"
-          >
-            {excerpt.file}
+        <div className="source-print" onPointerMove={inspect} onPointerDown={inspect}
+          onPointerLeave={clearLens} onPointerCancel={clearLens}
+          onPointerUp={event => { if (event.pointerType !== 'mouse') clearLens(event); }}>
+          <svg className="source-orbit" viewBox="-200 -200 400 400" aria-hidden="true"
+            style={{ transform: 'rotate(' + turn * 56 + 'deg)' }}>
+            {Array.from({length:32}, (_,i) =>
+              <ellipse key={i} rx="177" ry="74" transform={'rotate(' + i*4 + ')'} />)}
+          </svg>
+          <div className="source-index mono">
+            <p>{GATE_LINE}</p>
+            <span aria-hidden="true">{turn < .5 ? '01' : '02'} / 02</span>
+          </div>
+          <div className="source-type">
+            {['Built by','Proven through'].map((line,i) => {
+              const offset = i - turn;
+              return (
+                <div key={line} className="source-phrase" style={{
+                  opacity: 1 - Math.abs(offset),
+                  transform: 'translateY(' + offset*100 + '%)',
+                }}>
+                  {[true,false].map(pattern => (
+                    <div key={String(pattern)} aria-hidden={pattern} style={pattern ? ink : undefined}>
+                      <b>{line}</b>{' '}
+                      <em className="font-serif-display">{i ? 'creation' : 'curiosity'}<span>.</span></em>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+          <div className="source-baseline mono">
+            <a href="#choose-path">Scroll to enter <span aria-hidden="true">&darr;</span></a>
+            <span aria-hidden="true">src/{excerpt.file}</span>
           </div>
         </div>
-
-        <pre
-          data-editor-code
-          data-noscript-hide
-          aria-hidden="true"
-          style={{
-            opacity: codeOpacity,
-            ...(css
-              ? css.code
-              : {
-                  left: box.x + EDITOR_PADDING * scale,
-                  top: box.y + EDITOR_PADDING * scale,
-                  fontSize: CODE_FONT_SIZE * scale,
-                  lineHeight: `${CODE_LINE_HEIGHT * scale}px`,
-                }),
-          }}
-          className="mono absolute m-0 whitespace-pre [font-variant-ligatures:none]"
-        >
-          <CodeLines code={excerpt.code} visible={typed} />
-          {timeline.flight === 0 && <span className="gate-cursor" />}
-        </pre>
-
-        <div className="absolute inset-0 flex items-center justify-center px-6">
-          <Headline opacity={timeline.handoff} sized />
-        </div>
-
-        <p
-          data-noscript-hide
-          style={{ opacity: timeline.intro }}
-          className="mono absolute bottom-8 left-0 right-0 text-center text-xs uppercase tracking-[0.35em] text-white/80"
-        >
-          Scroll to enter
-        </p>
       </div>
+      <h1 className="sr-only">{HEADLINE_LINES.join(' ')}</h1>
     </section>
   );
+}
+
+/** @param {import('react').PointerEvent<HTMLDivElement>} event */
+function inspect(event) {
+  const el = event.currentTarget;
+  const box = el.querySelector('.source-type')?.getBoundingClientRect();
+  if (!box) return;
+  el.style.setProperty('--lens-x', event.clientX - box.left + 'px');
+  el.style.setProperty('--lens-y', event.clientY - box.top + 'px');
+  el.dataset.inspect = '';
+}
+
+/** @param {import('react').PointerEvent<HTMLDivElement>} event */
+function clearLens(event) {
+  delete event.currentTarget.dataset.inspect;
+}
+
+/** @param {string} code */
+function texture(code) {
+  const lines = code.replaceAll('&','&amp;').replaceAll('<','&lt;').split('\n').filter(Boolean);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="'+lines.length*12+'"><g fill="#ff9147" font-family="monospace" font-size="10">'+
+    lines.map((line,i)=>'<text x="0" y="'+(i*12+10)+'">'+(line+'  ').repeat(Math.ceil(75/line.length))+'</text>').join('')+'</g></svg>';
+  return { backgroundImage: 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")' };
 }

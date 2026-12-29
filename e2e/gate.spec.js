@@ -1,6 +1,6 @@
 // @ts-check
 import { expect, test } from './plain.js';
-import { visibleCodePixels } from './pixels.js';
+
 
 const HOME = '/';
 const DOOR_A = "I'm building a product or business";
@@ -59,49 +59,24 @@ test('with reduced motion the gate shows the code beside the headline and no can
   await expect(page.locator('canvas')).toHaveCount(0);
 });
 
-test('scrolling types the file into the empty editor', async ({ page }) => {
+test('the source lens follows the pointer and clears on exit', async ({ page }) => {
   await page.goto(HOME);
-  const gate = page.locator('[data-chapter="gate"]');
-  const code = gate.locator('[data-editor-code]');
-  await expect(code).toHaveText('');
-  const top = await gate.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  const span = await gate.evaluate((el) => el.getBoundingClientRect().height - window.innerHeight);
-  await page.evaluate((y) => window.scrollTo(0, y), Math.round(top + span * 0.35));
-  await expect(code).toContainText("import React from 'react';");
-  await expect(code).toContainText('</React.StrictMode>');
+  const print = page.locator('.source-print');
+  const ink = print.locator('.source-phrase').first().locator('[aria-hidden=true]');
+  await expect(ink).toHaveCSS('opacity', '0');
+  await print.hover();
+  await expect(ink).toHaveCSS('opacity', '1');
+  expect(await ink.evaluate(el => decodeURIComponent(getComputedStyle(el).backgroundImage))).toContain('ReactDOM.createRoot');
+  await page.mouse.move(0, 0);
+  await expect(ink).toHaveCSS('opacity', '0');
 });
 
-test('the empty file is empty before scrolling: no code is drawn in the editor', async ({ page }) => {
+test('after a lost context the restored field leaves the source typography intact', async ({ page }) => {
   await page.goto(HOME);
-  await expect(page.locator('canvas[data-field="webgl"]')).toHaveAttribute('data-ready', 'true');
-  await page.waitForTimeout(400);
-  // The blinking cursor is meant to be there; this check is about code being drawn.
-  await page.addStyleTag({ content: '.gate-cursor { visibility: hidden; }' });
-  const frame = await page.locator('[data-chapter="gate"] [data-editor-frame]').boundingBox();
-  expect(frame).not.toBeNull();
-  const titleBar = 30;
-  // Only the code area: below the title bar (whose file name is meant to show), inside the border.
-  const clip = {
-    x: (frame?.x ?? 0) + 2,
-    y: (frame?.y ?? 0) + titleBar + 2,
-    width: (frame?.width ?? 0) - 4,
-    height: (frame?.height ?? 0) - titleBar - 4,
-  };
-  expect(await visibleCodePixels(await page.screenshot({ clip }))).toBe(0);
-});
-
-test('after a lost context is restored mid-flight, the fresh canvas keeps drawing the gate’s flight (moved from services.spec.js, Living Source Phase 4)', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto(HOME);
-  await expect(page.locator('canvas[data-field="webgl"]')).toHaveAttribute('data-ready', 'true');
-  const gate = page.locator('[data-chapter="gate"]');
-  const top = await gate.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  const span = await gate.evaluate((el) => el.getBoundingClientRect().height - window.innerHeight);
-  // At 60 % the editor's code and the headline are both hidden: only the field draws the code in flight.
-  await page.evaluate((y) => window.scrollTo(0, y), Math.round(top + span * 0.6));
-  await expect(gate.locator('[data-editor-code]')).toHaveCSS('opacity', '0');
-  await expect(gate.locator('h1')).toHaveCSS('opacity', '0');
-
+  await page.locator('canvas[data-field="webgl"][data-ready="true"]').waitFor();
+  await page.evaluate(() => window.scrollTo({top:innerHeight*.85,behavior:'instant'}));
+  const result = page.locator('.source-phrase').last();
+  await expect(result).toHaveCSS('opacity','1');
   await page.locator('canvas[data-field="webgl"]').evaluate((el) => {
     el.setAttribute('data-before-loss', '');
     const ext = /** @type {HTMLCanvasElement} */ (el).getContext('webgl2')?.getExtension('WEBGL_lose_context');
@@ -109,22 +84,26 @@ test('after a lost context is restored mid-flight, the fresh canvas keeps drawin
     setTimeout(() => ext?.restoreContext(), 100);
   });
   await expect(page.locator('canvas[data-field="webgl"][data-ready="true"]:not([data-before-loss])')).toHaveCount(1);
-  // Below the header, where nothing but the field draws bright code.
-  const clip = { x: 0, y: 120, width: 1280, height: 600 };
-  await expect.poll(async () => visibleCodePixels(await page.screenshot({ clip }))).toBeGreaterThan(400);
+  await expect(result).toHaveCSS('opacity','1');
+  await expect(result).toBeInViewport();
 });
 
-test.describe('on a phone', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  test('the editor fits inside the screen', async ({ page }) => {
+for (const width of [320,390,1440]) {
+  test(`both source headlines fit and lead to the fork at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: width === 320 ? 568 : 844});
     await page.goto(HOME);
-    const box = await page.locator('[data-chapter="gate"] [data-editor-frame]').boundingBox();
-    expect(box).not.toBeNull();
-    expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
-    expect((box?.x ?? 0) + (box?.width ?? 999)).toBeLessThanOrEqual(390);
+    const phrases = page.locator('.source-phrase');
+    for (const i of [0,1]) {
+      await page.evaluate(n => window.scrollTo({top:innerHeight*n,behavior:'instant'}),i);
+      const phrase = phrases.nth(i);
+      await expect(phrase).toHaveCSS('opacity','1');
+      await expect(phrase).toContainText(i ? 'creation' : 'curiosity');
+      expect(await phrase.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
+    }
+    await page.getByRole('link', {name:'Scroll to enter'}).click();
+    await expect(page.getByRole('button', {name:DOOR_A})).toBeInViewport();
   });
-});
+}
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test(`at ${viewport.width}px the scroll cue is on screen when the page opens`, async ({ page }) => {

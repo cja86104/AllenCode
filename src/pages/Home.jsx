@@ -48,7 +48,7 @@ export default function Home() {
     <>
       <Gate includeDrafts={false} />
 
-      <section className="relative z-10 mx-auto flex max-w-5xl flex-col items-center justify-center px-6 py-16 lg:px-10 lg:py-20">
+      <section id="choose-path" className="relative z-10 mx-auto flex max-w-5xl flex-col items-center justify-center px-6 py-16 lg:px-10 lg:py-20">
         <p className="mono mb-6 self-start text-xs uppercase tracking-[0.3em] text-ember">Pick a file to open</p>
         <Fork />
       </section>
