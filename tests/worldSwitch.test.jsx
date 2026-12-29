@@ -57,7 +57,9 @@ describe('which pages the world draws (Code World W5a)', () => {
     expect(worldPageFrom({on:false,pathname:'/templates'})).toBeNull();
     expect(worldPageFrom({on:true,pathname:'/about/'})).toBe('workbench');
     expect(worldPageFrom({on:false,pathname:'/about'})).toBeNull();
-    for (const path of ['/products/underfire-ai', '/products/crew-advisors', '/contact']) {
+    expect(worldPageFrom({on:true,pathname:'/contact/'})).toBe('signal');
+    expect(worldPageFrom({on:false,pathname:'/contact'})).toBeNull();
+    for (const path of ['/products/underfire-ai', '/products/crew-advisors']) {
       expect(worldPageFrom({ on: true, pathname: path }), path).toBe('stretch');
       expect(worldPageFrom({ on: false, pathname: path }), path).toBeNull();
     }

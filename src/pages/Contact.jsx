@@ -1,5 +1,8 @@
 // @ts-check
 import { useSearchParams } from 'react-router-dom';
+import { lazy, Suspense, useCallback, useState } from 'react';
+import { useWorldPage } from '../world/worldSwitch.js';
+import layout from './contactLayout.js';
 import { Calendar, Mail } from 'lucide-react';
 import Reveal from '../components/Reveal';
 import ContactForm from '../components/ContactForm.jsx';
@@ -12,7 +15,17 @@ import { useHydrated } from '../ssr/useHydrated.js';
 /** The page's own structured data (2026-11-26). */
 const PAGE_LD = Object.freeze([breadcrumbs([{ name: 'Contact', path: '/contact' }])]);
 
+const Signal = lazy(() => import('../world/Signal.jsx'));
+const fields = ['contact-name','contact-email','contact-type','contact-message'];
+
 export default function Contact() {
+  const signal = useWorldPage() === 'signal';
+  const [field, setField] = useState(0);
+  const [status, setStatus] = useState(/** @type {'idle'|'sending'|'sent'|'error'} */ ('idle'));
+  const onStatusChange = useCallback((/** @type {typeof status} */ next) => {
+    setStatus(next);
+    if (next === 'idle') setField(0);
+  }, []);
   usePageMeta(
     'Contact — Allen Code Co.',
     'Get in touch with Chris Allen at Allen Code Co. to start a custom software project, book a technical audit, or ask a question.',
@@ -27,7 +40,8 @@ export default function Contact() {
 
   return (
     <div className="px-6 pb-24 lg:px-10">
-      <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+      <style>{layout}</style>
+      <div data-contact className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <div>
           <PageHeader
             path="contact"
@@ -35,6 +49,11 @@ export default function Contact() {
             title="Tell me what you're building."
             lede="I read every message myself. Give me the real problem, not the pitch — I'll tell you honestly whether I'm the right person to build it."
           />
+          <div data-signal-slot aria-hidden="true">
+            {signal && <Suspense fallback={null}>
+              <Signal stage={status === 'sent' ? 6 : status === 'sending' ? 5 : field} />
+            </Suspense>}
+          </div>
           <Reveal instant>
             <div className="space-y-4">
               <a href="mailto:chris@allencodeco.com" className="flex w-fit items-center gap-3 text-white/75 hover:text-ember">
@@ -66,12 +85,15 @@ export default function Contact() {
         </div>
 
         <Reveal instant>
-          <div className="lg:pt-36">
+          <div className="lg:pt-36" onFocus={event => {
+            const index = fields.indexOf(event.target.id);
+            if (index >= 0) setField(index + 1);
+          }}>
             <div className={`overflow-hidden ${PANEL}`}>
               <p aria-hidden="true" className="mono border-b border-white/10 px-5 py-2.5 text-[11px] tracking-widest text-white/55">
                 your-project.md
               </p>
-              <ContactForm prefill={prefill} framed={false} />
+              <ContactForm prefill={prefill} framed={false} onStatusChange={onStatusChange} />
             </div>
           </div>
         </Reveal>

@@ -59,13 +59,14 @@ function validate(form) {
  *
  * `framed` draws the form's own border; a page that already sets it in a panel turns it off.
  *
- * @param {{ prefill?: Prefill, idPrefix?: string, successHeading?: 'h2' | 'h3', onFieldsChange?: (fields: ContactFields) => void, framed?: boolean }} props
+ * @param {{ prefill?: Prefill, idPrefix?: string, successHeading?: 'h2' | 'h3', onFieldsChange?: (fields: ContactFields) => void, onStatusChange?: (status:'idle'|'sending'|'sent'|'error') => void, framed?: boolean }} props
  */
-export default function ContactForm({ prefill = {}, idPrefix = 'contact', successHeading = 'h2', onFieldsChange, framed = true }) {
+export default function ContactForm({ prefill = {}, idPrefix = 'contact', successHeading = 'h2', onFieldsChange, onStatusChange, framed = true }) {
   const [form, setForm] = useState(() => formFrom(prefill));
   const [errors, setErrors] = useState(/** @type {FieldErrors} */ ({}));
   const [status, setStatus] = useState(/** @type {'idle' | 'sending' | 'sent' | 'error'} */ ('idle'));
   const [errorMessage, setErrorMessage] = useState('');
+  useEffect(() => { onStatusChange?.(status); }, [status, onStatusChange]);
   const [messageEdited, setMessageEdited] = useState(false);
   const [lastPrefill, setLastPrefill] = useState(prefill.message ?? '');
   const [typeEdited, setTypeEdited] = useState(false);

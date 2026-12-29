@@ -11,7 +11,7 @@ import { canvas, scrollTo } from './world.js';
 const STRETCHES = /** @type {const} */ ([
   ['/products/underfire-ai', 'product:underfire-ai'],
 
-  ['/contact', 'contact'],
+  ['/products/founders-helm', 'product:founders-helm'],
   // W7 (Chris, 2026-11-17: "Their own word road"): checkout success, and the 404 page for any unknown address.
   ['/checkout-success', 'thank-you'],
   ['/nope', 'lost'],
@@ -98,6 +98,22 @@ test('Products opens in the showroom and tracks every exhibit',async ({page})=>{
   await expect(canvas(page)).toHaveAttribute('data-page','stretch:product:crew-advisors');
 });
 
+test('Contact opens the signal dish and keeps the prefilled brief through keyboard navigation', async ({page})=>{
+  await page.goto('/contact?world=1&template=hearth&idea=Our%20family');
+  await expect(canvas(page)).toHaveAttribute('data-page','signal');
+  await expect(canvas(page)).toHaveAttribute('data-signal-stage','ready');
+  await expect(page.locator('[data-world-stretch]')).toHaveCount(0);
+  await expect(page.locator('#contact-type')).toHaveValue('Website from a template');
+  await page.locator('#contact-name').focus();
+  for(const stage of ['name','email','type','message']){
+    if(stage !== 'name') await page.keyboard.press('Tab');
+    await expect(canvas(page)).toHaveAttribute('data-signal-stage',stage);
+  }
+  await expect(page.locator('#contact-message')).toHaveValue(/^Our family[\s\S]+Hearth/);
+  await expect(page.locator('main a[href="mailto:chris@allencodeco.com"]')).toBeVisible();
+  await expect(page.locator('main a[href="https://cal.com/allencodeco"]')).toBeVisible();
+});
+
 test('About turns from the kitchen to the studio without an entrance road', async ({page})=>{
   await page.goto('/about?world=1');
   await expect(canvas(page)).toHaveAttribute('data-ready','true');
@@ -153,8 +169,8 @@ test.describe('each inner page’s stretch (Code World W5a)', () => {
     await canvas(page).evaluate((el) => {
       /** @type {HTMLElement} */ (el).dataset.mark = 'kept';
     });
-    await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' }).click();
-    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:contact');
+    await page.locator('footer a[href="/products/founders-helm"]').click();
+    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:product:founders-helm');
     await expect(canvas(page)).toHaveAttribute('data-mark', 'kept');
     await page.getByRole('link', { name: /allen\s*code/i }).first().click();
     await expect(canvas(page)).toHaveAttribute('data-page', 'home');
@@ -193,7 +209,7 @@ test.describe('each inner page’s stretch (Code World W5a)', () => {
   });
 
   test('switched off, no page has a stretch, and every headline reads', async ({ page }) => {
-    for (const [path] of [...STRETCHES, ['/about'], ['/services'], ['/products'], ['/templates']]) {
+    for (const [path] of [...STRETCHES, ['/contact'], ['/about'], ['/services'], ['/products'], ['/templates']]) {
       await page.goto(`${path}?world=0`);
       await expect(page.locator('main h1').first()).toBeVisible();
       await expect(page.locator('[data-world-stretch]')).toHaveCount(0);

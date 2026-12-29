@@ -6,7 +6,7 @@ import { markWorldFailed } from './worldSwitch.js';
 
 /**
  * @typedef {{plans:number[][],profiles:number[][],placements:number[],parts:number[]}} RoomModel
- * @typedef {{name:string, geometry:RoomModel|number[][], vertex:string, fragment:string, selector:string,
+ * @typedef {{name:string, geometry:RoomModel|number[][], vertex:string, fragment:string, selector?:string,
  * entries:readonly {slug:string}[], atlas?:()=>HTMLCanvasElement, vertices:number,
  * view:(width:number,aspect:number)=>[number,number,number], focus:(width:number)=>number,
  * position:(level:number)=>number, marker:string, filterKey?:string}} Room
@@ -43,15 +43,19 @@ function mount(canvas,room) {
   function schedule(){ if(!frame) frame=requestAnimationFrame(draw); }
   /** @type {()=>void} */
   let draw;
-  let cards = Array.from(document.querySelectorAll(room.selector));
+  const readCards = () => room.selector ? Array.from(document.querySelectorAll(room.selector)) : [];
+  let cards = readCards();
+  let target = 0, current = 0, lastFrame = 0;
+  const resize = room.selector ? null : new ResizeObserver(schedule);
   const observer = room.filterKey ? new MutationObserver(()=>{
-    cards = Array.from(document.querySelectorAll(room.selector));
+    cards = readCards();
     schedule();
   }) : null;
   const main = document.getElementById('main');
   if(main && observer) observer.observe(main,{childList:true,subtree:true});
   function dispose() {
     observer?.disconnect();
+    resize?.disconnect();
     cancelAnimationFrame(frame);
     window.removeEventListener('resize',schedule);
     window.removeEventListener('scroll',schedule);
@@ -115,7 +119,17 @@ function mount(canvas,room) {
       }
       const aspect=w/h;
       gl.uniform4f(view,aspect,...room.view(w,aspect));
-      const index=Math.round(level);
+      if (!room.selector) {
+        // Field-driven scenes ease between steps, then stop requesting frames.
+        const now=performance.now();
+        const dt=Math.min(50,now-lastFrame);
+        lastFrame=now;
+        current+=(target-current)*(1-Math.exp(-dt/170));
+        if(Math.abs(current-target)<.002) current=target;
+        else schedule();
+        level=current;
+      }
+      const index=room.selector ? Math.round(level) : target;
       const selected=room.filterKey ? cards[index]?.getAttribute(room.filterKey) : entries[index].slug;
       const entry=room.filterKey ? Math.max(0,entries.findIndex(e=>e.slug===selected)) : index;
       const value=room.filterKey ? entry+Math.max(-.4999,Math.min(.4999,level-index)) : room.position(level)/(entries.length-1);
@@ -126,30 +140,36 @@ function mount(canvas,room) {
       canvas.dataset[room.marker]=entries[entry].slug;
     };
     canvas.addEventListener('webglcontextlost',markWorldFailed);
-    window.addEventListener('scroll',schedule,{passive:true});
+    if(room.selector) window.addEventListener('scroll',schedule,{passive:true});
+    resize?.observe(canvas);
     window.addEventListener('resize',schedule);
     draw();
-    return dispose;
+    return {dispose, setStage(/** @type {number} */ stage){ target=stage; schedule(); }};
   } catch(error){
     dispose();
     throw error;
   }
 }
 
-/** @param {{room:Room}} props */
-export default function RoomCanvas({room}){
+/** @param {{room:Room,stage?:number}} props */
+export default function RoomCanvas({room,stage}){
   const ref=useRef(/** @type {HTMLCanvasElement|null} */ (null));
+  const controller=useRef(/** @type {ReturnType<typeof mount>|null} */ (null));
   useEffect(()=>{
     if(!ref.current) return;
     try {
-      const dispose=mount(ref.current,room);
+      const instance=mount(ref.current,room);
+      controller.current=instance;
       fieldBus.set({mode:'webgl'});
-      return ()=>{ dispose(); fieldBus.set({mode:'pending'}); };
+      return ()=>{ controller.current=null; instance.dispose(); fieldBus.set({mode:'pending'}); };
     } catch(error){
       console.error(error);
       markWorldFailed();
     }
   },[room]);
+  useEffect(()=>{
+    if(stage !== undefined) controller.current?.setStage(stage);
+  },[stage,room]);
   return <>
     <ScrollEngine enabled />
     <div className={room.name+'-room'} aria-hidden="true">

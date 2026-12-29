@@ -1,0 +1,9 @@
+.signal-room,.signal-room canvas {display:block;width:100%;height:100%}
+.signal-room {background:#060c16;position:relative}
+.signal-room::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 50% 79%,#f9731621,transparent 42%),
+             radial-gradient(ellipse at 50% 45%,#3a97e31a,transparent 65%);
+}

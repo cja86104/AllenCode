@@ -13,7 +13,6 @@ import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import Services from './pages/Services';
 import About from './pages/About';
-import Contact from './pages/Contact';
 import CheckoutSuccess from './pages/CheckoutSuccess';
 import NotFound from './pages/NotFound';
 import RouteError from './pages/RouteError.jsx';
@@ -22,6 +21,8 @@ import { useHydrated } from './ssr/useHydrated.js';
 
 // These pages are split from the shared shell. Load the initial prebuilt page before hydration;
 // lazy components still load on demand when reached by navigation.
+const loadContact = () => import('./pages/Contact.jsx');
+const Contact = lazy(loadContact);
 const loadHome = () => import('./pages/Home.jsx');
 const loadTemplates = () => import('./pages/Templates.jsx');
 const Home = lazy(loadHome);
@@ -70,7 +71,7 @@ function AppShell() {
       <CustomCursor />
       {world ? (
         <Suspense fallback={null}>
-          {world === 'workbench' ? <Workbench /> : world === 'studio' ? <DesignStudio /> : world === 'showroom' ? <Showroom /> : world === 'engineering' ? <EngineeringRoom /> : <WorldLayer />}
+          {world === 'signal' ? null : world === 'workbench' ? <Workbench /> : world === 'studio' ? <DesignStudio /> : world === 'showroom' ? <Showroom /> : world === 'engineering' ? <EngineeringRoom /> : <WorldLayer />}
         </Suspense>
       ) : (
         <FieldLayer />
@@ -104,9 +105,10 @@ function AppShell() {
  * remain identical in the server and client trees.
  * @param {import('react').ComponentType} HomePage
  * @param {import('react').ComponentType} TemplatesPage
+ * @param {import('react').ComponentType} [ContactPage]
  * @returns {import('react-router-dom').RouteObject[]}
  */
-export function createRoutes(HomePage, TemplatesPage) {
+export function createRoutes(HomePage, TemplatesPage, ContactPage = Contact) {
   return [
     {
       element: <AppShell />,
@@ -134,7 +136,11 @@ export function createRoutes(HomePage, TemplatesPage) {
           ),
         },
         { path: '/about', element: <About /> },
-        { path: '/contact', element: <Contact /> },
+        { path: '/contact', element: (
+          <Suspense fallback={<div aria-hidden="true" className="min-h-screen" />}>
+            <ContactPage />
+          </Suspense>
+        ) },
         { path: '/checkout-success', element: <CheckoutSuccess /> },
         { path: '*', element: <NotFound /> },
       ],
@@ -167,6 +173,7 @@ async function resolvePage(load) {
 export async function loadInitialRoutes(pathname) {
   const path = pathname.replace(/\/+$/, '').toLowerCase();
   if (path === '') return createRoutes(await resolvePage(loadHome), Templates);
+  if (path === '/contact') return createRoutes(Home, Templates, await resolvePage(loadContact));
   if (path === '/templates') return createRoutes(Home, await resolvePage(loadTemplates));
   return routes;
 }

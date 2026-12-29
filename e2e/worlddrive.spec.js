@@ -26,8 +26,8 @@ async function recordDrives(page) {
 /** @param {import('@playwright/test').Page} page @returns {Promise<Array<string | null>>} */
 const drives = (page) => page.evaluate(() => /** @type {Array<string | null>} */ (Reflect.get(window, '__drives') ?? []));
 
-/** @param {import('@playwright/test').Page} page @param {string} name */
-const navTo = (page, name) => page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name, exact: true }).click();
+/** @param {import('@playwright/test').Page} page */
+const openHelm = page => page.locator('footer a[href="/products/founders-helm"]').click();
 
 test.describe('the drive between pages', () => {
   test('from one stretch to another: out of the old road, in to the new, then the stretch as before', async ({ page }) => {
@@ -35,9 +35,9 @@ test.describe('the drive between pages', () => {
     await canvas(page).and(page.locator('[data-ready="true"]')).waitFor();
     await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:product:underfire-ai');
     await recordDrives(page);
-    await navTo(page, 'Contact');
-    await expect(page).toHaveURL(/\/contact$/);
-    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:contact');
+    await openHelm(page);
+    await expect(page).toHaveURL(/\/products\/founders-helm$/);
+    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:product:founders-helm');
     await expect.poll(() => drives(page), { timeout: 4000 }).toEqual(['out', 'in', null]);
     // It ends on the stretch's own camera: at the top of the page, the stretch's start.
     await expect(canvas(page)).toHaveAttribute('data-stretch-progress', '0.00');
@@ -49,10 +49,10 @@ test.describe('the drive between pages', () => {
     await page.evaluate(() => window.scrollTo(0, window.innerHeight * 4));
     await page.waitForTimeout(300);
     await recordDrives(page);
-    await navTo(page, 'Contact');
-    await expect(page).toHaveURL(/\/contact$/);
+    await openHelm(page);
+    await expect(page).toHaveURL(/\/products\/founders-helm$/);
     await expect.poll(() => drives(page), { timeout: 4000 }).toEqual(['out', 'in', null]);
-    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:contact');
+    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:product:founders-helm');
   });
 
   test('Services opens directly inside the room with no drive', async ({ page }) => {

@@ -74,6 +74,7 @@
 | Template road welcome (2026-12-28) | Personal welcome and email on the existing approach before Hearth. All seven buildings retained. | npm run verify passed, two focused Chromium tests passed. Emulated iPhone WebKit checked link tap target and Hearth details. Physical phone unverified. |
 | Business road welcome (2026-12-28) | Shared first approach welcome with business-specific copy and email. Template welcome retained. | npm run verify passed, two focused Chromium checks passed. iPhone WebKit emulation confirmed email target and first service. |
 | About workbench (2026-12-28) | Direct 3D About entry. Blender kitchen and developer desk turn with five career milestones. Plain view retained. | npm run verify passed (734 tests), 18 focused Chromium tests passed. Production preview reviewed in Chromium and iPhone 13 WebKit emulation, including keyboard contact link. Physical device unverified. |
+| Contact signal dish (2026-12-28) | Direct Contact entry, Blender Signal.blend follows field focus and form status. Separate Contact route chunk with prerendered form. Plain and reduced motion retained. | npm run verify 734 passed, npm run test:e2e 23 focused Chromium checks passed. WebKit iPhone 13 emulation checked focus and prefill. No live message or physical device test. |
 
 ## Session rules (replace the unavailable `blueprint-guardian` agent)
 

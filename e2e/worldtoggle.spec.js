@@ -22,7 +22,7 @@ test.describe('the 3D preference before hydration', () => {
       if (stored !== null) await page.addInitScript((value) => sessionStorage.setItem('allencode:world', value), stored);
       // Stop the entry module so these assertions cover the pre-paint script, not React.
       await page.route(/\/assets\/index-[^/]*\.js$/, (route) => route.abort());
-      await page.goto(`/contact${query}`);
+      await page.goto(`/products/underfire-ai${query}`);
       const markers = await page.locator('html').evaluate((html) => ({
         world: html.hasAttribute('data-likely-world'),
         stretch: html.hasAttribute('data-stretch-ahead'),
