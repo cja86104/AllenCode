@@ -18,9 +18,8 @@ export const MAX_FIELD_RESTARTS = 3;
  * The field and its scroll engine for one field route. Loaded lazily by FieldLayer so GSAP, Lenis
  * and the WebGL code never reach pages without the field.
  *
- * @param {{ includeDrafts: boolean }} props Whether unapproved excerpts may be drawn (the public site passes false).
  */
-export default function FieldScene({ includeDrafts }) {
+export default function FieldScene() {
   const reducedMotion = usePrefersReducedMotion();
   const capabilities = useMemo(() => detectCapabilities(readCapabilityEnv()), []);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -44,7 +43,6 @@ export default function FieldScene({ includeDrafts }) {
         <FieldStage
           key={restarts}
           capabilities={capabilities}
-          includeDrafts={includeDrafts}
           onFailure={onFailure}
           onRestart={onRestart}
         />

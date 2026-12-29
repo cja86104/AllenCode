@@ -67,14 +67,14 @@ test('a lost WebGL context that the browser restores comes back on a fresh canva
   await restoreFieldContext(page);
   await expect(page.locator(freshCanvas)).toHaveCount(1);
   await expect(page.locator('canvas')).toHaveCount(1);
-  await expect(page.locator('[data-field="css"]')).toBeHidden();
+  await expect(page.locator('[data-field="css"]')).toBeVisible();
 });
 
 test('a lost WebGL context that never comes back restarts on a fresh canvas after the wait', async ({ page }) => {
   await page.goto(HOME);
   await loseFieldContext(page);
   await expect(page.locator(freshCanvas)).toHaveCount(1, { timeout: 6000 });
-  await expect(page.locator('[data-field="css"]')).toBeHidden();
+  await expect(page.locator('[data-field="css"]')).toBeVisible();
 });
 
 test('when the GPU cannot give a new context, the page falls back to the static field', async ({ page }) => {
@@ -159,10 +159,10 @@ test('with reduced motion / shows the code beside its result and no canvas', asy
   await expect(page.locator('[data-code-beside] pre')).toContainText('ReactDOM.createRoot');
   await expect(page.locator('[data-code-beside]')).toContainText('Welcome to Allen Code Co.');
   await expect(page.locator('canvas')).toHaveCount(0);
-  await expect(page.locator('[data-field="css"] pre')).toHaveAttribute('data-code', /usePageMeta/);
+  await expect(page.locator('[data-field="css"] .studio-metal')).toHaveCSS('background-image', /studio-relief/);
 });
 
-test('with WebGL2 unavailable the CSS field shows real code and the chapter shows code beside result', async ({ page }) => {
+test('with WebGL2 unavailable the Studio relief stays visible and the chapter shows code beside result', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
@@ -174,7 +174,7 @@ test('with WebGL2 unavailable the CSS field shows real code and the chapter show
     });
   });
   await page.goto(HOME);
-  await expect(page.locator('[data-field="css"] pre')).toHaveAttribute('data-code', /usePageMeta/);
+  await expect(page.locator('[data-field="css"] .studio-metal')).toHaveCSS('background-image', /studio-relief/);
   await expect(page.locator('[data-code-beside]')).toBeVisible();
 });
 
@@ -182,11 +182,11 @@ test('the texture painted with the page is the same element while the renderer d
   // A new texture element after the renderer loads would be a new, late largest paint (Task 9.3 Step 3).
   await page.goto(HOME, { waitUntil: 'domcontentloaded' });
   const texture = page.locator('[data-field="css"]');
-  await expect(texture.locator('pre')).toHaveAttribute('data-code', /usePageMeta/);
+  await expect(texture.locator('.studio-metal')).toBeVisible();
   await texture.evaluate((el) => el.setAttribute('data-first-paint', ''));
   await expect(page.locator('canvas[data-field="webgl"][data-ready="true"]')).toHaveCount(1);
   await expect(page.locator('[data-field="css"][data-first-paint]')).toHaveCount(1);
-  await expect(texture).toBeHidden();
+  await expect(texture).toBeVisible();
   await page.evaluate(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
@@ -203,10 +203,11 @@ test('the texture painted with the page is the same element while the renderer d
   await expect(page.locator('[data-field="css"]')).toHaveCount(1);
 });
 
-test('the prebuilt page carries the texture with real code, before any script runs, as CSS content and not as page text (Task 9.3b)', async ({ request }) => {
-  for (const path of ['/', '/about']) {
+test('prebuilt Studio pages carry the relief and the full motto without ambient code', async ({ request }) => {
+  for (const path of ['/', '/about', '/services', '/contact', '/templates', '/products']) {
     const body = await (await request.get(path)).text();
-    expect(body).toMatch(/data-field="css"[^>]*><pre data-code="[^"]*usePageMeta/);
-    expect(body).not.toMatch(/data-field="css"[^>]*><pre[^>]*>[^<]/);
+    expect(body).toContain('studio-metal');
+    expect(body).not.toContain('<pre data-code=');
+    expect(body.slice(body.indexOf('<footer'))).toContain('Built by curiosity. Proven through creation.');
   }
 });

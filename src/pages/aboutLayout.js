@@ -16,6 +16,6 @@ export default `
   [data-likely-world] [data-about] { width:100%; margin:auto; }
   [data-likely-world] [data-portrait] { padding-top: 5rem; }
   [data-likely-world] [data-portrait] figure { margin-bottom: clamp(15rem,52svh,30rem); }
-  [data-likely-world] [data-portrait] > div + div { padding:1.2rem; }
+  [data-likely-world] [data-portrait] .portrait-story { padding:1.2rem; }
 }
 `;

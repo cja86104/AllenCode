@@ -76,7 +76,7 @@ export default function About() {
               <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} className="aspect-[4/5] h-auto w-full object-cover" />
             </figure>
           </Reveal>
-          <Reveal instant>
+          <Reveal instant className="portrait-story">
             <p aria-hidden="true" className="mono text-[11px] tracking-widest text-white/60">
               <span className="text-ember">~/</span>allencode/about
               <span className="gate-cursor" />

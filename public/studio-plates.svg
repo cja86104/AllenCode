@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <linearGradient id="steel" x2=".88" y2=".5">
+      <stop stop-color="#677680"/><stop offset=".26" stop-color="#1e2932"/>
+      <stop offset=".5" stop-color="#12171b"/><stop offset=".9" stop-color="#47525a"/><stop offset="1" stop-color="#1c2024"/>
+    </linearGradient>
+    <linearGradient id="lip" x2=".12" y2=".98">
+      <stop stop-color="#292f35"/><stop offset=".4" stop-color="#a4c1cc"/><stop offset=".62" stop-color="#383a39"/><stop offset=".9" stop-color="#cd7742"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".7" y2=".65">
+      <stop stop-color="#869cac" stop-opacity=".65"/><stop offset=".45" stop-color="#425a6c" stop-opacity=".12"/>
+      <stop offset=".8" stop-color="#0e1a25" stop-opacity=".8"/><stop offset="1" stop-color="#adced9" stop-opacity=".4"/>
+    </linearGradient>
+    <radialGradient id="lamp">
+      <stop stop-color="#eee1cb" stop-opacity=".42"/><stop offset="1" stop-color="#b89d78" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="fine" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 24V0H24" stroke="#beb9ab" stroke-opacity=".3" fill="none"/>
+    </pattern>
+    <pattern id="grid" width="120" height="120" patternUnits="userSpaceOnUse">
+      <rect width="120" height="120" fill="url(#fine)"/>
+      <path d="M0 120V0H120" stroke="#e8d9c0" stroke-opacity=".44" fill="none"/>
+    </pattern>
+    <pattern id="teeth" width="9" height="38" patternUnits="userSpaceOnUse">
+      <path d="M1 0V38M5 0V13" stroke="#89979b"/>
+    </pattern>
+    <path id="pane" d="M-240 740Q220 850 565 472T1640 25L1640 220Q1070 147 660 585T-240 970Z" fill="url(#glass)" stroke="url(#lip)" stroke-width="2"/>
+    <path id="section" d="M-100 758H188L392 554H660L880 334H1160L1412 82H1600" fill="none"/>
+    <g id="ring" fill="none">
+      <circle r="368" stroke="#050607" stroke-width="123"/>
+      <circle r="368" stroke="url(#steel)" stroke-width="112"/>
+      <circle r="423" stroke="url(#lip)" stroke-width="3"/>
+      <circle r="392" stroke="#0a0d10" stroke-width="12"/>
+      <circle r="390" stroke="#b56b3d" stroke-width="2"/>
+      <circle r="351" stroke="#0b1013" stroke-width="38" stroke-dasharray="3 6"/>
+      <circle r="310" stroke="url(#lip)" stroke-width="3"/>
+      <circle r="279" stroke="url(#steel)" stroke-width="12"/>
+    </g>
+    <g id="route" fill="none">
+      <path d="M-40 0H280Q312 0 336 24L468 156Q492 180 524 180H910Q926 180 940 166L1072 34Q1106 0 1142 0H1500" stroke="url(#lip)" stroke-width="2"/>
+      <circle cx="280" r="6" fill="#e08748"/><circle cx="1142" r="6" fill="#e08748"/>
+    </g>
+  </defs>
+  <g id="service-immersive">
+    <use xlink:href="#pane" y="-310"/><use xlink:href="#pane" y="-160"/>
+    <use xlink:href="#pane"/><use xlink:href="#pane" y="178"/><use xlink:href="#pane" y="350"/>
+  </g>
+  <g id="service-mvp">
+    <rect width="1440" height="920" fill="url(#fine)" opacity=".52"/>
+    <g stroke="#869aab" stroke-width="1">
+      <use xlink:href="#section" y="-188"/><use xlink:href="#section" y="-94"/>
+      <use xlink:href="#section" y="94"/><use xlink:href="#section" y="188"/>
+      <path d="M188 0V920M392 0V920M1160 0V920M0 334H1440M0 758H1440" stroke-dasharray="5 9"/>
+    </g>
+    <use xlink:href="#section" stroke="url(#steel)" stroke-width="48"/>
+    <use xlink:href="#section" stroke="#ca7644" stroke-width="2" y="-24"/>
+  </g>
+  <g id="service-custom">
+    <use xlink:href="#ring" x="85" y="245"/><use xlink:href="#ring" x="846" y="666"/><use xlink:href="#ring" x="1440" y="25"/>
+  </g>
+  <g id="service-web">
+    <g transform="skewX(-18)" stroke="url(#lip)" stroke-width="2">
+      <rect x="32" y="36" width="440" height="552" fill="url(#steel)"/>
+      <rect x="32" y="612" width="440" height="330" fill="url(#grid)"/>
+      <rect x="496" y="36" width="675" height="320" fill="url(#grid)"/>
+      <rect x="496" y="380" width="675" height="560" fill="url(#steel)" opacity=".48"/>
+      <rect x="1195" y="36" width="542" height="675" fill="url(#steel)"/>
+      <rect x="1195" y="735" width="542" height="205" fill="url(#grid)"/>
+    </g>
+  </g>
+  <g id="service-uiux">
+    <rect width="1440" height="920" fill="#312e28"/>
+    <ellipse cx="1180" cy="410" rx="680" ry="850" fill="url(#lamp)"/>
+    <rect width="1440" height="920" fill="url(#grid)"/>
+    <g stroke="#ecdabe" fill="none">
+      <circle cx="1140" cy="480" r="360"/><circle cx="1140" cy="480" r="252"/>
+      <path d="M0 120H1440M0 840H1440M1140 0V920M780 0V920M0 480H1440M700 920L1440 180"/>
+      <rect x="60" y="120" width="360" height="720" rx="52"/>
+    </g>
+  </g>
+  <g id="service-ai">
+    <g transform="translate(0 130)">
+      <use xlink:href="#route"/><use xlink:href="#route" y="38"/><use xlink:href="#route" y="76"/><use xlink:href="#route" y="114"/>
+    </g>
+    <g transform="translate(0 795) scale(1 -1)">
+      <use xlink:href="#route"/><use xlink:href="#route" y="38"/><use xlink:href="#route" y="76"/><use xlink:href="#route" y="114"/>
+    </g>
+    <path d="M0 462H1440" stroke="#c87b43" stroke-width="2"/>
+    <path d="M280 130V795M1142 130V795" stroke="#875c42" stroke-dasharray="2 7"/>
+  </g>
+  <g id="service-audit">
+    <rect x="0" y="175" width="1440" height="38" fill="url(#teeth)"/>
+    <rect x="0" y="765" width="1440" height="38" fill="url(#teeth)"/>
+    <g transform="rotate(22 1050 460)">
+      <ellipse cx="1050" cy="460" rx="210" ry="1150" fill="url(#lamp)"/>
+      <path d="M1050 -180V1100" stroke="#ffae6b" stroke-width="2"/>
+      <path d="M1032 -180V1100M1068 -180V1100" stroke="#b5aa95"/>
+    </g>
+    <path d="M0 226H1440M0 752H1440" stroke="url(#lip)" stroke-width="2"/>
+  </g>
+</svg>

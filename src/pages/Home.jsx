@@ -2,6 +2,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import usePageMeta from '../hooks/usePageMeta.js';
 import '../scenes/SourceOpening.css';
+import '../field/StudioPlates.css';
 import Gate from '../scenes/Gate.jsx';
 import Fork from '../door/Fork.jsx';
 import { useDoor } from '../door/DoorProvider.jsx';

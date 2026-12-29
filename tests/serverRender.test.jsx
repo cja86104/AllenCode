@@ -38,6 +38,8 @@ describe('server render', () => {
       const { html, meta, status } = await render(path);
       expect(status).toBe(200);
       expect(meta.title).toBe(TITLES[path]);
+      expect(html.slice(html.indexOf('<footer'))).toContain('Built by curiosity. Proven through creation.');
+      if (path === '/about') expect(html).not.toContain('[data-portrait] &gt;');
       expect(meta.description.length).toBeGreaterThan(40);
       expect(meta.noindex).toBe(false);
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);

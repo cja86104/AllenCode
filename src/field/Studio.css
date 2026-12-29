@@ -1,0 +1,33 @@
+.studio-surface {
+  isolation:isolate; background:linear-gradient(112deg,#15181b,#08090a 36%,#101215 74%,#17130f);
+}
+html[data-likely-world] .studio-surface {visibility:hidden}
+.studio-metal {
+  position:absolute; inset:-12% 0;
+  background: url('/studio-relief.svg') right center / cover no-repeat;
+}
+.studio-surface::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,#08090a26,#06070894 44%,#08090922),
+    repeating-linear-gradient(113deg,#ffffff04 0 1px,transparent 1px 4px);
+}
+.studio-light {display:none}
+@media(pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .studio-light {
+    display:block;position:absolute;width:58vmax;height:58vmax;top:-29vmax;left:-29vmax;
+    background:radial-gradient(closest-side,#ffd9ad25,transparent);
+    mix-blend-mode:color-dodge;transform:translate3d(80vw,30vh,0);
+  }
+}
+@media(max-aspect-ratio:1/1) {
+  .studio-metal {background-position:81% center;opacity:.78}
+}
+@supports (animation-timeline:scroll()) {
+  @media(prefers-reduced-motion:no-preference) {
+    .studio-metal {animation:studio-shift linear both;animation-timeline:scroll(root)}
+    @keyframes studio-shift {
+      from {transform:translateY(8%)}
+      to {transform:translateY(-8%)}
+    }
+  }
+}

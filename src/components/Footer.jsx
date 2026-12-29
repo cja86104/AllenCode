@@ -41,8 +41,8 @@ export default function Footer() {
             <p className="mono text-sm font-bold uppercase tracking-[0.2em]">
               Allen<span className="text-ember">Code</span> Co.
             </p>
-            <p className="mt-4 max-w-sm text-sm text-white/65">
-              A solo build-to-sell software studio. Every product shipped acquisition-ready from day one.
+            <p className="mt-4 max-w-sm font-serif-display text-2xl italic leading-tight text-white/90">
+              Built by curiosity. Proven through creation.
             </p>
             <div className="mt-6 flex flex-col gap-3 text-sm">
               <a href="mailto:chris@allencodeco.com" className="inline-flex w-fit items-center gap-2 text-white/75 hover:text-ember">

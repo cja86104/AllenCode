@@ -7,7 +7,7 @@ html[data-likely-world] .source-print {visibility:hidden}
 }
 .source-print::before {
   content:''; position:absolute; inset:-30vh -8vw -10vh; z-index:-2;
-  background:radial-gradient(ellipse at 73% 48%,#24170f99,transparent 46%),#080808ed;
+  background:radial-gradient(ellipse at 73% 48%,#44230e38,transparent 46%),linear-gradient(100deg,#08080885,transparent 78%);
 }
 .source-orbit {
   position:absolute; right:-7%; top:4%; width:min(50vw,66vh);

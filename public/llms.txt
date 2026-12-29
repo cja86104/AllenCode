@@ -1,5 +1,7 @@
 # Allen Code Co.
 
+Built by curiosity. Proven through creation.
+
 > Solo build-to-sell software studio run by Chris Allen. Immersive web experiences, intelligent AI systems, custom SaaS builds, MVP sprints, AI integration, technical audits, acquisition-readiness consulting, custom web development and UI/UX design — plus four in-house SaaS products (three live, one coming soon) and a library of website templates.
 
 ## Products

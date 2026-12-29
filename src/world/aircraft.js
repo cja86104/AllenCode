@@ -1,7 +1,7 @@
 // @ts-check
 import model from '../../tools/blender/aircraft.json';
 
-export const banner = 'Developed and designed by Chris Allen.  Allen Code Co. built by curiosity.';
+export const banner = 'Developed and designed by Chris Allen.  Allen Code Co. Built by curiosity. Proven through creation.';
 const ribbon = banner+'   //   ';
 
 /** @param {number} elapsedMs */

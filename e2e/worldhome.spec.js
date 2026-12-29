@@ -74,7 +74,7 @@ test('the 3D world is the default; its prebuilt HTML knows nothing of it, and th
   const body = await (await request.get('/')).text();
   expect(body).not.toContain('data-world');
   await page.goto('/');
-  const toggle = page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: '3D version' });
+  const toggle = page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: 'Studio / World' });
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
   await toggle.click();

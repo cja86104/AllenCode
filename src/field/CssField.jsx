@@ -1,29 +1,37 @@
 // @ts-check
+import {useEffect, useRef} from 'react';
+import {useCurrentFile} from '../pathbar/pathBarStore.js';
+import {SERVICE_CHAPTERS} from '../data/homeOrder.js';
+import './Studio.css';
 
-/** Copies of the excerpt drawn so the texture fills a large screen. */
-const REPEAT = 8;
-
-/**
- * The static field: a faint texture of real code. It is painted with the page and stays the same
- * element for the whole visit (Task 9.3b): `hidden` keeps it in place but invisible while the WebGL
- * renderer draws the field, and it shows again when WebGL2 is unavailable, fails, loses its context
- * for good, or the visitor prefers reduced motion. Without code it is empty.
- *
- * The code is drawn from CSS (`.css-field pre::before` reads `data-code`), not written into the
- * page as text: it is decoration, and as text it came before the page's own words in the HTML, so
- * crawlers and AI readers that do not run JavaScript read eight copies of a source file first.
- *
- * @param {{ code?: string | null, hidden?: boolean }} props
- */
-export default function CssField({ code = null, hidden = false }) {
+/** A permanent, text-free Studio surface. Only the light follows a fine pointer. */
+export default function CssField() {
+  const file = useCurrentFile();
+  const active = SERVICE_CHAPTERS.find(({slug}) => file === '01_services/'+slug);
+  const light = useRef(/** @type {HTMLDivElement|null} */ (null));
+  useEffect(()=>{
+    const node = light.current;
+    if (!node || !window.matchMedia) return;
+    const allow = window.matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)');
+    /** @param {PointerEvent} event */
+    function move(event) {
+      if (node && allow.matches && event.pointerType==='mouse') {
+        node.style.transform = 'translate3d('+event.clientX+'px,'+event.clientY+'px,0)';
+      }
+    }
+    window.addEventListener('pointermove',move,{passive:true});
+    return ()=>window.removeEventListener('pointermove',move);
+  },[]);
   return (
-    <div
-      data-field="css"
-      aria-hidden="true"
-      style={hidden ? { visibility: 'hidden' } : undefined}
-      className="css-field pointer-events-none fixed inset-0 z-0"
-    >
-      {code && <pre data-code={Array.from({ length: REPEAT }, () => code).join('\n\n')} />}
+    <div data-field="css" aria-hidden="true" className="studio-surface pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      <div className="studio-metal" data-service-surface={active?.slug} />
+      {file && SERVICE_CHAPTERS.filter(item=>item.excerptId!=='service-ai-systems').map(({slug,excerptId})=>(
+        <svg key={slug} className="studio-plate" data-plate={slug} data-active={active?.slug===slug}
+          viewBox="0 0 1440 920" preserveAspectRatio="none" focusable="false">
+          <use href={'/studio-plates.svg#'+excerptId} />
+        </svg>
+      ))}
+      <div ref={light} className="studio-light" />
     </div>
   );
 }

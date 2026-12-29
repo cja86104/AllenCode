@@ -12,10 +12,9 @@ import {
 import { createGlyphRenderer } from './glyphRenderer.js';
 import { resolveTransform } from './resolveTransform.js';
 import { loadTarget } from './loadTarget.js';
-import { createGovernor } from './governor.js';
 import { watchContext } from './contextRecovery.js';
 import { fieldBus } from './fieldBus.js';
-import { excerpts, getExcerpt } from '../content/excerpts/index.js';
+import { excerpts } from '../content/excerpts/index.js';
 
 /** Device pixel ratio cap: sharper than this costs fill rate without a visible gain. */
 const MAX_DPR = 2;
@@ -42,11 +41,11 @@ function smoothstep(edge0, edge1, x) {
  * the browser restores it (or after a visible wait), so FieldScene can remount the field on a fresh
  * canvas.
  *
- * @param {{ capabilities: import('./types.js').Capabilities, includeDrafts: boolean, onFailure: () => void, onRestart: () => void }} props
+ * @param {{ capabilities: import('./types.js').Capabilities, onFailure: () => void, onRestart: () => void }} props
  */
-export default function FieldStage({ capabilities, includeDrafts, onFailure, onRestart }) {
+export default function FieldStage({ capabilities, onFailure, onRestart }) {
   const canvasRef = useRef(/** @type {HTMLCanvasElement | null} */ (null));
-  const { ambientCount, transformBudget } = capabilities;
+  const { transformBudget } = capabilities;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -79,24 +78,27 @@ export default function FieldStage({ capabilities, includeDrafts, onFailure, onR
         return;
       }
 
-      const ambient = getExcerpt('ambient', { includeDrafts });
-      const ambientGlyphs = ambient
-        ? [...ambient.code].filter((c) => c.trim() !== '').map((c) => atlas.indexOf(c)).filter((i) => i >= 0)
-        : null;
-      renderer.setAmbient(ambientGlyphs, ambientCount);
-
-      const governor = createGovernor({ base: ambientCount });
+      // Studio has no ambient glyphs. Draw only on a chapter change, resize or target load.
       let frame = 0;
-      let lastTime = 0;
+      let lost = false;
+      const draw = () => {
+        if (cancelled || lost || frame) return;
+        frame = requestAnimationFrame(time => {
+          frame = 0;
+          renderer.render(time);
+        });
+      };
       /** @type {string | null} */
       let transformKey = null;
 
       const resize = () => {
+        draw();
         renderer.resize(window.innerWidth, window.innerHeight, Math.min(window.devicePixelRatio || 1, MAX_DPR));
       };
       const sync = () => {
         const state = fieldBus.get();
-        renderer.setAmbientState(state.progress, state.intensity);
+        if (!state.transform && !transformKey) return;
+        draw();
         const spec = state.transform;
         const key = spec ? spec.key : null;
         if (key !== transformKey) {
@@ -110,26 +112,23 @@ export default function FieldStage({ capabilities, includeDrafts, onFailure, onR
                 if (cancelled || transformKey !== spec.key) return;
                 const { transformation, sizes } = resolveTransform(spec, { atlas, budget: transformBudget, image });
                 renderer.setTransformation(transformation, sizes);
+                draw();
               })
               .catch(() => {
                 // The target could not load; the scene keeps showing its DOM state.
-                if (transformKey === spec.key) renderer.setTransformation(null, { from: 0, to: 0 });
+                if (!cancelled && transformKey === spec.key) {
+                  renderer.setTransformation(null, { from: 0, to: 0 });
+                  draw();
+                }
               });
           }
         }
         const fade = state.transformProgress <= 0 ? 0 : 1 - smoothstep(FADE_FROM, 1, state.transformProgress);
         renderer.setTransformState(state.transformProgress, fade);
       };
-      /** @param {number} time */
-      const loop = (time) => {
-        if (lastTime) renderer.setAmbientCount(governor.sample(time - lastTime));
-        lastTime = time;
-        renderer.render(time);
-        frame = requestAnimationFrame(loop);
-      };
-
       const stopWatching = watchContext(canvas, {
         onLost: () => {
+          lost = true;
           cancelAnimationFrame(frame);
           delete canvas.dataset.ready;
         },
@@ -139,7 +138,6 @@ export default function FieldStage({ capabilities, includeDrafts, onFailure, onR
       const unsubscribe = fieldBus.subscribe(sync);
       resize();
       sync();
-      frame = requestAnimationFrame(loop);
       canvas.dataset.ready = 'true';
       fieldBus.set({ mode: 'webgl' });
 
@@ -158,7 +156,7 @@ export default function FieldStage({ capabilities, includeDrafts, onFailure, onR
       cancelled = true;
       teardown();
     };
-  }, [ambientCount, transformBudget, includeDrafts, onFailure, onRestart]);
+  }, [transformBudget, onFailure, onRestart]);
 
   return (
     <canvas

@@ -25,7 +25,7 @@ test('on door a Immersive Web Experiences shows with its loop; the AI systems ch
 test('service dialogs keep a visible pointer above their content', async ({page}) => {
   await openWithDoor(page,'a');
   const launches = page.locator('.inspect-launch');
-  await expect(launches).toHaveCount(4);
+  await expect(launches).toHaveCount(5);
   const dot = page.locator('[data-cursor-dot]');
   for (const launch of await launches.all()) {
     await launch.click();
@@ -41,6 +41,47 @@ test('service dialogs keep a visible pointer above their content', async ({page}
 });
 
 for (const width of [390, 1360]) {
+  test(`Studio materials follow service chapters at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width,height:820});
+    await openWithDoor(page,'a');
+    const active = page.locator('.studio-plate[data-active="true"]');
+    for (const slug of [...SLUGS,'ai-integration','how-i-work']) {
+      await page.locator('[data-chapter="'+slug+'"]').evaluate(el=>{
+        const rect = el.getBoundingClientRect();
+        window.scrollTo({top:scrollY+rect.top+(rect.height-innerHeight)/2,behavior:'instant'});
+      });
+      if (slug==='how-i-work') {
+        await expect(active).toHaveCount(0);
+        await expect(page.locator('.studio-metal')).not.toHaveAttribute('data-service-surface');
+      } else {
+        await expect(active).toHaveAttribute('data-plate',slug);
+        await expect.poll(()=>active.locator('use').evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  test(`Bakery customer flow at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width,height:820});
+    await openWithDoor(page,'a');
+    const launch = page.getByRole('button',{name:'Shape the flow'});
+    await launch.click();
+    const study = page.getByRole('dialog',{name:'One bakery, three visits'});
+    for (const [goal,first,action] of [
+      ['Order a cake','Cake gallery','Choose a cake style'],
+      ['Book a class','Class calendar','Find an open date'],
+      ['Pick up bread','Bread menu','Choose a loaf'],
+    ]) {
+      const pick = study.getByRole('button',{name:goal});
+      await pick.click();
+      await expect(pick).toHaveAttribute('aria-pressed','true');
+      await expect(study.locator('svg text').nth(2)).toHaveText(first);
+      await expect(study.locator('h4')).toHaveText(action);
+    }
+    expect(await study.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+    await study.getByRole('button',{name:'Close design study'}).click();
+    await expect(launch).toBeFocused();
+  });
+
   test(`Responsive story at ${width}px`, async ({page}) => {
     await page.setViewportSize({width,height:820});
     await openWithDoor(page,'a');

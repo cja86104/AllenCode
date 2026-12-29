@@ -3,12 +3,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 /**
- * The "3D version" switch in the footer, phone menu and desktop top bar starts on for a fresh
+ * The "Studio / World" switch in the footer, phone menu and desktop top bar starts on for a fresh
  * visit. It turns the world off and on at once, kept for the visit, where the world can run.
  */
 
 /** @param {import('@playwright/test').Page} page */
-const footerToggle = (page) => page.locator('footer').getByRole('button', { name: '3D version' });
+const footerToggle = (page) => page.locator('footer').getByRole('button', { name: 'Studio / World' });
 
 test.describe('the 3D preference before hydration', () => {
   for (const [query, stored, on] of /** @type {const} */ ([
@@ -34,7 +34,7 @@ test.describe('the 3D preference before hydration', () => {
   }
 });
 
-test.describe('the 3D version toggle', () => {
+test.describe('the Studio / World toggle', () => {
   test('starts in 3D, turns the world off for the visit, and turns it on again', async ({ page }) => {
     await page.goto('/about');
     await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'true');
@@ -82,7 +82,7 @@ test.describe('the 3D version toggle', () => {
 
   test('is in the top bar too, and stays in step with the footer', async ({ page }) => {
     await page.goto('/about');
-    const top = page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: '3D version' });
+    const top = page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: 'Studio / World' });
     await expect(top).toBeVisible();
     await expect(top).toHaveAttribute('aria-pressed', 'true');
     await top.click();
@@ -99,7 +99,7 @@ test.describe('the 3D version toggle', () => {
     const page = await context.newPage();
     await page.goto('/about');
     await page.getByRole('button', { name: 'Toggle menu' }).click();
-    const toggle = page.getByRole('navigation', { name: 'Mobile' }).getByRole('button', { name: '3D version' });
+    const toggle = page.getByRole('navigation', { name: 'Mobile' }).getByRole('button', { name: 'Studio / World' });
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
     await toggle.tap();
@@ -117,7 +117,7 @@ test.describe('the 3D version toggle', () => {
     await page.goto('/about');
     await expect(page.locator('canvas[data-world]')).toHaveCount(0);
     await expect(page.locator('footer')).toBeVisible();
-    await expect(page.getByRole('button', { name: '3D version' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Studio / World' })).toHaveCount(0);
     await context.close();
   });
 

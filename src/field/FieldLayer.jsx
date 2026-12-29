@@ -1,16 +1,7 @@
 // @ts-check
 import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import CssField from './CssField.jsx';
-import { useField } from './fieldBus.js';
-import ambient from '../content/excerpts/ambient.js';
-
 const FieldScene = lazy(() => import('./FieldScene.jsx'));
-
-/**
- * The texture's code: the ambient excerpt, imported on its own so the excerpt registry stays out of
- * the main bundle, and only once Chris has approved it (the rule `getExcerpt` applies; spec section 5).
- */
-const TEXTURE_CODE = ambient.approved ? ambient.code : null;
 
 /**
  * If the renderer's code cannot load (a dropped connection, or a page left open across a deploy
@@ -66,24 +57,17 @@ export function useAfterFirstPaint() {
   return ready;
 }
 
-/**
- * Mounted once above the routes and kept across page changes, so the code field behind every page
- * (Chris, 2026-11-09) loads once and never restarts on navigation. The static texture is painted with
- * the page, prebuilt HTML included, and stays the same element for the whole visit (Task 9.3b): a
- * new texture element after the renderer loaded was a new, late largest paint, and Lighthouse charged
- * the whole script to it. The renderer starts after the first paint and hides the texture while it
- * draws. Draft excerpts are never shown.
- */
+/** The Studio surface persists beneath optional chapter transformations. */
 export default function FieldLayer() {
   const ready = useAfterFirstPaint();
-  const { mode } = useField();
+
   return (
     <>
-      <CssField code={TEXTURE_CODE} hidden={mode === 'webgl'} />
+      <CssField />
       {ready && (
         <FieldBoundary>
           <Suspense fallback={null}>
-            <FieldScene includeDrafts={false} />
+            <FieldScene />
           </Suspense>
         </FieldBoundary>
       )}

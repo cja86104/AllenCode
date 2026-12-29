@@ -4,7 +4,7 @@ import { banner, crossing, tickerOffset } from '../src/world/aircraft.js';
 import model from '../tools/blender/aircraft.json';
 
 it('preserves the approved lettering and keeps the crossing between business chapters', () => {
-  expect(banner).toBe('Developed and designed by Chris Allen.  Allen Code Co. built by curiosity.');
+  expect(banner).toBe('Developed and designed by Chris Allen.  Allen Code Co. Built by curiosity. Proven through creation.');
   const sections = [
     {kind:'rest',stopId:'technical-audits',from:0,to:100},
     {kind:'rest',stopId:'my-teachers-toolbox',from:500,to:600},

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1100">
+  <defs>
+    <linearGradient id="graphite" x2=".93" y2=".42">
+      <stop stop-color="#363c42"/><stop offset=".18" stop-color="#121518"/>
+      <stop offset=".48" stop-color="#282d31"/><stop offset=".76" stop-color="#101316"/>
+      <stop offset="1" stop-color="#493426"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".3" y2=".97">
+      <stop stop-color="#0d1012"/><stop offset=".27" stop-color="#707678"/>
+      <stop offset=".5" stop-color="#242728"/><stop offset=".72" stop-color="#865132"/>
+      <stop offset="1" stop-color="#141310"/>
+    </linearGradient>
+    <linearGradient id="copper" x2="0" y2="1">
+      <stop stop-color="#201913"/><stop offset=".48" stop-color="#ad6032"/>
+      <stop offset=".64" stop-color="#ec9a58"/><stop offset=".94" stop-color="#372318"/>
+    </linearGradient>
+    <pattern id="mill" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <path d="M1 0V6" stroke="#040607" stroke-width="2"/>
+      <path d="M3 0V6" stroke="#887768" stroke-opacity=".25"/>
+    </pattern>
+    <path id="ac" fill-rule="evenodd" d="M690 920 1018 180H1160L1368 920H1195L1157 766H942L875 920ZM1000 628H1125L1082 439Z M1660 176H1505C1340 176 1268 259 1240 348L1340 708Q1390 916 1570 916H1660V758H1580Q1500 758 1476 665L1408 415Q1387 334 1506 334H1660Z"/>
+    <path id="rib" d="M-52 -50H80L-420 1150H-552Z"/>
+  </defs>
+  <g fill="url(#graphite)" stroke="url(#edge)">
+    <use xlink:href="#rib" x="690"/><use xlink:href="#rib" x="541"/>
+    <use xlink:href="#rib" x="392"/><use xlink:href="#rib" x="243"/>
+    <use xlink:href="#rib" x="94"/>
+  </g>
+  <path d="M802 0 342 1100H389L849 0" fill="url(#mill)" opacity=".65"/>
+  <path d="M796 0 336 1100" stroke="url(#copper)" stroke-width="2"/>
+  <g transform="translate(28 -5) rotate(-9 1200 550)">
+    <use xlink:href="#ac" fill="none" stroke="#41352b" stroke-width="80" opacity=".4"/>
+    <use xlink:href="#ac" fill="#090b0d" stroke="#0a0b0c" stroke-width="78"/>
+    <use xlink:href="#ac" fill="none" stroke="url(#mill)" stroke-width="66"/>
+    <use xlink:href="#ac" fill="#050607" stroke="#050607" stroke-width="19"/>
+    <use xlink:href="#ac" fill="url(#graphite)" stroke="url(#edge)" stroke-width="3"/>
+    <path d="M690 920 1018 180H1160" fill="none" stroke="url(#copper)" stroke-width="2"/>
+  </g>
+</svg>

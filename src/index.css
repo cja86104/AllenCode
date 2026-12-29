@@ -120,27 +120,6 @@ html.lenis {
   height: 100dvh;
 }
 
-/* Static field (src/field/CssField.jsx): a faint, motionless texture of real code. */
-.css-field pre {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 2rem;
-  overflow: hidden;
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  font-size: 13px;
-  line-height: 19px;
-  white-space: pre;
-  color: rgba(209, 209, 204, 0.035);
-  font-variant-ligatures: none;
-  column-width: 34em;
-  column-gap: 4em;
-}
-/* The code is generated content, so it paints but is not text in the page (see CssField.jsx). */
-.css-field pre::before {
-  content: attr(data-code);
-}
-
 /* Gate cursor (src/scenes/Gate.jsx): an orange block that blinks; reduced motion stops it. */
 .gate-cursor {
   display: inline-block;
