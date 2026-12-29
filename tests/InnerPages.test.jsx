@@ -62,7 +62,7 @@ describe('Products and product detail', () => {
     expect(screen.getByText('Products list')).toBeInTheDocument();
   });
 
-  it('the products page shows live products playing their real screens and Crew Advisors typing its code', () => {
+  it('each product still opens its own showcase without a scrolling or typing window', () => {
     const { container } = render(
       <MemoryRouter>
         <Products />
@@ -70,16 +70,13 @@ describe('Products and product detail', () => {
     );
     for (const product of catalog) {
       const card = /** @type {HTMLElement} */ (container.querySelector(`[data-product-card="${product.slug}"]`));
-      if (product.previewVideo) {
-        expect(card.querySelector('video')).toHaveAttribute('src', product.previewVideo);
-        expect(card.querySelector('img')).toHaveAttribute('src', product.poster);
-      } else {
-        expect(card.querySelector('video')).toBeNull();
-      }
+      expect(card.querySelector('video, [data-typing-file]')).toBeNull();
+      const image = card.querySelector('img');
+      expect(image).toHaveAttribute('src', product.showcaseImage || product.image);
+      expect(image?.closest('a')).toHaveAttribute('href', '/products/'+product.slug);
     }
     const crew = /** @type {HTMLElement} */ (container.querySelector('[data-product-card="crew-advisors"]'));
-    expect(crew.querySelector('[data-typing-file="product-crew-advisors"] [data-cursor]')).not.toBeNull();
-    expect(crew).toHaveTextContent('still being written');
+    expect(crew).toHaveTextContent('Coming soon');
     expect(container.querySelector('[data-aiwp-slot]')).toBeNull();
   });
 });

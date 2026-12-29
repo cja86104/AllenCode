@@ -1,0 +1,68 @@
+.collection-intro, .product-opening {
+  padding:clamp(9rem,12vw,12rem) 0 clamp(2rem,5vw,5rem);
+}
+.collection-intro h1, .piece-copy h2, .product-opening h1 {
+  font:italic clamp(3.6rem,8.5vw,8.75rem)/.99 'Instrument Serif',Georgia,serif;
+  letter-spacing:-.035em;
+  margin:1.25rem 0;
+  text-wrap:balance;
+}
+.collection-intro .mono, .collection-piece .mono {
+  font-size:.7rem; text-transform:uppercase; letter-spacing:.14em;
+}
+.collection-intro .mono, .piece-copy .mono span, .piece-open {color:#ff893d}
+.collection-intro p:last-child, .piece-copy p:nth-of-type(2) {
+  max-width:50ch; font-size:clamp(1rem,1.35vw,1.2rem); line-height:1.6; color:#ffffffbd;
+}
+.collection-piece {
+  position:relative; border-top:1px solid #ffffff30;
+  padding:clamp(2rem,5vw,5rem) 0;
+}
+.piece-link {display:grid; align-items:center; gap:2rem}
+.piece-copy h2 {font-size:clamp(3rem,5.5vw,5.8rem)}
+.piece-open, .piece-status a {display:inline-flex; align-items:center; gap:.7rem}
+.piece-open {margin-top:1.6rem}
+.piece-status {display:flex; align-items:center; justify-content:space-between; color:#ffffffab; margin-top:.5rem}
+.piece-status a {min-height:44px}
+.piece-status a:hover, .piece-link:is(:hover,:focus-visible) .piece-open {color:white}
+.piece-link:focus-visible {outline:2px solid #ff893d; outline-offset:7px}
+.collection-piece [data-card-media] {position:relative}
+.collection-piece [data-card-media]::before {
+  content:""; position:absolute; inset:-7px 45% 55% -7px;
+  border:solid #dd824c; border-width:1px 0 0 1px; pointer-events:none;
+}
+[data-product-still] {width:100%; height:auto; aspect-ratio:4/3; object-fit:cover}
+.product-portrait {box-shadow:0 25px 65px #0005}
+@media(max-width:767px) {
+  .collection-intro, .product-opening {padding-top:6.5rem}
+  .collection-intro h1 {font-size:clamp(2.4rem,11.8vw,4.8rem)}
+  .piece-link {gap:1.35rem}
+  .piece-link [data-card-media] {grid-row:1}
+  .piece-copy h2 {margin:.75rem 0}
+  .piece-open {margin-top:1rem}
+}
+@media(min-width:850px) {
+  .collection-intro {display:grid; grid-template-columns:1.6fr 1fr; gap:0 5%; align-items:end}
+  .collection-intro .mono {grid-column:1/-1}
+  .collection-intro h1 {font-size:min(7vw,7rem); margin-bottom:0}
+  .piece-link {grid-template-columns:40% 54%; gap:6%}
+  .piece-status {width:54%; margin-left:auto}
+  .collection-piece:nth-child(even) .piece-link {grid-template-columns:54% 40%}
+  .collection-piece:nth-child(even) [data-card-media] {grid-area:1/1}
+  .collection-piece:nth-child(even) .piece-status {margin-left:0}
+  .product-opening {display:grid; grid-template-columns:1.2fr 1fr; column-gap:5%; align-items:end}
+  .product-opening > :is(a,div) {grid-column:1/-1; justify-self:start}
+  .product-opening h1 {margin-bottom:0; font-size:clamp(4rem,7vw,7rem)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .piece-open svg {transition:transform .28s}
+  .piece-link:is(:hover,:focus-visible) .piece-open svg {transform:translate(4px,-4px)}
+  /* Only the selected print lifts out of the collection. */
+  body:has(.studio-surface) :is(.piece-link.transitioning img,.product-portrait) {
+    view-transition-name:product-print;
+  }
+  ::view-transition-group(product-print) {
+    animation-duration:.52s; animation-timing-function:cubic-bezier(.22,.8,.25,1);
+  }
+  ::view-transition-group(studio-cursor) {z-index:2}
+}

@@ -17,12 +17,18 @@ const dist = join(root, 'dist');
 const serverEntry = join(root, 'dist-ssr', 'entry-server.js');
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
-// Home is lazy on navigation, but its opening is already in the initial HTML.
-// Link the same Vite stylesheet before paint on this route only.
-const homeStyles = readdirSync(join(dist, 'assets')).filter(name => /^Home-[\w-]+\.css$/.test(name));
-if (homeStyles.length !== 1) throw new Error('Expected one Home stylesheet for prerendering');
-const homeTemplate = template.replace('</head>',
-  `  <link rel="stylesheet" crossorigin href="/assets/${homeStyles[0]}">\n  </head>`);
+// Lazy routes still need their own stylesheet before the prebuilt HTML paints.
+const assets = readdirSync(join(dist, 'assets'));
+/** @param {string} chunk */
+function withRouteStyles(chunk) {
+  const styles = assets.filter(name => name.startsWith(chunk+'-') && name.endsWith('.css'));
+  if (styles.length !== 1) throw new Error(`Expected one ${chunk} stylesheet for prerendering`);
+  return template.replace('</head>',
+    `  <link rel="stylesheet" crossorigin href="/assets/${styles[0]}">\n  </head>`);
+}
+const homeTemplate = withRouteStyles('Home');
+const productTemplate = withRouteStyles('ProductPages');
+const servicesTemplate = withRouteStyles('Services');
 const paths = sitemapPaths(readFileSync(join(root, 'public', 'sitemap.xml'), 'utf8'));
 
 /** @type {{ render: (url: string) => Promise<{ html: string, meta: { title: string, description: string, noindex: boolean }, status: number }> }} */
@@ -36,7 +42,8 @@ for (const path of paths) {
     throw new Error(`Prerendering ${path} failed.`, { cause: error });
   });
   if (status !== 200) throw new Error(`Prerendering ${path} answered ${status}, not 200.`);
-  const shell = path === '/' ? homeTemplate : template;
+  const shell = path === '/' ? homeTemplate : path === '/services' ? servicesTemplate
+    : /^\/products(?:\/|$)/.test(path) ? productTemplate : template;
   pages.push({ file: outputFile(path), html: applyHead(injectApp(shell, html), { path, ...meta }) });
 }
 

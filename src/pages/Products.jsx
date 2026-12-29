@@ -20,13 +20,19 @@ export default function Products() {
   return (
     <div className="px-6 pb-24 lg:px-10">
       <div data-products className="mx-auto max-w-7xl">
-        <PageHeader
+        {showroom ? <PageHeader
           path="products"
           eyebrow="Products"
           title="Live in the market, built to survive scrutiny."
           lede="Every product here is either live and generating revenue, or deliberately kept private. Nothing shown below is a prototype."
-        />
-        <div className="mt-6 grid gap-6 sm:grid-cols-2">
+        /> : (
+          <header className="collection-intro">
+            <p className="mono">Allen Code Co. / Products</p>
+            <h1>Inside the products.</h1>
+            <p>Four tools for planning a class, preparing for an interview and running a business.</p>
+          </header>
+        )}
+        <div className={showroom ? 'mt-6 grid gap-6 sm:grid-cols-2' : 'collection'}>
           {catalog.map((product, i) => (
             <ProductCard showroom={showroom} key={product.slug} product={product} index={i} />
           ))}

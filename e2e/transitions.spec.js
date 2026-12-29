@@ -3,7 +3,7 @@ import { expect, test } from './plain.js';
 
 /** Pages reached from the primary nav, with a word their headline contains. */
 const NAV_PAGES = [
-  { link: 'Products', path: '/products', heading: /Live in the market/ },
+  { link: 'Products', path: '/products', heading: /Inside the products/ },
   { link: 'Services', path: '/services', heading: /Custom work/ },
   { link: 'Templates', path: '/templates', heading: /Start with a direction/ },
   { link: 'About', path: '/about', heading: /I run one studio/ },
@@ -26,10 +26,19 @@ test('every route still loads by link from the nav, and the logo leads home', as
 
 test('a product card opens its showcase, and the showcase leads back', async ({ page }) => {
   await page.goto('/products');
-  await page.locator('[data-product-card="underfire-ai"]').getByRole('link', { name: /Open the showcase/ }).click();
+  await expect(page.locator('main video, main [data-typing-file]')).toHaveCount(0);
+  await page.evaluate(()=>{
+    document.addEventListener('animationstart',event=>{
+      if (event.pseudoElement==='::view-transition-group(product-print)') document.documentElement.dataset.printExpanded='yes';
+    });
+  });
+  await page.locator('[data-product-card="underfire-ai"] img').click();
   await expect(page).toHaveURL(/\/products\/underfire-ai$/);
   await expect(page.getByRole('heading', { level: 1, name: 'UnderFire AI' })).toBeVisible();
-  await page.getByRole('link', { name: /allencode\/products\/underfire-ai/ }).click();
+  await expect(page.locator('main video')).toHaveCount(0);
+  await expect(page.locator('.product-portrait')).toHaveAttribute('data-product-still','underfire-ai');
+  await expect(page.locator('html')).toHaveAttribute('data-print-expanded','yes');
+  await page.getByRole('link', { name: 'All products', exact:true }).click();
   await expect(page).toHaveURL(/\/products$/);
 });
 

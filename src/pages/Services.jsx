@@ -3,6 +3,8 @@ import { Check, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { services } from '../data/services';
 import Reveal from '../components/Reveal';
+import { useWorldPage } from '../world/worldSwitch.js';
+import ServiceIndex from './ServiceIndex.jsx';
 import Magnetic from '../components/Magnetic';
 import usePageMeta from '../hooks/usePageMeta.js';
 import { breadcrumbs, serviceList } from '../seo/structuredData.js';
@@ -17,11 +19,13 @@ const PAGE_LD = Object.freeze([serviceList(services), breadcrumbs([{ name: 'Serv
  * 2026-12-10): `api/create-checkout-session.js` sells only ready, priced templates.
  */
 export default function Services() {
+  const engineering = useWorldPage() === 'engineering';
   usePageMeta(
     'Services — Allen Code Co.',
     'Immersive web experiences, intelligent AI systems, custom SaaS builds, MVP sprints, technical audits and more from Allen Code Co.',
     { jsonLd: PAGE_LD },
   );
+  if (!engineering) return <ServiceIndex />;
   return (
     <div className="px-6 pb-24 lg:px-10">
       <div data-services className="mx-auto max-w-7xl">

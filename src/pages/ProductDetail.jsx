@@ -4,7 +4,6 @@ import { ArrowLeft, ArrowUpRight, ExternalLink, Lock } from 'lucide-react';
 import { catalog, productIntro } from '../data/catalog.js';
 import Reveal from '../components/Reveal';
 import Magnetic from '../components/Magnetic';
-import MediaLoop from '../components/MediaLoop.jsx';
 import { BUTTON, DISPLAY, PANEL } from '../components/PageHeader.jsx';
 import usePageMeta from '../hooks/usePageMeta.js';
 import { breadcrumbs, softwareApplication } from '../seo/structuredData.js';
@@ -52,7 +51,7 @@ export default function ProductDetail() {
   return (
     <div className="px-6 pb-24 lg:px-10">
       <div className="mx-auto max-w-6xl">
-        <header className="pb-6 pt-32 lg:pt-36">
+        <header className="product-opening">
           <Link
             to="/products"
             viewTransition
@@ -60,7 +59,7 @@ export default function ProductDetail() {
           >
             <ArrowLeft size={14} aria-hidden="true" />
             <span>
-              <span className="text-ember">~/</span>allencode/products/{product.slug}
+              All products
             </span>
           </Link>
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -85,28 +84,8 @@ export default function ProductDetail() {
           <p className="mt-4 max-w-2xl text-lg text-white/70">{productIntro(product)}</p>
         </header>
 
-        <Reveal instant>
-          <div className={`overflow-hidden ${PANEL}`}>
-            <p aria-hidden="true" className="mono border-b border-white/10 px-5 py-2.5 text-[11px] tracking-widest text-white/55">
-              {product.slug}/screen
-            </p>
-            {/* A live product's real screens, playing; otherwise its image (docs/PRODUCT-IMAGES.md). */}
-            {product.previewVideo && product.poster ? (
-              <MediaLoop
-                src={product.previewVideo}
-                poster={product.poster}
-                alt={`${product.name} product preview`}
-                className="aspect-[16/10] bg-black"
-              />
-            ) : (
-              <img
-                src={product.showcaseImage || product.image}
-                alt={`${product.name} product preview`}
-                className={`block w-full object-cover ${product.heroAspect === '4/3' ? 'aspect-[4/3]' : 'aspect-[16/10]'}`}
-              />
-            )}
-          </div>
-        </Reveal>
+        <img className="product-portrait" data-product-still={product.slug}
+          src={product.showcaseImage || product.image} alt={`${product.name} product preview`} />
 
         {product.stats && (
           <Reveal delay={0.05}>

@@ -6,7 +6,7 @@ const SITE = 'https://www.allencodeco.com';
 /** Every sitemap page, its own title and words from its own content (Phase 9). */
 const PAGES = [
   { path: '/', title: 'Allen Code Co. — Built by curiosity. Proven through creation.', text: 'Welcome to Allen Code Co.' },
-  { path: '/products', title: 'Products — Allen Code Co.', text: 'Live in the market, built to survive scrutiny.' },
+  { path: '/products', title: 'Products — Allen Code Co.', text: 'Inside the products.' },
   { path: '/products/my-teachers-toolbox', title: 'My Teachers Toolbox — Allen Code Co.', text: 'My Teachers Toolbox' },
   { path: '/products/underfire-ai', title: 'UnderFire AI — Allen Code Co.', text: 'UnderFire AI' },
   { path: '/products/founders-helm', title: 'Founders Helm — Allen Code Co.', text: 'Founders Helm' },
@@ -28,6 +28,9 @@ test.describe('with JavaScript off, every page is its own prebuilt HTML', () => 
       await page.goto(path);
       const url = `${SITE}${path}`;
       await expect(page).toHaveTitle(title);
+      if (path==='/products' || path.startsWith('/products/')) {
+        await expect(page.locator('head link[rel="stylesheet"][href*="/ProductPages-"]')).toHaveCount(1);
+      }
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{40,}/);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', url);

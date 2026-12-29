@@ -36,7 +36,9 @@ export default function Contact() {
   // page has hydrated; the form follows a late prefill until the visitor edits it.
   const hydrated = useHydrated();
   const [searchParams] = useSearchParams();
-  const prefill = hydrated ? briefPrefill(searchParams.get('template'), searchParams.get('idea')) : briefPrefill(null, null);
+  const prefill = hydrated
+    ? briefPrefill(searchParams.get('template'), searchParams.get('idea'), searchParams.get('service'))
+    : briefPrefill(null, null);
 
   return (
     <div className="px-6 pb-24 lg:px-10">

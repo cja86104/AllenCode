@@ -1,64 +1,46 @@
 // @ts-check
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { ArrowUpRight, ExternalLink, Lock } from 'lucide-react';
 import { productIntro } from '../data/catalog.js';
 import Reveal from './Reveal';
-import MediaLoop from './MediaLoop.jsx';
-import TypingFile from './TypingFile.jsx';
 import { DISPLAY, PANEL_HOVER } from './PageHeader.jsx';
-import crewAdvisorsExcerpt from '../content/excerpts/product-crew-advisors.js';
 
 /**
- * Products still being built show their real code typing itself, unfinished. Only an excerpt Chris
- * approved is shown; without one the card falls back to the product's image.
- * @type {Readonly<Record<string, import('../content/excerpts/index.js').Excerpt>>}
- */
-const UNFINISHED_FILES = Object.freeze({ 'crew-advisors': crewAdvisorsExcerpt });
-
-/**
- * What the card shows, in motion like the rest of the site (Chris, 2026-11-09: "not that boring
- * stale photo"): a live product's real screens, playing by themselves whenever the card is on
- * screen; a product still being built, its code typing itself; otherwise its `image`.
- * @param {{ product: import('../data/catalog.js').Product, index: number }} props
- */
-function CardMedia({ product, index }) {
-  const frame = 'aspect-[16/10] border-b border-white/10 bg-black';
-  if (product.previewVideo && product.poster) {
-    return (
-      <MediaLoop
-        src={product.previewVideo}
-        poster={product.poster}
-        alt={`${product.name}: its real screens`}
-        className={frame}
-      />
-    );
-  }
-  const unfinished = product.status === 'coming-soon' ? UNFINISHED_FILES[product.slug] : undefined;
-  if (unfinished && unfinished.approved) return <TypingFile excerpt={unfinished} className={frame} />;
-  return (
-    <div className={`overflow-hidden ${frame}`}>
-      <img
-        src={product.image}
-        alt=""
-        loading={index > 1 ? 'lazy' : undefined}
-        className="h-full w-full object-cover opacity-90 transition duration-700 group-hover:scale-[1.03] group-hover:opacity-100"
-      />
-    </div>
-  );
-}
-
-/**
- * One product on the products page, as a file: its folder and status in the title bar, its screens
- * or code in motion, and the way to its showcase.
+ * The Studio photograph opens the showcase. The 3D showroom supplies its own visuals.
  *
  * @param {{ product: import('../data/catalog.js').Product, index: number, showroom?:boolean }} props
  */
 export default function ProductCard({ product, index, showroom = false }) {
-  const tagline = showroom ? productIntro(product) : product.tagline;
+  const tagline = productIntro(product);
   const isPrivate = product.status === 'private';
   const isComingSoon = product.status === 'coming-soon';
   const isLive = product.status === 'live';
 
+  if (!showroom) {
+    const source = product.showcaseImage || product.image;
+    return (
+      <article data-product-card={product.slug} className="collection-piece">
+        <NavLink to={`/products/${product.slug}`} viewTransition className="piece-link"
+          aria-label={`Open the showcase for ${product.name}`}>
+          <div className="piece-copy">
+            <p className="mono"><span>{String(index+1).padStart(2,'0')}</span> / {product.category}</p>
+            <h2>{product.name}</h2>
+            <p>{tagline}</p>
+            <span className="piece-open mono">Open the showcase <ArrowUpRight size={18} aria-hidden="true" /></span>
+          </div>
+          <div data-card-media>
+            <img data-product-still={product.slug} src={source} alt="" loading={index===0?'eager':'lazy'} />
+          </div>
+        </NavLink>
+        <div className="piece-status mono">
+          <span>{isLive ? 'Live' : isPrivate ? 'Private' : 'Coming soon'}</span>
+          {product.url && <a href={product.url} target="_blank" rel="noopener noreferrer">
+            Live site <ExternalLink size={13} aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span>
+          </a>}
+        </div>
+      </article>
+    );
+  }
   return (
     <Reveal delay={index * 0.08} instant={showroom || index < 2}>
       <article data-product-card={product.slug} className={`group flex h-full flex-col overflow-hidden ${PANEL_HOVER}`}>
@@ -76,7 +58,7 @@ export default function ProductCard({ product, index, showroom = false }) {
             </span>
           )}
         </div>
-        {!showroom && <div data-card-media><CardMedia product={product} index={index} /></div>}
+
         <div className="flex flex-1 flex-col p-7">
           <p className="mono text-[10px] uppercase tracking-[0.25em] text-ember">{product.category}</p>
           <h2 className={`${DISPLAY} mt-3 text-3xl sm:text-4xl`}>{product.name}</h2>

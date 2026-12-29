@@ -7,22 +7,9 @@ and it works the first time. Do not improvise — the two gotchas in §3 are wha
 
 ---
 
-## 1. Which field shows where (updated 2026-11-09, Source to Screen redesign)
+## 1. Product media by surface (2026-12-29)
 
-Every product is a single object in **`src/data/products.js`**. Since the redesign, a product that
-has a real-screen loop shows the loop, and `image` is the fallback:
-
-| Surface | File that renders it | Shows | Aspect |
-|---|---|---|---|
-| Home page product chapter | `src/scenes/ProductChapter.jsx` | `previewVideo` + `poster` | 16:10 |
-| `/products` grid | `src/pages/Products.jsx` → `ProductCard` | `previewVideo` + `poster`; a coming-soon product with an approved excerpt types its code; otherwise `image` | `aspect-[16/10]` |
-| `/products/<slug>` hero | `src/pages/ProductDetail.jsx` | `previewVideo` + `poster`; otherwise `showcaseImage` or `image` | `aspect-[16/10]` (or `heroAspect: '4/3'`) |
-
-`previewVideo` and `poster` come from `npm run media:capture` then `npm run media:loops`
-(`tools/media/`), 1280x800, poster at most 150 KB, loop at most 2 MB. `image` still follows the
-procedure below and is what a product without a loop shows.
-
----
+The homepage product chapter retains its 16:10 previewVideo and poster where available. Studio uses a 4:3 still on both the Products page and each product detail page. The 3D showroom supplies its own visuals.
 
 ## 2. The procedure
 
@@ -56,8 +43,7 @@ im.save('public/images/products/product-<slug>.jpg', 'JPEG', quality=90, subsamp
 - `quality=90, subsampling=0` — the no-chroma-subsampling part matters. These images are all
   screenshots of UI with small text; default subsampling smears it.
 - Always compress. Raw AI-generated exports arrive at 1.1–1.5 MB. Re-encoded they land at
-  **160–230 KB**, which is where every image currently in the repo sits. The products grid loads
-  all four cards at once, so this is real weight.
+  **160–230 KB** as a target. The first catalog image loads eagerly and later images use lazy loading.
 - Use `.jpg` even if the source is `.png`. Every product image in the repo is `.jpg`.
 
 ### Step 3 — Point the data file at it
@@ -77,43 +63,11 @@ npm run build
 ls dist/images/products/
 ```
 
-Must be **exit 0** and your new file must appear in `dist/images/products/`. There is no lint,
-typecheck, or test script in this repo — `package.json` has only `dev`, `build`, `preview` — so the
-build is the whole validation gate. Don't claim done without running it.
+Confirm the image appears in dist/images/products/ and run npm run verify.
 
----
+## 3. Keep the catalog and showcase in sync
 
-## 3. The two gotchas that cost time
-
-### `video` beats `image` — silently
-
-`ProductCard.jsx` renders a `<video>` **instead of** the `<img>` whenever `product.video` is set:
-
-```jsx
-{product.video ? ( <video src={product.video} … /> ) : ( <img src={product.image} … /> )}
-```
-
-So if a product has a `video` field, setting `image` does nothing visible on either grid. UnderFire
-AI had `video: '/UnderFireAI.mp4'` pointing at a file that was never in `public/` or tracked in git
-— a broken video element sitting where the image should be. **Fix: delete the `video` line.**
-
-Check before you start:
-
-```bash
-grep -n "image:\|video:\|showcaseImage:" src/data/products.js
-```
-
-### `showcaseImage` beats `image` on the detail page
-
-`ProductDetail.jsx` line 66: `src={product.showcaseImage || product.image}`
-
-An optional detail-page override. UnderFire had `showcaseImage: '/meet-underfire.png'` — also a
-file that didn't exist. **Fix: delete the `showcaseImage` line** unless you deliberately want a
-different, wider hero image there.
-
-Rule of thumb: **a product should have `image` and nothing else** unless there's a specific reason.
-
----
+ProductCard and ProductDetail both use product.showcaseImage || product.image. An override affects both. Check that the still loads on a direct visit and expands when opening it from the catalog in browsers with view transitions and motion enabled.
 
 ## 4. Adding a brand-new product
 
@@ -220,7 +174,3 @@ All four products are on real 4:3 JPGs:
 Kirra Companion has a `product-kirra-companion.svg` in `public/images/products/` but **no entry in
 `products.js`** — it does not render anywhere. The four `product-*.svg` placeholders for the
 products above are now unreferenced and can be deleted.
-
-No product currently uses `video` or `showcaseImage`. The `video` branch in `ProductCard.jsx` is
-dead code but was left in place deliberately — it's a working general-purpose branch for when a
-real demo video gets added to `public/`.

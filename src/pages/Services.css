@@ -1,0 +1,85 @@
+.service-book {
+  --copper:#ff904e;
+  --rule:1px solid #ffffff29;
+  max-width:88rem; margin:auto; padding:0 clamp(1.4rem,5vw,5rem) 6rem;
+}
+.service-book > header {
+  padding:clamp(9rem,12vw,12rem) 0 clamp(3rem,6vw,6rem);
+  display:grid; grid-template-columns:1.85fr 1fr; gap:4%; align-items:center;
+}
+.service-book .mono {
+  font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--copper);
+}
+.service-book h1,.service-book h2 {
+  font:italic clamp(3rem,5vw,5rem)/1 'Instrument Serif',Georgia,serif;
+  letter-spacing:-.025em; text-wrap:balance;
+}
+.service-book h1 {font-size:clamp(4rem,7.8vw,7.8rem); margin:1.35rem 0}
+.service-book header p:last-child,.service-summary {
+  max-width:54ch; color:#dedfe1; font-size:clamp(1rem,1.4vw,1.25rem); line-height:1.55;
+}
+.service-drawing {width:100%; filter:drop-shadow(0 15px 18px #0009)}
+.service-directory {display:grid; grid-template-columns:28% 1fr; gap:8%; align-items:start}
+.service-directory nav {border-top:var(--rule); padding-top:2rem}
+@media(min-height:760px) {
+  .service-directory nav {position:sticky; top:8rem}
+}
+.service-directory nav p {margin-bottom:1.25rem}
+.service-directory nav a {
+  display:flex; gap:1rem; align-items:baseline; border-bottom:var(--rule);
+  font-size:clamp(.86rem,1.15vw,1.05rem); line-height:1.3; padding:.8rem 0; color:#ffffffad;
+}
+.service-directory nav a .mono {color:inherit}
+.service-directory nav a:is(:hover,:focus-visible,[aria-current]) {color:var(--copper)}
+.service-directory nav [aria-current] {border-color:#ff904e99}
+.service-picker {display:none}
+.service-book article {
+  border-top:var(--rule); padding:2rem 0 clamp(4rem,7vw,7rem); scroll-margin-top:8rem;
+}
+.service-number {display:flex; align-items:center; gap:.8rem; margin-bottom:1.25rem}
+.service-book article:focus {outline:none; border-color:var(--copper)}
+.service-book article:focus-visible .service-number::before {
+  content:""; border:5px solid transparent; border-left:8px solid var(--copper);
+}
+.service-number::after {content:""; height:1px; width:4rem; background:currentColor}
+.service-tag {margin-top:1rem; color:var(--copper)}
+.service-summary {margin-top:1rem}
+.service-book h3 {margin:2rem 0 1rem}
+.service-book ul {columns:2; column-gap:2rem}
+.service-book li {
+  break-inside:avoid; padding:0 0 .8rem 1rem; position:relative; color:#ffffffc9; line-height:1.5;
+}
+.service-book li::before {content:""; position:absolute; left:0; top:.6em; width:5px; height:5px; background:var(--copper); transform:rotate(45deg)}
+.service-terms {margin:1rem 0; padding-top:1.25rem; border-top:var(--rule); font-size:.95rem; color:#dedfe1}
+.service-book :is(article,footer) a {
+  display:inline-flex; align-items:center; gap:.7rem; min-height:44px;
+  color:var(--copper); border-bottom:1px solid; font-weight:500;
+}
+.service-book :is(article,footer) a:hover {color:white}
+.service-book > footer {
+  display:flex; justify-content:space-between; align-items:center; gap:2rem; flex-wrap:wrap;
+  border-top:var(--rule); padding-top:4rem;
+}
+@media(max-width:959px) {
+  .service-directory {display:block}
+  .service-directory nav {display:none}
+  .service-picker {
+    position:sticky; top:112px; z-index:5; display:flex; align-items:center;
+    background:#101113; border-block:1px solid #ff904e80; color:var(--copper);
+  }
+  .service-picker select {
+    appearance:none; width:100%; min-width:0; font-size:1rem; padding:.95rem 2.25rem .95rem .75rem;
+    background:#101113; text-overflow:ellipsis; cursor:pointer;
+  }
+  .service-picker svg {position:absolute; right:.6rem; pointer-events:none}
+  .service-book article {scroll-margin-top:176px}
+}
+@media(max-width:767px) {
+  .service-book > header {display:block; padding:6.5rem 0 2rem; position:relative; isolation:isolate}
+  .service-book h1 {font-size:clamp(3rem,12vw,5rem)}
+  .service-drawing {position:absolute; width:27%; right:0; top:5rem; opacity:.65; z-index:-1}
+  .service-picker {top:67px}
+  .service-book article {scroll-margin-top:130px}
+  .service-book ul {columns:1}
+  .service-book h2 {font-size:clamp(2.6rem,10vw,4rem)}
+}
