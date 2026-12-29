@@ -1,0 +1,36 @@
+.helm-study {
+  display:grid; grid-template-columns:1fr 1fr; gap:5%; align-items:center;
+  padding:clamp(18px,4vw,60px); background:radial-gradient(circle at 26% 45%,#392110,transparent 48%);
+}
+.helm-dial {
+  position:relative; width:min(100%,480px); aspect-ratio:1; margin:auto;
+  display:grid; place-items:center; border:1px solid #ffae6c66; border-radius:50%;
+}
+.helm-dial::before {
+  content:''; position:absolute; inset:1%; border-radius:50%;
+  background:repeating-conic-gradient(#ffad6799 0deg .5deg,transparent .5deg 3.6deg);
+  mask-image:radial-gradient(closest-side,transparent 94%,black 94%);
+}
+.helm-bearing {position:absolute; inset:21%; border:1px solid #ffab6b66; border-radius:50%}
+.helm-bearing::before {
+  content:''; position:absolute; width:2px; background:#ff913c; left:calc(50% - 1px); top:-18%; height:18%;
+  box-shadow:0 0 10px #ff8124;
+}
+.helm-dial span {width:50%; text-align:center; text-transform:uppercase; letter-spacing:.08em; font-size:clamp(12px,1.3vw,18px)}
+.helm-dial button,.helm-nav button {
+  width:44px; height:44px; border-radius:50%; background:#171310; border:1px solid #ffbf894f;
+}
+.helm-dial button {position:absolute; transform:translate(-50%,-50%); font-size:14px}
+.helm-dial button[aria-pressed=true],.helm-study button:hover {background:#ff913c; color:#100c09}
+.helm-nav {display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ffffff29; padding-bottom:12px}
+.helm-info .mono {font-size:13px; color:#ffab65; letter-spacing:.05em}
+.helm-nav button {font-size:20px}
+.helm-info h3 {font-size:clamp(36px,4vw,62px); line-height:1; font-style:italic; margin:20px 0}
+.helm-info p {color:#d5d0ca; line-height:1.6; margin-bottom:16px}
+.helm-info a {display:inline-flex; align-items:center; min-height:44px; color:#ffab65}
+.helm-info a:hover {text-decoration:underline}
+@media(max-width:760px) {
+  .helm-study {grid-template-columns:1fr; gap:18px; background:radial-gradient(circle at 50% 20%,#392110,transparent 44%)}
+  .helm-dial {max-width:310px}
+  .helm-info p {font-size:14px}
+}

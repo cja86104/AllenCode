@@ -23,6 +23,29 @@ test('on door a Immersive Web Experiences shows with its loop; the AI systems ch
 });
 
 for (const width of [390, 1360]) {
+  test(`Founders Helm dial at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width,height:820});
+    await openWithDoor(page,'a');
+    const launch = page.getByRole('button',{name:'Explore 10 tools'});
+    await launch.click();
+    const study = page.getByRole('dialog',{name:'Founders Helm'});
+    const buttons = study.getByRole('group').getByRole('button');
+    await expect(buttons).toHaveCount(10);
+    for (const button of await buttons.all()) {
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed','true');
+      await expect(study.locator('h3')).toHaveText(await button.getAttribute('title') ?? '');
+    }
+    await study.getByRole('button',{name:'Next tool'}).click();
+    await expect(study.locator('h3')).toHaveText('CRM & Contacts');
+    await study.getByRole('button',{name:'Previous tool'}).click();
+    await expect(study.locator('h3')).toHaveText('Feedback & Command Center');
+    await expect(study.getByRole('link')).toHaveAttribute('href','https://foundershelm.com');
+    expect(await study.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(launch).toBeFocused();
+  });
+
   test(`MVP sprint comparison and product tour at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height:820});
     await openWithDoor(page, 'a');

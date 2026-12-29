@@ -7,6 +7,7 @@ import { layerTimeline } from './layerTimeline.js';
 
 // Service-specific tools load independently of the shared steps and provenance.
 const OpeningInspector = lazy(() => import('./OpeningInspector.jsx'));
+const HelmStudy = lazy(() => import('./HelmStudy.jsx'));
 const SprintStudy = lazy(() => import('./SprintStudy.jsx'));
 
 /** @typedef {import('./layerTimeline.js').StepId} StepId */
@@ -28,6 +29,7 @@ export default function LayerStage({ excerpt, screen, progress, flat, view, widt
         <LayerStack excerpt={excerpt} screen={screen} progress={progress} flat={flat} view={view} width={width} />
         <Suspense fallback={null}>
           {excerpt.id === 'service-immersive' && <OpeningInspector />}
+          {excerpt.id === 'service-custom' && <HelmStudy />}
           {excerpt.id === 'service-mvp' && <SprintStudy screen={screen} />}
         </Suspense>
       </div>
