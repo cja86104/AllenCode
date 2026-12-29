@@ -32,6 +32,7 @@ const Templates = lazy(loadTemplates);
 // The Code World on the home page behind `/?world=1` (Code World W1.3), loaded only when switched on.
 const DesignStudio = lazy(() => import('./world/DesignStudio.jsx'));
 const Showroom = lazy(() => import('./world/Showroom.jsx'));
+const Workbench = lazy(() => import('./world/Workbench.jsx'));
 const EngineeringRoom = lazy(() => import('./world/EngineeringRoom.jsx'));
 const WorldLayer = lazy(() => import('./world/WorldLayer.jsx'));
 // The frame readout for the world-off site (`?meter=1`), in its own chunk so the entry stays inside its budget.
@@ -69,7 +70,7 @@ function AppShell() {
       <CustomCursor />
       {world ? (
         <Suspense fallback={null}>
-          {world === 'studio' ? <DesignStudio /> : world === 'showroom' ? <Showroom /> : world === 'engineering' ? <EngineeringRoom /> : <WorldLayer />}
+          {world === 'workbench' ? <Workbench /> : world === 'studio' ? <DesignStudio /> : world === 'showroom' ? <Showroom /> : world === 'engineering' ? <EngineeringRoom /> : <WorldLayer />}
         </Suspense>
       ) : (
         <FieldLayer />

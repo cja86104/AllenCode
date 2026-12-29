@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preload" as="font" href="/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2" type="font/woff2" crossorigin />
-    <!-- Code World W6: before the first paint, a page with a stretch of road (every page but home, Products, Templates and Services) holds its space when
+    <!-- Code World W6: before the first paint, a page with a stretch of road (every page but home, About, Products, Templates and Services) holds its space when
          the world is likely to run (no ?world=0, not turned off this visit, no reduced motion, WebGL2), so
          nothing moves as the world arrives; the app keeps the mark in step from then on. -->
     <script>
@@ -15,8 +15,8 @@
           if (off || !window.WebGL2RenderingContext || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           // The world is likely to run: the path bar, the world-off site's, stays hidden (Living Source Phase 3).
           document.documentElement.setAttribute('data-likely-world', '');
-          // Every page but home, Products, Templates and Services has a stretch (W7: checkout success and the 404 page too).
-          if (['', '/services', '/products', '/templates'].includes(location.pathname.replace(/\/+$/, ''))) return;
+          // Every page but home, About, Products, Templates and Services has a stretch (W7: checkout success and the 404 page too).
+          if (['', '/about', '/services', '/products', '/templates'].includes(location.pathname.replace(/\/+$/, ''))) return;
           document.documentElement.setAttribute('data-stretch-ahead', '');
         } catch (e) {
           // Storage or matchMedia unavailable: hold nothing; the page is as it is.

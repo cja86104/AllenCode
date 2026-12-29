@@ -1,4 +1,5 @@
 // @ts-check
+import layout from './aboutLayout.js';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import Reveal from '../components/Reveal';
@@ -64,8 +65,9 @@ export default function About() {
 
   return (
     <div className="px-6 pb-24 lg:px-10">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid gap-12 pt-32 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:pt-36">
+      <style>{layout}</style>
+      <div data-about className="mx-auto max-w-7xl">
+        <div data-portrait className="grid gap-12 pt-32 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:pt-36">
           <Reveal instant>
             <figure className={`overflow-hidden ${PANEL}`}>
               <p aria-hidden="true" className="mono border-b border-white/10 px-5 py-2.5 text-[11px] tracking-widest text-white/55">
@@ -110,7 +112,7 @@ export default function About() {
             </p>
             <ol className="divide-y divide-white/10">
               {TIMELINE.map((t, i) => (
-                <li key={t.year}>
+                <li data-career key={t.year}>
                   <Reveal delay={i * 0.06}>
                     <div className="grid gap-3 px-6 py-7 md:grid-cols-[180px_1fr] md:gap-10">
                       <span className="mono text-sm uppercase tracking-widest text-ember">
@@ -131,7 +133,7 @@ export default function About() {
           </div>
         </section>
 
-        <div className="mt-24 grid gap-6 md:grid-cols-3">
+        <div data-values className="mt-24 grid gap-6 md:grid-cols-3">
           {VALUES.map((v, i) => (
             <Reveal key={v.title} delay={i * 0.08}>
               <div className={`h-full p-8 ${PANEL}`}>

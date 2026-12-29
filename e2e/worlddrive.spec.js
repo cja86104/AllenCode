@@ -31,9 +31,9 @@ const navTo = (page, name) => page.getByRole('navigation', { name: 'Primary' }).
 
 test.describe('the drive between pages', () => {
   test('from one stretch to another: out of the old road, in to the new, then the stretch as before', async ({ page }) => {
-    await page.goto('/about?world=1');
+    await page.goto('/products/underfire-ai?world=1');
     await canvas(page).and(page.locator('[data-ready="true"]')).waitFor();
-    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:about');
+    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:product:underfire-ai');
     await recordDrives(page);
     await navTo(page, 'Contact');
     await expect(page).toHaveURL(/\/contact$/);
@@ -49,10 +49,10 @@ test.describe('the drive between pages', () => {
     await page.evaluate(() => window.scrollTo(0, window.innerHeight * 4));
     await page.waitForTimeout(300);
     await recordDrives(page);
-    await navTo(page, 'About');
-    await expect(page).toHaveURL(/\/about$/);
+    await navTo(page, 'Contact');
+    await expect(page).toHaveURL(/\/contact$/);
     await expect.poll(() => drives(page), { timeout: 4000 }).toEqual(['out', 'in', null]);
-    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:about');
+    await expect(canvas(page)).toHaveAttribute('data-page', 'stretch:contact');
   });
 
   test('Services opens directly inside the room with no drive', async ({ page }) => {

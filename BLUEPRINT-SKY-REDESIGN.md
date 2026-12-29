@@ -73,6 +73,7 @@
 | Mobile Services and template stories (2026-12-28) | Mobile 3D Services reveals the room between cards. Ember Chapters, white opening line. Seven template facades show full names and open detailed descriptions loaded on the family road. | npm run verify passed (734 tests, home 15.72 kB). Five Chromium checks passed. iPhone 13 WebKit checked service gaps, colors, Chapters and Hearth taps at rest. Physical phone unverified. |
 | Template road welcome (2026-12-28) | Personal welcome and email on the existing approach before Hearth. All seven buildings retained. | npm run verify passed, two focused Chromium tests passed. Emulated iPhone WebKit checked link tap target and Hearth details. Physical phone unverified. |
 | Business road welcome (2026-12-28) | Shared first approach welcome with business-specific copy and email. Template welcome retained. | npm run verify passed, two focused Chromium checks passed. iPhone WebKit emulation confirmed email target and first service. |
+| About workbench (2026-12-28) | Direct 3D About entry. Blender kitchen and developer desk turn with five career milestones. Plain view retained. | npm run verify passed (734 tests), 18 focused Chromium tests passed. Production preview reviewed in Chromium and iPhone 13 WebKit emulation, including keyboard contact link. Physical device unverified. |
 
 ## Session rules (replace the unavailable `blueprint-guardian` agent)
 

@@ -22,7 +22,7 @@ test.describe('the 3D preference before hydration', () => {
       if (stored !== null) await page.addInitScript((value) => sessionStorage.setItem('allencode:world', value), stored);
       // Stop the entry module so these assertions cover the pre-paint script, not React.
       await page.route(/\/assets\/index-[^/]*\.js$/, (route) => route.abort());
-      await page.goto(`/about${query}`);
+      await page.goto(`/contact${query}`);
       const markers = await page.locator('html').evaluate((html) => ({
         world: html.hasAttribute('data-likely-world'),
         stretch: html.hasAttribute('data-stretch-ahead'),
@@ -39,7 +39,8 @@ test.describe('the 3D version toggle', () => {
     await page.goto('/about');
     await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
-    await expect(page.locator('[data-world-stretch]')).toHaveCount(1);
+    await expect(page.locator('[data-world-stretch]')).toHaveCount(0);
+    await expect(page.locator('canvas[data-world]')).toHaveAttribute('data-page','workbench');
     await footerToggle(page).click();
     await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('canvas[data-world]')).toHaveCount(0);

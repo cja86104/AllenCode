@@ -80,12 +80,12 @@ test('with ?world=1 the home page starts with the gate, then the journey: one wo
   }
 });
 
-test('the switch lasts the session: an inner page opens on its stretch (W5a), checkout success too (W7), the home page stays the journey, and ?world=0 gives today’s page', async ({ page }) => {
+test('the switch lasts the session: About opens in the workshop (W5a), checkout success too (W7), the home page stays the journey, and ?world=0 gives today’s page', async ({ page }) => {
   await page.goto('/?world=1');
   await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/\/about$/);
-  await expect(page.locator('canvas[data-world]')).toHaveAttribute('data-page', 'stretch:about');
+  await expect(page.locator('canvas[data-world]')).toHaveAttribute('data-page', 'workbench');
   await page.goto('/checkout-success');
   await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveAttribute('data-page', 'stretch:thank-you');
   await page.goto('/');
