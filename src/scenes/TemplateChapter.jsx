@@ -1,5 +1,5 @@
 // @ts-check
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { DOOR_B_TEMPLATES } from '../data/homeOrder.js';
 import { templateLoopAlt, templateStatusLabel } from '../data/templateStatus.js';
@@ -255,13 +255,27 @@ const stackScreen = (template) => {
   return { src: loop.poster, alt: loop.alt, ...LOOP_SIZE, video: loop.src };
 };
 
-/**
- * Door B's templates in C (Living Source Phase 4), the world off: one pinned chapter, one segment per template,
- * each drawing its own layer stack from its own share of the scroll; the steps move within the segment on
- * screen. The chapter names its order for the path bar (only the segment on screen is drawn).
- * @param {{ items: { template: Template, excerpt: Excerpt }[] }} props
- */
+const phoneQuery = '(max-width: 767px)';
+/** @param {() => void} update */
+function watchPhone(update) {
+  const query = window.matchMedia(phoneQuery);
+  query.addEventListener('change', update);
+  return () => query.removeEventListener('change', update);
+}
+
+/** @typedef {{ template: Template, excerpt: Excerpt }} TemplateItem */
+
+/** @param {{ items: TemplateItem[] }} props */
 function LayerTemplateChapter({ items }) {
+  const phone = useSyncExternalStore(watchPhone, () => window.matchMedia(phoneQuery).matches, () => false);
+  if (!phone) return <TemplatePin items={items} />;
+  return items.map((item, index) => (
+    <TemplatePin key={item.template.id} items={[item]} position={index + 1} total={items.length} />
+  ));
+}
+
+/** @param {{ items: TemplateItem[], position?: number, total?: number }} props */
+function TemplatePin({ items, position, total }) {
   const sectionRef = useRef(/** @type {HTMLElement | null} */ (null));
   const reducedMotion = usePrefersReducedMotion();
   const { progress, viewport } = useSectionProgress(sectionRef, true);
@@ -294,19 +308,20 @@ function LayerTemplateChapter({ items }) {
       data-template-chapter
       data-layer-chapter
       // Only the segment on screen is drawn, so the chapter names its order for the path bar (Living Source Phase 3).
-      data-template-order={items.map((item) => item.template.id).join(' ')}
+      data-door-b-template={position ? template.id : undefined}
+      data-template-order={position ? undefined : items.map((item) => item.template.id).join(' ')}
       style={{ height: `${count * (phone ? 125 : SEGMENT_VH) + 100}vh` }}
       className="relative"
     >
       <div className="pin-frame sticky top-0 overflow-hidden">
-        <div key={template.id} data-door-b-template={template.id}>
+        <div key={template.id} data-door-b-template={position ? undefined : template.id}>
           <div ref={wordsRef} data-world-words style={{ left: text.x, width: text.w, ...place.words }} className="absolute">
             <ChapterHeading />
             <div className={compact ? 'mt-4' : 'mt-10'}>
               <TemplateText template={template} compact={compact} />
             </div>
             <p className={`mt-6 tracking-[0.25em] text-white/60 ${CHAPTER_LABEL}`}>
-              {active + 1} / {count}
+              {position ?? active + 1} / {total ?? count}
             </p>
           </div>
           <div data-world-target style={{ left: fit.x + (fit.width - place.width) / 2, top: place.stageTop }} className="absolute">

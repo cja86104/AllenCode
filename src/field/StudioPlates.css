@@ -10,15 +10,6 @@
   .piece-link:active .piece-open,.service-book article a:active,.studio-story a:active {color:white}
 }
 #mobile-menu button[aria-label="Studio / World"] {min-height:44px}
-@media(max-width:767px) and (prefers-reduced-motion:no-preference) {
-  [data-template-order] [data-door-b-template] > div {
-    animation:template-arrive .28s cubic-bezier(.22,1,.36,1);
-  }
-  @keyframes template-arrive {
-    from {opacity:.45; translate:0 8px}
-    to {opacity:1; translate:0 0}
-  }
-}
 .studio-plate {
   position:absolute; inset:0; width:100%; height:100%;
   opacity:0; visibility:hidden; transform:translateY(2.2%);

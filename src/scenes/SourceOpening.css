@@ -90,7 +90,7 @@ html[data-likely-world] .source-print {visibility:hidden}
 }
 /* Short phones: the template words close up, their count beside the heading, so the picture keeps its size. */
 @media(max-width:767px) and (max-height:760px) {
-  [data-template-order] [data-world-words] :is(h2,h3,p,div) {margin-top:6px}
-  [data-template-order] [data-world-words] .flex {margin-top:12px; gap:8px}
-  [data-template-order] [data-world-words] > p {position:absolute; top:0; right:0}
+  [data-template-chapter] [data-world-words] :is(h2,h3,p,div) {margin-top:6px}
+  [data-template-chapter] [data-world-words] .flex {margin-top:12px; gap:8px}
+  [data-template-chapter] [data-world-words] > p {position:absolute; top:0; right:0}
 }

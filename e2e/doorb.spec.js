@@ -24,20 +24,22 @@ async function openDoorB(page) {
   await expect(page.locator('canvas[data-field="webgl"]')).toHaveAttribute('data-ready', 'true');
 }
 
-test('mobile Studio template handoff works in both scroll directions', async ({ page }) => {
+test('mobile Studio gives each template its own scroll section', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 820 });
   await openDoorB(page);
-  const chapter = page.locator('[data-template-order]');
-  await expect(chapter).toBeVisible();
-  for (const [index, id] of ['evergreen', 'keepsake', 'evergreen'].entries()) {
-    await scrollSection(page, chapter, (index % 2 + 0.5) / 6);
-    const segment = chapter.locator('[data-door-b-template="' + id + '"]');
-    for (const part of ['[data-world-words]', '[data-world-target]']) {
-      await expect(segment.locator(part)).toBeVisible();
-      await expect(segment.locator(part)).toHaveCSS('animation-name', 'template-arrive');
-      await expect(segment.locator(part)).toHaveCSS('opacity', '1');
-    }
+  const ids = ['evergreen', 'keepsake', 'vow', 'gather', 'folio', 'copper-thistle'];
+  const sections = page.locator('section[data-door-b-template]');
+  await expect(sections).toHaveCount(ids.length);
+  for (const [index, id] of ids.entries()) {
+    const section = sections.nth(index);
+    await expect(section).toHaveAttribute('data-door-b-template', id);
+    await scrollSection(page, section, .5);
+    await expect(section.locator('[data-world-words]')).toBeInViewport();
+    await expect(section.locator('[data-layer-stage]')).toBeInViewport();
+    await expect(section.locator('[data-world-words]')).toContainText((index + 1) + ' / 6');
   }
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await expect(page.locator('[data-template-order]')).toHaveAttribute('data-template-order', ids.join(' '));
 });
 
 for (const width of [390,1360]) {

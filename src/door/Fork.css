@@ -1,8 +1,10 @@
 #choose-path {
+  --fork-pad:clamp(22px,2.6vw,52px);
   position:relative; z-index:1; margin:auto; width:87%; max-width:1536px;
   padding:3svh 0 8svh; background:#080808;
 }
 #choose-path h2 {
+  padding-inline-start:var(--fork-pad);
   display:flex; align-items:center; gap:1.5em; margin-bottom:1.6rem;
   color:#ff913d; font-size:clamp(10px,.9vw,14px); text-transform:uppercase; letter-spacing:.15em;
 }
@@ -12,7 +14,7 @@
   grid-template-rows:clamp(475px,68svh,820px);
 }
 .fork-pair button {
-  --pad:clamp(22px,2.6vw,52px);
+  --pad:var(--fork-pad);
   position:relative; min-width:0; overflow:hidden; text-align:left;
   display:grid; grid-template-rows:auto 1fr auto; padding:var(--pad);
   grid-row:1; color:#faf7eb; isolation:isolate; container-type:inline-size;
@@ -97,9 +99,9 @@ html:not([data-likely-world]) [data-door-card=b] i:last-child {background-image:
   [data-door-card=b]:is(:hover,:focus-visible,[data-opening]) i:nth-child(2) {transform:translate(52%,1%) rotate(19deg)}
 }
 @media(max-width:800px) {
-  #choose-path {width:90%; scroll-margin-top:76px}
+  #choose-path {--fork-pad:18px; width:90%; scroll-margin-top:76px}
   .fork-pair {grid-template-columns:1fr; grid-template-rows:repeat(2,clamp(265px,38svh,360px)); row-gap:clamp(1.5rem,4svh,2.5rem)}
-  .fork-pair button {--pad:18px; grid-column:1}
+  .fork-pair button {grid-column:1}
   .fork-pair button[data-door-card=b] {grid-column:1; grid-row:2}
   .fork-pair button[data-opening] {grid-row:1 / 3}
   .fork-copy {gap:8px; padding-right:32px}
