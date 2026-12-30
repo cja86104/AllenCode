@@ -30,6 +30,14 @@ const renderTemplates = () =>
   );
 
 describe('Templates page', () => {
+  it('gives every catalog entry its own feature disclosure', () => {
+    const { container } = renderTemplates();
+    for (const card of container.querySelectorAll('article[data-template]')) {
+      expect(card.querySelector('summary')?.textContent).toContain('What’s inside');
+      expect(card.querySelectorAll('details li strong').length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('lists the five Hearth features and explains local storage', () => {
     renderTemplates();
     const card = document.querySelector('article[data-template="hearth"]');

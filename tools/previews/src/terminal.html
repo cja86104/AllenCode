@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>~/jordan-lee (concept preview)</title>
+  <title>terminal (concept preview)</title>
   <style>
     @font-face { font-family: 'Instrument Serif'; src: url('../../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2') format('woff2'); }
     @font-face { font-family: 'Instrument Serif'; font-style: italic; src: url('../../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2'); }
@@ -25,103 +25,17 @@
     h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: -0.02em; }
     section { padding-top: 56px; padding-bottom: 56px; }
     .concept { position: fixed; right: 20px; bottom: 20px; z-index: 10; padding: 10px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.78); color: #fff; font: 500 11px/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; }
-    .intro { padding-top: 72px; padding-bottom: 40px; }
-    .intro h1 { font-size: 92px; line-height: 0.95; }
-    .intro .role { font-family: var(--mono); font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); margin: 22px 0 14px; }
-    .intro .lede { font-size: 22px; color: var(--muted); max-width: 28em; }
-    .work { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
-    .work .title { font-family: var(--display); font-size: 28px; margin-top: 14px; }
-    .about { display: grid; grid-template-columns: 0.4fr 0.6fr; gap: 40px; }
-    .about h2 { font-size: 40px; }
-    .about p { font-size: 20px; color: var(--muted); }
-    .contact { text-align: center; padding-top: 88px; padding-bottom: 120px; }
-    .contact h2 { font-size: 48px; margin-bottom: 26px; }
+
   </style>
+  <link rel="stylesheet" href="../editions.css">
 </head>
-<body>
-  <header class="top wrap">
-    <a class="brand" href="#">~/jordan-lee</a>
-    <nav><a href="#">work</a><a href="#">about</a><a href="#">contact</a></nav>
-  </header>
-  <section class="intro wrap">
-    <h1>~/jordan-lee</h1>
-    <p class="role">Systems engineer</p>
-    <p class="lede">I write the parts nobody sees: queues, caches and the scripts that keep them running.</p>
-  </section>
-  <section class="work wrap">
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="relay">
-        <defs>
-          <linearGradient id="sky-140" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(140 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(170 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-140)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(190 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(140 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(140 40% 30%)"/>
-      </svg>
-      <p class="title">relay</p>
-      <p class="muted">Message queue</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="shelfcache">
-        <defs>
-          <linearGradient id="sky-160" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(160 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(190 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-160)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(210 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(160 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(160 40% 30%)"/>
-      </svg>
-      <p class="title">shelfcache</p>
-      <p class="muted">Edge cache</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="tideline">
-        <defs>
-          <linearGradient id="sky-120" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(120 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(150 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-120)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(170 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(120 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(120 40% 30%)"/>
-      </svg>
-      <p class="title">tideline</p>
-      <p class="muted">Log pipeline</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="fieldkit">
-        <defs>
-          <linearGradient id="sky-100" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(100 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(130 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-100)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(150 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(100 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(100 40% 30%)"/>
-      </svg>
-      <p class="title">fieldkit</p>
-      <p class="muted">CLI toolkit</p>
-    </a>
-  </section>
-  <section class="about wrap">
-    <h2>About</h2>
-    <p>Ten years in infrastructure. Happiest with a terminal, a profiler and a hard problem.</p>
-  </section>
-  <section class="contact wrap">
-    <h2>Send a message: the inbox is always open.</h2>
-    <a class="button" href="#contact">Get in touch</a>
-  </section>
+<body class="terminal">
+  <header><b>●&emsp;shell / 01</b><nav><span>work</span><span>about</span><span>contact</span></nav></header>
+  <main><svg viewBox="0 0 600 600" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="439" cy="300" rx="106" ry="101" transform="rotate(0 439 300)"/><ellipse cx="438.5252445279271" cy="310.90047360234786" rx="104.95960904193723" ry="109.10102107564637" transform="rotate(4.7368421052631575 438.5252445279271 310.90047360234786)"/><ellipse cx="437.10422117297844" cy="321.7264859170569" rx="101.90210754102063" ry="116.70626397022343" transform="rotate(9.473684210526315 437.10422117297844 321.7264859170569)"/><ellipse cx="434.74663696556695" cy="332.4040843025855" rx="97.01461296288647" ry="123.35029186364946" transform="rotate(14.210526315789474 434.74663696556695 332.4040843025855)"/><ellipse cx="431.46859659638824" cy="342.8603299350182" rx="90.59623737616252" ry="128.62649378266343" transform="rotate(18.94736842105263 431.46859659638824 342.8603299350182)"/><ellipse cx="427.292492405053" cy="353.02379605419196" rx="83.03978195295925" ry="132.21196897612094" transform="rotate(23.68421052631579 427.292492405053 353.02379605419196)"/><ellipse cx="422.246851417702" cy="362.82505588089373" rx="74.8076977460593" ry="133.8872882692201" transform="rotate(28.42105263157895 422.246851417702 362.82505588089373)"/><ellipse cx="416.3661404784915" cy="372.19715687216035" rx="66.40378393045505" ry="133.54992301228984" transform="rotate(33.1578947368421 416.3661404784915 372.19715687216035)"/><ellipse cx="409.6905308060987" cy="381.07607807503615" rx="58.342355561799046" ry="131.2205197796169" transform="rotate(37.89473684210526 409.6905308060987 381.07607807503615)"/><ellipse cx="402.2656235835653" cy="389.40116745459784" rx="51.1167677685513" ry="127.04163681008099" transform="rotate(42.63157894736842 402.2656235835653 389.40116745459784)"/><ellipse cx="394.142138455978" cy="397.1155562088534" rx="45.16922268052262" ry="121.26901951875904" transform="rotate(47.36842105263158 394.142138455978 397.1155562088534)"/><ellipse cx="385.37556706386385" cy="404.16654724032395" rx="40.86370689372805" ry="114.255949013548" transform="rotate(52.10526315789474 385.37556706386385 404.16654724032395)"/><ellipse cx="376.02579397901735" cy="410.5059751306538" rx="38.46371568430744" ry="106.43162147926422" transform="rotate(56.8421052631579 376.02579397901735 410.5059751306538)"/><ellipse cx="366.1566876321532" cy="416.09053515925655" rx="38.11612723777323" ry="98.27488159941304" transform="rotate(61.578947368421055 366.1566876321532 416.09053515925655)"/><ellipse cx="355.83566402676274" cy="420.8820791184676" rx="39.84221378217842" ry="90.28491751624544" transform="rotate(66.3157894736842 355.83566402676274 420.8820791184676)"/><ellipse cx="345.133226219451" cy="424.8478759044838" rx="43.53633973907402" ry="82.95071078195993" transform="rotate(71.05263157894737 345.133226219451 424.8478759044838)"/><ellipse cx="334.12248271257107" cy="427.9608351039916" rx="48.97242656472479" ry="76.72111094778667" transform="rotate(75.78947368421052 334.12248271257107 427.9608351039916)"/><ellipse cx="322.878648049022" cy="430.19969204915935" rx="55.81778863673951" ry="71.97736621018586" transform="rotate(80.52631578947368 322.878648049022 430.19969204915935)"/><ellipse cx="311.4785290206542" cy="431.54915307688043" rx="63.65349343721283" ry="69.0097912240021" transform="rotate(85.26315789473684 311.4785290206542 431.54915307688043)"/><ellipse cx="300" cy="432" rx="72" ry="68" transform="rotate(90 300 432)"/><ellipse cx="288.5214709793458" cy="431.54915307688043" rx="80.34650656278716" ry="69.0097912240021" transform="rotate(94.73684210526316 288.5214709793458 431.54915307688043)"/><ellipse cx="277.121351950978" cy="430.19969204915935" rx="88.18221136326048" ry="71.97736621018585" transform="rotate(99.47368421052632 277.121351950978 430.19969204915935)"/><ellipse cx="265.87751728742893" cy="427.9608351039916" rx="95.02757343527517" ry="76.72111094778664" transform="rotate(104.21052631578948 265.87751728742893 427.9608351039916)"/><ellipse cx="254.86677378054904" cy="424.8478759044838" rx="100.46366026092596" ry="82.95071078195988" transform="rotate(108.94736842105263 254.86677378054904 424.8478759044838)"/><ellipse cx="244.16433597323726" cy="420.8820791184676" rx="104.15778621782158" ry="90.28491751624544" transform="rotate(113.6842105263158 244.16433597323726 420.8820791184676)"/><ellipse cx="233.84331236784678" cy="416.09053515925655" rx="105.88387276222677" ry="98.27488159941305" transform="rotate(118.42105263157895 233.84331236784678 416.09053515925655)"/><ellipse cx="223.97420602098265" cy="410.5059751306537" rx="105.53628431569257" ry="106.43162147926422" transform="rotate(123.15789473684211 223.97420602098265 410.5059751306537)"/><ellipse cx="214.62443293613617" cy="404.16654724032395" rx="103.13629310627195" ry="114.25594901354799" transform="rotate(127.89473684210526 214.62443293613617 404.16654724032395)"/><ellipse cx="205.857861544022" cy="397.1155562088534" rx="98.83077731947739" ry="121.26901951875904" transform="rotate(132.6315789473684 205.857861544022 397.1155562088534)"/><ellipse cx="197.7343764164347" cy="389.40116745459784" rx="92.88323223144872" ry="127.04163681008097" transform="rotate(137.3684210526316 197.7343764164347 389.40116745459784)"/><ellipse cx="190.3094691939013" cy="381.07607807503615" rx="85.65764443820098" ry="131.2205197796169" transform="rotate(142.10526315789474 190.3094691939013 381.07607807503615)"/><ellipse cx="183.63385952150855" cy="372.1971568721604" rx="77.59621606954498" ry="133.54992301228984" transform="rotate(146.8421052631579 183.63385952150855 372.1971568721604)"/><ellipse cx="177.75314858229802" cy="362.82505588089373" rx="69.19230225394074" ry="133.8872882692201" transform="rotate(151.57894736842104 177.75314858229802 362.82505588089373)"/><ellipse cx="172.707507594947" cy="353.02379605419196" rx="60.96021804704074" ry="132.21196897612094" transform="rotate(156.31578947368422 172.707507594947 353.02379605419196)"/><ellipse cx="168.53140340361176" cy="342.86032993501817" rx="53.40376262383747" ry="128.62649378266343" transform="rotate(161.05263157894737 168.53140340361176 342.86032993501817)"/><ellipse cx="165.25336303443308" cy="332.40408430258555" rx="46.98538703711356" ry="123.35029186364949" transform="rotate(165.78947368421052 165.25336303443308 332.40408430258555)"/><ellipse cx="162.8957788270216" cy="321.7264859170569" rx="42.09789245897937" ry="116.70626397022343" transform="rotate(170.52631578947367 162.8957788270216 321.7264859170569)"/><ellipse cx="161.4747554720729" cy="310.90047360234786" rx="39.040390958062765" ry="109.10102107564637" transform="rotate(175.26315789473685 161.4747554720729 310.90047360234786)"/><ellipse cx="161" cy="300" rx="38" ry="101.00000000000001" transform="rotate(180 161 300)"/><ellipse cx="161.4747554720729" cy="289.0995263976522" rx="39.04039095806276" ry="92.89897892435364" transform="rotate(184.73684210526315 161.4747554720729 289.0995263976522)"/><ellipse cx="162.8957788270216" cy="278.27351408294317" rx="42.09789245897936" ry="85.2937360297766" transform="rotate(189.47368421052633 162.8957788270216 278.27351408294317)"/><ellipse cx="165.25336303443305" cy="267.59591569741457" rx="46.985387037113505" ry="78.64970813635057" transform="rotate(194.21052631578948 165.25336303443305 267.59591569741457)"/><ellipse cx="168.53140340361176" cy="257.1396700649818" rx="53.40376262383745" ry="73.37350621733657" transform="rotate(198.94736842105263 168.53140340361176 257.1396700649818)"/><ellipse cx="172.707507594947" cy="246.97620394580807" rx="60.96021804704072" ry="69.78803102387907" transform="rotate(203.68421052631578 172.707507594947 246.97620394580807)"/><ellipse cx="177.75314858229797" cy="237.17494411910636" rx="69.19230225394065" ry="68.11271173077989" transform="rotate(208.42105263157896 177.75314858229797 237.17494411910636)"/><ellipse cx="183.63385952150853" cy="227.80284312783965" rx="77.59621606954495" ry="68.45007698771016" transform="rotate(213.1578947368421 183.63385952150853 227.80284312783965)"/><ellipse cx="190.30946919390124" cy="218.9239219249639" rx="85.6576444382009" ry="70.77948022038308" transform="rotate(217.89473684210526 190.30946919390124 218.9239219249639)"/><ellipse cx="197.7343764164347" cy="210.59883254540216" rx="92.88323223144869" ry="74.958363189919" transform="rotate(222.6315789473684 197.7343764164347 210.59883254540216)"/><ellipse cx="205.857861544022" cy="202.88444379114662" rx="98.83077731947736" ry="80.73098048124095" transform="rotate(227.3684210526316 205.857861544022 202.88444379114662)"/><ellipse cx="214.62443293613615" cy="195.83345275967605" rx="103.13629310627195" ry="87.74405098645198" transform="rotate(232.10526315789474 214.62443293613615 195.83345275967605)"/><ellipse cx="223.97420602098265" cy="189.49402486934622" rx="105.53628431569257" ry="95.5683785207358" transform="rotate(236.8421052631579 223.97420602098265 189.49402486934622)"/><ellipse cx="233.8433123678467" cy="183.90946484074348" rx="105.88387276222679" ry="103.72511840058692" transform="rotate(241.57894736842104 233.8433123678467 183.90946484074348)"/><ellipse cx="244.1643359732373" cy="179.1179208815324" rx="104.15778621782158" ry="111.71508248375457" transform="rotate(246.31578947368422 244.1643359732373 179.1179208815324)"/><ellipse cx="254.86677378054895" cy="175.15212409551623" rx="100.463660260926" ry="119.04928921804004" transform="rotate(251.05263157894737 254.86677378054895 175.15212409551623)"/><ellipse cx="265.87751728742893" cy="172.0391648960084" rx="95.0275734352752" ry="125.27888905221334" transform="rotate(255.78947368421052 265.87751728742893 172.0391648960084)"/><ellipse cx="277.121351950978" cy="169.80030795084065" rx="88.18221136326045" ry="130.02263378981417" transform="rotate(260.5263157894737 277.121351950978 169.80030795084065)"/><ellipse cx="288.52147097934574" cy="168.45084692311957" rx="80.34650656278718" ry="132.9902087759979" transform="rotate(265.2631578947368 288.52147097934574 168.45084692311957)"/><ellipse cx="300" cy="168" rx="72.00000000000001" ry="134" transform="rotate(270 300 168)"/><ellipse cx="311.4785290206542" cy="168.45084692311957" rx="63.65349343721285" ry="132.9902087759979" transform="rotate(274.7368421052632 311.4785290206542 168.45084692311957)"/><ellipse cx="322.87864804902193" cy="169.80030795084065" rx="55.81778863673958" ry="130.0226337898142" transform="rotate(279.4736842105263 322.87864804902193 169.80030795084065)"/><ellipse cx="334.122482712571" cy="172.03916489600837" rx="48.972426564724834" ry="125.27888905221337" transform="rotate(284.2105263157895 334.122482712571 172.03916489600837)"/><ellipse cx="345.133226219451" cy="175.15212409551623" rx="43.53633973907402" ry="119.04928921804007" transform="rotate(288.94736842105266 345.133226219451 175.15212409551623)"/><ellipse cx="355.83566402676263" cy="179.11792088153237" rx="39.84221378217844" ry="111.7150824837546" transform="rotate(293.6842105263158 355.83566402676263 179.11792088153237)"/><ellipse cx="366.15668763215325" cy="183.90946484074345" rx="38.11612723777323" ry="103.72511840058696" transform="rotate(298.42105263157896 366.15668763215325 183.90946484074345)"/><ellipse cx="376.0257939790173" cy="189.49402486934622" rx="38.46371568430743" ry="95.56837852073585" transform="rotate(303.1578947368421 376.0257939790173 189.49402486934622)"/><ellipse cx="385.3755670638638" cy="195.83345275967605" rx="40.863706893728036" ry="87.74405098645202" transform="rotate(307.89473684210526 385.3755670638638 195.83345275967605)"/><ellipse cx="394.14213845597806" cy="202.88444379114662" rx="45.169222680522644" ry="80.73098048124093" transform="rotate(312.63157894736844 394.14213845597806 202.88444379114662)"/><ellipse cx="402.26562358356523" cy="210.59883254540213" rx="51.11676776855128" ry="74.95836318991903" transform="rotate(317.36842105263156 402.26562358356523 210.59883254540213)"/><ellipse cx="409.69053080609876" cy="218.9239219249639" rx="58.34235556179907" ry="70.77948022038309" transform="rotate(322.10526315789474 409.69053080609876 218.9239219249639)"/><ellipse cx="416.3661404784915" cy="227.80284312783965" rx="66.403783930455" ry="68.45007698771016" transform="rotate(326.8421052631579 416.3661404784915 227.80284312783965)"/><ellipse cx="422.2468514177019" cy="237.17494411910621" rx="74.80769774605919" ry="68.11271173077989" transform="rotate(331.57894736842104 422.2468514177019 237.17494411910621)"/><ellipse cx="427.292492405053" cy="246.9762039458081" rx="83.0397819529593" ry="69.78803102387909" transform="rotate(336.3157894736842 427.292492405053 246.9762039458081)"/><ellipse cx="431.46859659638824" cy="257.1396700649818" rx="90.59623737616252" ry="73.37350621733655" transform="rotate(341.05263157894734 431.46859659638824 257.1396700649818)"/><ellipse cx="434.7466369655669" cy="267.5959156974144" rx="97.01461296288643" ry="78.6497081363505" transform="rotate(345.7894736842105 434.7466369655669 267.5959156974144)"/><ellipse cx="437.10422117297844" cy="278.27351408294317" rx="101.90210754102063" ry="85.29373602977657" transform="rotate(350.5263157894737 437.10422117297844 278.27351408294317)"/><ellipse cx="438.5252445279271" cy="289.0995263976521" rx="104.95960904193721" ry="92.89897892435356" transform="rotate(355.2631578947368 438.5252445279271 289.0995263976521)"/></svg><article>
+  <small>Systems engineer</small><h1>~/jordan<br>_lee<span>▮</span></h1><p>I write the parts nobody sees: queues, caches and the scripts that keep them running.</p><strong>Selected work&emsp;↗</strong></article></main>
+  <section><small>01&emsp;/&emsp;work</small><h2>Project index</h2>
+  <div class="index"><div><div class="line"><small>01</small><h3>relay</h3>Message queue&emsp;↗</div></div><div><div class="line"><small>02</small><h3>shelfcache</h3>Edge cache&emsp;↗</div></div><div><div class="line"><small>03</small><h3>tideline</h3>Log pipeline&emsp;↗</div></div><div><div class="line"><small>04</small><h3>fieldkit</h3>CLI toolkit&emsp;↗</div></div></div></section>
+  <section><small>About</small><h2>Ten years in infrastructure. Happiest with a terminal, a profiler and a hard problem.</h2></section><footer><small>Contact</small><h2>Send a message: the inbox is always open.</h2></footer>
   <p class="concept">Concept preview</p>
 </body>
 </html>

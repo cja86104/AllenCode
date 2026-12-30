@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nora Kim (concept preview)</title>
+  <title>folio (concept preview)</title>
   <style>
     @font-face { font-family: 'Instrument Serif'; src: url('../../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2') format('woff2'); }
     @font-face { font-family: 'Instrument Serif'; font-style: italic; src: url('../../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2'); }
@@ -25,103 +25,17 @@
     h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: -0.02em; }
     section { padding-top: 56px; padding-bottom: 56px; }
     .concept { position: fixed; right: 20px; bottom: 20px; z-index: 10; padding: 10px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.78); color: #fff; font: 500 11px/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; }
-    .intro { padding-top: 72px; padding-bottom: 40px; }
-    .intro h1 { font-size: 92px; line-height: 0.95; }
-    .intro .role { font-family: var(--mono); font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); margin: 22px 0 14px; }
-    .intro .lede { font-size: 22px; color: var(--muted); max-width: 28em; }
-    .work { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
-    .work .title { font-family: var(--display); font-size: 28px; margin-top: 14px; }
-    .about { display: grid; grid-template-columns: 0.4fr 0.6fr; gap: 40px; }
-    .about h2 { font-size: 40px; }
-    .about p { font-size: 20px; color: var(--muted); }
-    .contact { text-align: center; padding-top: 88px; padding-bottom: 120px; }
-    .contact h2 { font-size: 48px; margin-bottom: 26px; }
+
   </style>
+  <link rel="stylesheet" href="../editions.css">
 </head>
-<body>
-  <header class="top wrap">
-    <a class="brand" href="#">Nora Kim</a>
-    <nav><a href="#">Work</a><a href="#">Studio</a><a href="#">Classes</a><a href="#">Contact</a></nav>
-  </header>
-  <section class="intro wrap">
-    <h1>Nora Kim</h1>
-    <p class="role">Ceramic artist</p>
-    <p class="lede">Hand-thrown stoneware for everyday tables, made in a small studio by the river.</p>
-  </section>
-  <section class="work wrap">
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="River Series">
-        <defs>
-          <linearGradient id="sky-195" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(195 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(225 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-195)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(245 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(195 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(195 40% 30%)"/>
-      </svg>
-      <p class="title">River Series</p>
-      <p class="muted">Bowls</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="Ash Glaze">
-        <defs>
-          <linearGradient id="sky-30" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(30 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(60 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-30)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(80 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(30 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(30 40% 30%)"/>
-      </svg>
-      <p class="title">Ash Glaze</p>
-      <p class="muted">Mugs</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="Field Vases">
-        <defs>
-          <linearGradient id="sky-95" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(95 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(125 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-95)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(145 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(95 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(95 40% 30%)"/>
-      </svg>
-      <p class="title">Field Vases</p>
-      <p class="muted">Vases</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="Table Set">
-        <defs>
-          <linearGradient id="sky-15" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(15 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(45 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-15)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(65 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(15 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(15 40% 30%)"/>
-      </svg>
-      <p class="title">Table Set</p>
-      <p class="muted">Commissions</p>
-    </a>
-  </section>
-  <section class="about wrap">
-    <h2>About</h2>
-    <p>Every piece is thrown, trimmed and glazed by hand. Classes run on weekends for every level.</p>
-  </section>
-  <section class="contact wrap">
-    <h2>Ask about a commission or a class.</h2>
-    <a class="button" href="#contact">Get in touch</a>
-  </section>
+<body class="folio">
+  <header><b>◒&emsp;Nora Kim</b><nav><span>Work</span><span>Studio</span><span>Classes</span><span>Contact</span></nav></header>
+  <main><img alt="" src="../photos/clay.jpg"><article>
+  <small>Ceramic artist</small><h1>Nora <i>Kim</i></h1><p>Hand-thrown stoneware for everyday tables, made in a small studio by the river.</p><strong>Explore the collection&emsp;↗</strong></article></main>
+  <section><small>01&emsp;/&emsp;Work</small><h2>The collection</h2>
+  <div class="gallery"><div><img alt="" src="../photos/bowls.jpg"><div class="line"><small>01</small><h3>River Series</h3>Bowls&emsp;↗</div></div><div><img alt="" src="../photos/mugs.jpg"><div class="line"><small>02</small><h3>Ash Glaze</h3>Mugs&emsp;↗</div></div><div><img alt="" src="../photos/vases.jpg"><div class="line"><small>03</small><h3>Field Vases</h3>Vases&emsp;↗</div></div><div><img alt="" src="../photos/clay.jpg"><div class="line"><small>04</small><h3>Table Set</h3>Commissions&emsp;↗</div></div></div></section>
+  <section><small>About</small><h2>Every piece is thrown, trimmed and glazed by hand. Classes run on weekends for every level.</h2></section><footer><small>Contact</small><h2>Ask about a commission or a class.</h2></footer>
   <p class="concept">Concept preview</p>
 </body>
 </html>

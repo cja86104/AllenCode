@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fernly (concept preview)</title>
+  <title>ignite (concept preview)</title>
   <style>
     @font-face { font-family: 'Instrument Serif'; src: url('../../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2') format('woff2'); }
     @font-face { font-family: 'Instrument Serif'; font-style: italic; src: url('../../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2'); }
@@ -25,68 +25,23 @@
     h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: -0.02em; }
     section { padding-top: 56px; padding-bottom: 56px; }
     .concept { position: fixed; right: 20px; bottom: 20px; z-index: 10; padding: 10px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.78); color: #fff; font: 500 11px/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; }
-    .hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; padding-top: 48px; }
-    .hero h1 { font-size: 64px; line-height: 1.02; margin: 18px 0 20px; }
-    .hero .lede { font-size: 19px; color: var(--muted); max-width: 30em; margin-bottom: 32px; }
-    .window { padding: 18px; }
-    .window .dots { display: flex; gap: 6px; margin-bottom: 16px; }
-    .window .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
-    .window .rows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .window .rows b { height: 64px; border-radius: 10px; background: var(--line); }
-    .window .rows b:nth-child(1) { grid-column: span 2; background: var(--accent); opacity: 0.85; }
-    .window .rows b:nth-child(5) { grid-column: span 2; height: 110px; }
-    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .features .card { padding: 28px; }
-    .features h3 { font-size: 26px; margin-bottom: 8px; }
-    .steps ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
-    .steps li { counter-increment: step; padding-top: 18px; border-top: 2px solid var(--accent); font-size: 18px; }
-    .steps li::before { content: '0' counter(step); display: block; font-family: var(--mono); font-size: 13px; color: var(--accent); margin-bottom: 8px; }
-    .closing { text-align: center; padding-top: 96px; padding-bottom: 120px; }
-    .closing h2 { font-size: 52px; margin-bottom: 28px; }
+
   </style>
+  <link rel="stylesheet" href="../editions.css">
 </head>
-<body>
-  <header class="top wrap">
-    <a class="brand" href="#">Fernly</a>
-    <nav><a href="#">Product</a><a href="#">How it works</a><a href="#">Sign in</a></nav>
-  </header>
-  <section class="hero wrap">
-    <div>
-      <p class="eyebrow">Scheduling for small teams</p>
-      <h1>Your week, planned in one place.</h1>
-      <p class="lede">Fernly turns scattered calendars into one shared plan the whole team can see.</p>
-      <a class="button" href="#start">Start planning</a>
-    </div>
-    <div class="window card" aria-hidden="true">
-      <div class="dots"><i></i><i></i><i></i></div>
-      <div class="rows"><b></b><b></b><b></b><b></b><b></b><b></b></div>
-    </div>
-  </section>
-  <section class="features wrap">
-    <div class="card">
-      <h3>Shared calendars</h3>
-      <p class="muted">Every teammate's week, side by side.</p>
-    </div>
-    <div class="card">
-      <h3>Gentle reminders</h3>
-      <p class="muted">A nudge before anything slips.</p>
-    </div>
-    <div class="card">
-      <h3>One-link invites</h3>
-      <p class="muted">Bring the team in with a single link.</p>
-    </div>
-  </section>
-  <section class="steps wrap">
-    <ol>
-      <li>Connect your calendars</li>
-      <li>Invite your team</li>
-      <li>Plan the week together</li>
-    </ol>
-  </section>
-  <section class="closing wrap">
-    <h2>Ready when your team is.</h2>
-    <a class="button" href="#start">Start planning</a>
-  </section>
+<body class="ignite">
+  <header><b>✳ Fernly</b><nav><span>Product</span><span>How it works</span><span>Sign in</span></nav></header><main><article><small>●&emsp;Scheduling for small teams</small><h1>Your week,<br><i>planned</i> in<br>one place.</h1><p>Fernly turns scattered calendars into one shared plan the whole team can see.</p><strong>Start planning&emsp;↗</strong></article>
+  <aside><small>Workspace&emsp; /&emsp; Team calendar</small><h3>September&emsp;2026</h3>
+  <div class="week"><div>Mon 14<b style="margin-top:32px">Planning<br>↗</b>
+  <b>Design</b></div><div>Tue 15<b style="margin-top:102px">Standup<br>↗</b>
+  <b>Lunch</b></div><div>Wed 16<b style="margin-top:20px">Review<br>↗</b>
+  <b>Sync</b></div><div>Thu 17<b style="margin-top:150px">Research<br>↗</b>
+  <b>Walk</b></div><div>Fri 18<b style="margin-top:65px">Demo<br>↗</b>
+  <b>Retro</b></div></div>
+  <div class="line">Coming up&emsp; •&emsp; Product review <b>10:30 AM</b></div></aside></main>
+  <section class="tiles"><div><h3>Shared calendars</h3><p>Every teammate's week, side by side.</p></div><div><h3>Gentle reminders</h3><p>A nudge before anything slips.</p></div><div><h3>One-link invites</h3><p>Bring the team in with a single link.</p></div></section>
+  <section><small>How it works</small><div class="line">01<h3>Connect your calendars</h3>↗</div><div class="line">02<h3>Invite your team</h3>↗</div><div class="line">03<h3>Plan the week together</h3>↗</div></section>
+  <footer><h2>Ready when your team is.</h2><strong>Start planning&emsp;↗</strong></footer>
   <p class="concept">Concept preview</p>
 </body>
 </html>

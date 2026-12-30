@@ -102,13 +102,13 @@ export function TemplateText({ template, story, compact = false }) {
   );
 }
 
-function ChapterHeading() {
+function ChapterHeading({ showTitle = true }) {
   return (
     <div>
       <p className={`tracking-[0.3em] text-ember ${CHAPTER_LABEL}`}>{TEMPLATE_CHAPTER.eyebrow}</p>
-      <h2 className="mt-3 font-serif-display text-3xl italic leading-tight text-white sm:text-4xl lg:text-[length:clamp(2.25rem,min(2.8vw,5vh),3rem)]">
+      {showTitle && <h2 className="mt-3 font-serif-display text-3xl italic leading-tight text-white sm:text-4xl lg:text-[length:clamp(2.25rem,min(2.8vw,5vh),3rem)]">
         {TEMPLATE_CHAPTER.title}
-      </h2>
+      </h2>}
     </div>
   );
 }
@@ -316,7 +316,7 @@ function TemplatePin({ items, position, total }) {
       <div className="pin-frame sticky top-0 overflow-hidden">
         <div key={template.id} data-door-b-template={position ? undefined : template.id}>
           <div ref={wordsRef} data-world-words style={{ left: text.x, width: text.w, ...place.words }} className="absolute">
-            <ChapterHeading />
+            <ChapterHeading showTitle={!position} />
             <div className={compact ? 'mt-4' : 'mt-10'}>
               <TemplateText template={template} compact={compact} />
             </div>

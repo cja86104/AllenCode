@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ada Brooks (concept preview)</title>
+  <title>monoline (concept preview)</title>
   <style>
     @font-face { font-family: 'Instrument Serif'; src: url('../../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2') format('woff2'); }
     @font-face { font-family: 'Instrument Serif'; font-style: italic; src: url('../../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2'); }
@@ -25,103 +25,17 @@
     h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: -0.02em; }
     section { padding-top: 56px; padding-bottom: 56px; }
     .concept { position: fixed; right: 20px; bottom: 20px; z-index: 10; padding: 10px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.78); color: #fff; font: 500 11px/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; }
-    .intro { padding-top: 72px; padding-bottom: 40px; }
-    .intro h1 { font-size: 92px; line-height: 0.95; }
-    .intro .role { font-family: var(--mono); font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); margin: 22px 0 14px; }
-    .intro .lede { font-size: 22px; color: var(--muted); max-width: 28em; }
-    .work { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
-    .work .title { font-family: var(--display); font-size: 28px; margin-top: 14px; }
-    .about { display: grid; grid-template-columns: 0.4fr 0.6fr; gap: 40px; }
-    .about h2 { font-size: 40px; }
-    .about p { font-size: 20px; color: var(--muted); }
-    .contact { text-align: center; padding-top: 88px; padding-bottom: 120px; }
-    .contact h2 { font-size: 48px; margin-bottom: 26px; }
+
   </style>
+  <link rel="stylesheet" href="../editions.css">
 </head>
-<body>
-  <header class="top wrap">
-    <a class="brand" href="#">Ada Brooks</a>
-    <nav><a href="#">Work</a><a href="#">About</a><a href="#">Contact</a></nav>
-  </header>
-  <section class="intro wrap">
-    <h1>Ada Brooks</h1>
-    <p class="role">Frontend developer</p>
-    <p class="lede">I build fast, accessible interfaces for teams who care about the details.</p>
-  </section>
-  <section class="work wrap">
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="Trailhead">
-        <defs>
-          <linearGradient id="sky-210" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(210 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(240 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-210)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(260 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(210 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(210 40% 30%)"/>
-      </svg>
-      <p class="title">Trailhead</p>
-      <p class="muted">Booking app</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="Paper Lantern">
-        <defs>
-          <linearGradient id="sky-30" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(30 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(60 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-30)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(80 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(30 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(30 40% 30%)"/>
-      </svg>
-      <p class="title">Paper Lantern</p>
-      <p class="muted">Editorial site</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="Kiln">
-        <defs>
-          <linearGradient id="sky-12" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(12 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(42 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-12)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(62 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(12 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(12 40% 30%)"/>
-      </svg>
-      <p class="title">Kiln</p>
-      <p class="muted">Design system</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="Tidewater">
-        <defs>
-          <linearGradient id="sky-190" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(190 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(220 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-190)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(240 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(190 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(190 40% 30%)"/>
-      </svg>
-      <p class="title">Tidewater</p>
-      <p class="muted">Data dashboard</p>
-    </a>
-  </section>
-  <section class="about wrap">
-    <h2>About</h2>
-    <p>Eight years of shipping web interfaces. I care about load times, keyboard users and clean handoffs.</p>
-  </section>
-  <section class="contact wrap">
-    <h2>Have a project in mind? Say hello.</h2>
-    <a class="button" href="#contact">Get in touch</a>
-  </section>
+<body class="monoline">
+  <header><b>✳&emsp;AB®</b><nav><span>Work</span><span>About</span><span>Contact</span></nav></header>
+  <main><svg viewBox="0 0 600 600" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(0 300 300) translate(-72.2 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(1.2 300 300) translate(-70.3 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(2.4 300 300) translate(-68.39999999999999 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(3.5999999999999996 300 300) translate(-66.5 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(4.8 300 300) translate(-64.6 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(6 300 300) translate(-62.699999999999996 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(7.199999999999999 300 300) translate(-60.8 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(8.4 300 300) translate(-58.9 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(9.6 300 300) translate(-57 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(10.799999999999999 300 300) translate(-55.099999999999994 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(12 300 300) translate(-53.199999999999996 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(13.2 300 300) translate(-51.3 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(14.399999999999999 300 300) translate(-49.4 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(15.6 300 300) translate(-47.5 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(16.8 300 300) translate(-45.599999999999994 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(18 300 300) translate(-43.699999999999996 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(19.2 300 300) translate(-41.8 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(20.4 300 300) translate(-39.9 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(21.599999999999998 300 300) translate(-38 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(22.8 300 300) translate(-36.1 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(24 300 300) translate(-34.199999999999996 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(25.2 300 300) translate(-32.3 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(26.4 300 300) translate(-30.4 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(27.599999999999998 300 300) translate(-28.5 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(28.799999999999997 300 300) translate(-26.599999999999998 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(30 300 300) translate(-24.7 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(31.2 300 300) translate(-22.799999999999997 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(32.4 300 300) translate(-20.9 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(33.6 300 300) translate(-19 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(34.8 300 300) translate(-17.099999999999998 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(36 300 300) translate(-15.2 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(37.199999999999996 300 300) translate(-13.299999999999999 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(38.4 300 300) translate(-11.399999999999999 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(39.6 300 300) translate(-9.5 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(40.8 300 300) translate(-7.6 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(42 300 300) translate(-5.699999999999999 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(43.199999999999996 300 300) translate(-3.8 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(44.4 300 300) translate(-1.9 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(45.6 300 300) translate(0 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(46.8 300 300) translate(1.9 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(48 300 300) translate(3.8 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(49.199999999999996 300 300) translate(5.699999999999999 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(50.4 300 300) translate(7.6 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(51.6 300 300) translate(9.5 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(52.8 300 300) translate(11.399999999999999 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(54 300 300) translate(13.299999999999999 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(55.199999999999996 300 300) translate(15.2 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(56.4 300 300) translate(17.099999999999998 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(57.599999999999994 300 300) translate(19 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(58.8 300 300) translate(20.9 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(60 300 300) translate(22.799999999999997 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(61.199999999999996 300 300) translate(24.7 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(62.4 300 300) translate(26.599999999999998 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(63.599999999999994 300 300) translate(28.5 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(64.8 300 300) translate(30.4 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(66 300 300) translate(32.3 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(67.2 300 300) translate(34.199999999999996 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(68.39999999999999 300 300) translate(36.1 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(69.6 300 300) translate(38 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(70.8 300 300) translate(39.9 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(72 300 300) translate(41.8 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(73.2 300 300) translate(43.699999999999996 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(74.39999999999999 300 300) translate(45.599999999999994 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(75.6 300 300) translate(47.5 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(76.8 300 300) translate(49.4 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(78 300 300) translate(51.3 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(79.2 300 300) translate(53.199999999999996 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(80.39999999999999 300 300) translate(55.099999999999994 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(81.6 300 300) translate(57 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(82.8 300 300) translate(58.9 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(84 300 300) translate(60.8 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(85.2 300 300) translate(62.699999999999996 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(86.39999999999999 300 300) translate(64.6 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(87.6 300 300) translate(66.5 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(88.8 300 300) translate(68.39999999999999 0)"/><rect x="135" y="117" width="330" height="366" rx="42" fill="none" stroke="#3424db" stroke-width="3" transform="rotate(90 300 300) translate(70.3 0)"/></svg><article>
+  <small>Frontend developer</small><h1>Ada<br>Brooks.</h1><p>I build fast, accessible interfaces for teams who care about the details.</p><strong>Selected work&emsp;↗</strong></article></main>
+  <section><small>01&emsp;/&emsp;Work</small><h2>Project index</h2>
+  <div class="index"><div><div class="line"><small>01</small><h3>Trailhead</h3>Booking app&emsp;↗</div></div><div><div class="line"><small>02</small><h3>Paper Lantern</h3>Editorial site&emsp;↗</div></div><div><div class="line"><small>03</small><h3>Kiln</h3>Design system&emsp;↗</div></div><div><div class="line"><small>04</small><h3>Tidewater</h3>Data dashboard&emsp;↗</div></div></div></section>
+  <section><small>About</small><h2>Eight years of shipping web interfaces. I care about load times, keyboard users and clean handoffs.</h2></section><footer><small>Contact</small><h2>Have a project in mind? Say hello.</h2></footer>
   <p class="concept">Concept preview</p>
 </body>
 </html>

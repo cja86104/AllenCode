@@ -4,6 +4,7 @@
 // excerpt is copied from its page, and record.mjs films each page for the template's loop.
 // Usage: node tools/previews/build.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { edition } from './editions.mjs';
 import { PREVIEWS } from './previews.config.js';
 import { isMain } from '../shared/isMain.mjs';
 
@@ -407,7 +408,13 @@ export function render(p) {
 export function buildPreviews(outDir = 'tools/previews/src') {
   mkdirSync(outDir, { recursive: true });
   for (const [id, preview] of Object.entries(PREVIEWS)) {
-    writeFileSync(`${outDir}/${id}.html`, render(preview));
+    // Hearth and Studio film their own apps. Keep their original excerpt sources intact.
+    const html = id === 'studio' || id === 'hearth'
+      ? render(preview)
+      : page(id, preview.theme, '', [edition(id, preview)])
+          .replace('</head>', '  <link rel="stylesheet" href="../editions.css">\n</head>')
+          .replace('<body>', '<body class="' + id + '">');
+    writeFileSync(`${outDir}/${id}.html`, html);
     console.log(`${outDir}/${id}.html`);
   }
 }

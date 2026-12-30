@@ -1,4 +1,5 @@
 // @ts-check
+import { templateDetails } from '../content/templateDetails.js';
 import layout from './studioLayout.js';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -27,6 +28,7 @@ function TemplateCard({ template }) {
   const [isPinned, setIsPinned] = useState(false);
   const isPreviewPlaying = isHovered || isPinned;
   const previewLabel = isPreviewPlaying ? 'Playing · tap to pause' : 'Hover or tap to play';
+  const inside = templateDetails(template);
   const ready = template.status === 'ready';
   const file = ready ? `${template.id}/` : `${template.id}.html`;
 
@@ -65,7 +67,7 @@ function TemplateCard({ template }) {
           poster={template.poster}
           alt={templateLoopAlt(template)}
           active={isPreviewPlaying}
-          className="aspect-[16/9] w-full"
+          className="aspect-[16/10] w-full"
         />
         <button
           type="button"
@@ -105,13 +107,13 @@ function TemplateCard({ template }) {
           ))}
         </div>
 
-        {template.inside && (
+        {inside && (
           <details className="mt-5 border-y border-white/10">
             <summary className="cursor-pointer py-3 text-sm font-semibold text-white/90 marker:text-ember hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember">
               What’s inside
             </summary>
             <ul className="space-y-3 pb-4 pl-5 text-sm leading-relaxed text-white/75 list-disc marker:text-ember">
-              {template.inside.map(({ name, description }) => (
+              {inside.map(({ name, description }) => (
                 <li key={name}><strong className="text-white">{name}</strong> — {description}</li>
               ))}
             </ul>

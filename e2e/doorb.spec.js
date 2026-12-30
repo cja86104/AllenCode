@@ -33,6 +33,7 @@ test('mobile Studio gives each template its own scroll section', async ({ page }
   for (const [index, id] of ids.entries()) {
     const section = sections.nth(index);
     await expect(section).toHaveAttribute('data-door-b-template', id);
+    await expect(section.getByText('Pick one. I make it yours.')).toHaveCount(0);
     await scrollSection(page, section, .5);
     await expect(section.locator('[data-world-words]')).toBeInViewport();
     await expect(section.locator('[data-layer-stage]')).toBeInViewport();

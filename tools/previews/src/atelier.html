@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Atelier Morrow (concept preview)</title>
+  <title>atelier (concept preview)</title>
   <style>
     @font-face { font-family: 'Instrument Serif'; src: url('../../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2') format('woff2'); }
     @font-face { font-family: 'Instrument Serif'; font-style: italic; src: url('../../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2'); }
@@ -25,103 +25,17 @@
     h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: -0.02em; }
     section { padding-top: 56px; padding-bottom: 56px; }
     .concept { position: fixed; right: 20px; bottom: 20px; z-index: 10; padding: 10px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.78); color: #fff; font: 500 11px/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; }
-    .intro { padding-top: 72px; padding-bottom: 40px; }
-    .intro h1 { font-size: 92px; line-height: 0.95; }
-    .intro .role { font-family: var(--mono); font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); margin: 22px 0 14px; }
-    .intro .lede { font-size: 22px; color: var(--muted); max-width: 28em; }
-    .work { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
-    .work .title { font-family: var(--display); font-size: 28px; margin-top: 14px; }
-    .about { display: grid; grid-template-columns: 0.4fr 0.6fr; gap: 40px; }
-    .about h2 { font-size: 40px; }
-    .about p { font-size: 20px; color: var(--muted); }
-    .contact { text-align: center; padding-top: 88px; padding-bottom: 120px; }
-    .contact h2 { font-size: 48px; margin-bottom: 26px; }
+
   </style>
+  <link rel="stylesheet" href="../editions.css">
 </head>
-<body>
-  <header class="top wrap">
-    <a class="brand" href="#">Atelier Morrow</a>
-    <nav><a href="#">Projects</a><a href="#">Approach</a><a href="#">Journal</a><a href="#">Contact</a></nav>
-  </header>
-  <section class="intro wrap">
-    <h1>Atelier Morrow</h1>
-    <p class="role">Interior design studio</p>
-    <p class="lede">Calm, lived-in rooms, designed around the people who use them.</p>
-  </section>
-  <section class="work wrap">
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="Linden Street House">
-        <defs>
-          <linearGradient id="sky-35" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(35 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(65 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-35)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(85 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(35 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(35 40% 30%)"/>
-      </svg>
-      <p class="title">Linden Street House</p>
-      <p class="muted">Residential</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="The Reading Room">
-        <defs>
-          <linearGradient id="sky-20" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(20 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(50 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-20)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(70 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(20 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(20 40% 30%)"/>
-      </svg>
-      <p class="title">The Reading Room</p>
-      <p class="muted">Library</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="Harbor Loft">
-        <defs>
-          <linearGradient id="sky-200" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(200 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(230 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-200)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(250 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(200 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(200 40% 30%)"/>
-      </svg>
-      <p class="title">Harbor Loft</p>
-      <p class="muted">Apartment</p>
-    </a>
-    <a href="#">
-      <svg class="art" viewBox="0 0 400 260" role="img" aria-label="Orchard Cafe">
-        <defs>
-          <linearGradient id="sky-95" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="hsl(95 70% 82%)"/>
-            <stop offset="1" stop-color="hsl(125 60% 66%)"/>
-          </linearGradient>
-        </defs>
-        <rect width="400" height="260" fill="url(#sky-95)"/>
-        <circle cx="300" cy="86" r="34" fill="hsl(145 90% 92%)"/>
-        <path d="M0 190 Q100 120 210 176 T400 160 V260 H0Z" fill="hsl(95 35% 42%)"/>
-        <path d="M0 220 Q140 170 260 214 T400 206 V260 H0Z" fill="hsl(95 40% 30%)"/>
-      </svg>
-      <p class="title">Orchard Cafe</p>
-      <p class="muted">Hospitality</p>
-    </a>
-  </section>
-  <section class="about wrap">
-    <h2>About</h2>
-    <p>We start with how you live, then shape the light, the materials and the details around it.</p>
-  </section>
-  <section class="contact wrap">
-    <h2>Book a first conversation.</h2>
-    <a class="button" href="#contact">Get in touch</a>
-  </section>
+<body class="atelier">
+  <header><b>AM&emsp;/&emsp;Studio</b><nav><span>Projects</span><span>Approach</span><span>Journal</span><span>Contact</span></nav></header>
+  <main><img alt="" src="../photos/house.jpg"><article>
+  <small>Interior design studio</small><h1>Atelier <i>Morrow</i></h1><p>Calm, lived-in rooms, designed around the people who use them.</p><strong>View projects&emsp;↗</strong></article></main>
+  <section><small>01&emsp;/&emsp;Projects</small><h2>Selected spaces</h2>
+  <div class="gallery"><div><img alt="" src="../photos/house.jpg"><div class="line"><small>01</small><h3>Linden Street House</h3>Residential&emsp;↗</div></div><div><img alt="" src="../photos/library.jpg"><div class="line"><small>02</small><h3>The Reading Room</h3>Library&emsp;↗</div></div><div><img alt="" src="../photos/loft.jpg"><div class="line"><small>03</small><h3>Harbor Loft</h3>Apartment&emsp;↗</div></div><div><img alt="" src="../photos/cafe.jpg"><div class="line"><small>04</small><h3>Orchard Cafe</h3>Hospitality&emsp;↗</div></div></div></section>
+  <section><small>Approach</small><h2>We start with how you live, then shape the light, the materials and the details around it.</h2></section><footer><small>Contact</small><h2>Book a first conversation.</h2></footer>
   <p class="concept">Concept preview</p>
 </body>
 </html>
