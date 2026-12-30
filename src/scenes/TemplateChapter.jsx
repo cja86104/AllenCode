@@ -291,7 +291,7 @@ function LayerTemplateChapter({ items }) {
       data-layer-chapter
       // Only the segment on screen is drawn, so the chapter names its order for the path bar (Living Source Phase 3).
       data-template-order={items.map((item) => item.template.id).join(' ')}
-      style={{ height: `${count * SEGMENT_VH + 100}vh` }}
+      style={{ height: `${count * (phone ? 125 : SEGMENT_VH) + 100}vh` }}
       className="relative"
     >
       <div className="pin-frame sticky top-0 overflow-hidden">

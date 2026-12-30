@@ -6,6 +6,29 @@ const HOME = '/';
 const DOOR_A = "I'm building a product or business";
 const DOOR_B = 'I want a site for me or my family';
 
+test('mobile Studio opening stays anchored while scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto(HOME);
+  const type = page.locator('.source-type');
+  await expect(type).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const top = () => type.evaluate(el => el.getBoundingClientRect().top);
+  const start = await top();
+  await expect(page.locator('.source-phrase').first()).toHaveCSS('color', 'rgb(249, 115, 22)');
+  await expect(page.locator('footer p.font-serif-display')).toHaveCSS('color', 'rgb(249, 115, 22)');
+  const print = page.locator('.source-print');
+  await print.dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 90, clientY: 300 });
+  await expect(print).not.toHaveAttribute('data-inspect', '');
+  await print.dispatchEvent('pointercancel', { pointerType: 'touch' });
+  for (const y of [60, 300, 600]) {
+    await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), y);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
+    expect(Math.abs(await top() - start)).toBeLessThan(1);
+  }
+  await expect(page.locator('.source-phrase').last()).toHaveCSS('opacity', '1');
+  await expect(print).not.toHaveAttribute('data-inspect', '');
+});
+
 test('the approved line and headline are real text in the DOM', async ({ page }) => {
   await page.goto(HOME);
   await expect(page.getByText('It all starts with an empty file…')).toHaveCount(1);

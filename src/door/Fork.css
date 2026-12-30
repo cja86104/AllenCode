@@ -98,7 +98,7 @@ html:not([data-likely-world]) [data-door-card=b] i:last-child {background-image:
 }
 @media(max-width:800px) {
   #choose-path {width:90%; scroll-margin-top:76px}
-  .fork-pair {grid-template-columns:1fr; grid-template-rows:repeat(2,clamp(265px,38svh,360px))}
+  .fork-pair {grid-template-columns:1fr; grid-template-rows:repeat(2,clamp(265px,38svh,360px)); row-gap:clamp(1.5rem,4svh,2.5rem)}
   .fork-pair button {--pad:18px; grid-column:1}
   .fork-pair button[data-door-card=b] {grid-column:1; grid-row:2}
   .fork-pair button[data-opening] {grid-row:1 / 3}

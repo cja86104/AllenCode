@@ -23,6 +23,8 @@ async function details(page,id) {
   await page.keyboard.press('Enter');
   const panel=section.locator('dialog');
   await expect(panel).toBeVisible();
+  await expect(panel).toHaveCSS('cursor',/url.*6 6, auto/);
+  await expect(panel.locator('.building-close')).toHaveCSS('cursor',/url.*12 12, pointer/);
   await expect(panel.locator('a[href="/templates"]')).toBeVisible();
   await expect(panel.getByRole('heading',{name:'What’s inside'})).toBeVisible();
   await expect(panel.locator('dt')).toHaveCount(id==='hearth'?5:3);

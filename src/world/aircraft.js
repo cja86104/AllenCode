@@ -156,7 +156,7 @@ export function createAircraft(gl,compile){
         const brand=banner.indexOf('Allen Code Co.');
         for(let i=0;i<ribbon.length;i++){
           ctx.fillStyle=i>=banner.length?'#60d9b1':
-            (i>=name && i<name+11)||(i>=brand && i<brand+14)?'#ff882f':'#d7e9f4';
+            (i>=name && i<name+11)||i>=brand?'#ff882f':'#d7e9f4';
           ctx.fillText(ribbon[i],i*32+16,50);
         }
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);

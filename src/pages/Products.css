@@ -34,9 +34,14 @@
 [data-product-still] {width:100%; height:auto; aspect-ratio:4/3; object-fit:cover}
 .product-portrait {box-shadow:0 25px 65px #0005}
 @media(max-width:767px) {
+  .collection-piece {padding-block:3.25rem}
+  .collection-piece .piece-status {margin-top:1.25rem}
+  html:not([data-likely-world]) .product-opening {padding-bottom:3rem}
+  html:not([data-likely-world]) .product-opening ~ div section {margin-top:6.5rem}
+  html:not([data-likely-world]) .product-opening ~ div section .grid {row-gap:2rem}
   .collection-intro, .product-opening {padding-top:6.5rem}
   .collection-intro h1 {font-size:clamp(2.4rem,11.8vw,4.8rem)}
-  .piece-link {gap:1.35rem}
+  .piece-link {gap:2rem}
   .piece-link [data-card-media] {grid-row:1}
   .piece-copy h2 {margin:.75rem 0}
   .piece-open {margin-top:1rem}

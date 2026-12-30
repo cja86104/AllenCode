@@ -1,6 +1,10 @@
 // @ts-check
 // Render the same layout before and after the lazy canvas mounts.
 export default `
+@media(max-width:767px){
+  html:not([data-likely-world]) [data-studio] [data-designs] {margin-top:3rem;row-gap:3.5rem}
+  html:not([data-likely-world]) [data-studio] header {padding-bottom:4.5rem}
+}
 [data-likely-world] [data-studio] [data-designs],
 [data-likely-world] [data-studio] header div.grid { grid-template-columns:1fr; gap:2rem }
 [data-likely-world] [data-studio] header aside {grid-template-columns:1fr 1fr; gap:1rem; border:0; padding:0}

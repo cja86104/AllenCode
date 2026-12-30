@@ -41,7 +41,7 @@ export default function Footer() {
             <p className="mono text-sm font-bold uppercase tracking-[0.2em]">
               Allen<span className="text-ember">Code</span> Co.
             </p>
-            <p className="mt-4 max-w-sm font-serif-display text-2xl italic leading-tight text-white/90">
+            <p className="mt-4 max-w-sm font-serif-display text-2xl italic leading-tight text-ember">
               Built by curiosity. Proven through creation.
             </p>
             <div className="mt-6 flex flex-col gap-3 text-sm">

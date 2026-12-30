@@ -98,6 +98,8 @@
 | Studio services 9 (2026-12-29) | Numbered Studio service index, phone picker, scoped terms and editable service brief. Engineering room retained. | npm run verify passed (735 tests), 9 focused Chromium checks passed. AI integration jump and Contact prefill passed in iPhone WebKit emulation. Physical phone untested. |
 | Studio About 10 (2026-12-29) | Founder portrait and five illustrated milestones, direct contact and services links. Existing 3D workshop retained. | npm run verify passed (735 tests), 9 focused Chromium checks passed. Portrait, timeline and Services link checked in iPhone WebKit emulation. Physical phone untested. |
 | Team wording (2026-12-29) | Updated current studio descriptions across About, home, Services, navigation and public metadata. Preserved personal history and the recorded 2023 excerpt. No design changes. | npm run verify passed (735 tests), 12 focused Chromium checks passed. About and Contact link passed in iPhone WebKit emulation. |
+| World dialog cursor (2026-12-29) | Both roads share the Studio inspector's browser-drawn dot and ring above native dialogs. | npm run verify passed (735 tests), 5 focused Chromium checks passed. |
+| Mobile Studio spacing (2026-12-29) | Stabilized Studio opening, increased mobile spacing except Contact, orange Studio and World tagline. | npm run verify passed (735 tests), 23 focused Chromium checks passed. Opening checked in iPhone WebKit emulation. Physical phone untested. |
 
 ## Session rules (replace the unavailable `blueprint-guardian` agent)
 

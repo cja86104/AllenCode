@@ -113,6 +113,8 @@
   .studio-story h1 {font-size:clamp(4.2rem,18vw,7rem); margin:1rem 0 0}
   .studio-story figure {width:82%; max-width:22rem; margin:0 auto .65rem}
   .studio-story .mono {font-size:.65rem; letter-spacing:.12em}
-  .story-years li {padding-bottom:4rem}
+  .story-years li {padding-bottom:6rem}
+  .story-years,.story-close {margin-top:6.5rem; padding-top:4rem}
+  .studio-story header {gap:2.75rem}
   .story-years svg {width:4rem}
 }

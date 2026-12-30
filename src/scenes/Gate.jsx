@@ -1,5 +1,5 @@
 // @ts-check
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useField } from '../field/fieldBus.js';
 import { usePrefersReducedMotion } from '../field/environment.js';
 import CodeBeside from '../field/CodeBeside.jsx';
@@ -71,7 +71,8 @@ function PlainGate({ includeDrafts }) {
   const { mode } = useField();
   const isStatic = reducedMotion || mode === 'static' || !excerpt;
   const sectionRef = useRef(/** @type {HTMLElement | null} */ (null));
-  const { progress } = useSectionProgress(sectionRef, !isStatic);
+  const pin = useRef(/** @type {HTMLDivElement | null} */ (null));
+  const { progress } = useSectionProgress(sectionRef, !isStatic, pin);
 
   if (isStatic || !excerpt) {
     return (
@@ -91,7 +92,7 @@ function PlainGate({ includeDrafts }) {
 
   return (
     <section ref={sectionRef} data-chapter="gate" data-noscript-unpin className="source-gate">
-      <div className="pin-frame sticky top-0 overflow-hidden">
+      <div ref={pin} className="pin-frame sticky top-0 overflow-hidden">
         <SourcePrint excerpt={excerpt} turn={turn} />
       </div>
       <h1 className="sr-only">{HEADLINE_LINES.join(' ')}</h1>
@@ -102,8 +103,25 @@ function PlainGate({ includeDrafts }) {
 /** @param {{excerpt: import('../content/excerpts/index.js').Excerpt, turn:number, preview?:boolean}} props */
 export function SourcePrint({excerpt, turn, preview = false}) {
   const ink = useMemo(() => texture(excerpt.code), [excerpt]);
+  const press = useRef(0);
+  useEffect(()=>()=>window.clearTimeout(press.current),[]);
+  /** @param {import('react').PointerEvent<HTMLDivElement>} event */
+  function clearLens(event) {
+    window.clearTimeout(press.current);
+    delete event.currentTarget.dataset.inspect;
+  }
   return (
-    <div className="source-print" onPointerMove={inspect} onPointerDown={inspect}
+    <div className="source-print" onPointerMove={event=>{
+      if (event.pointerType!=='touch' || event.currentTarget.hasAttribute('data-inspect')) {
+        inspect(event.currentTarget,event.clientX,event.clientY);
+      }
+    }} onPointerDown={event=>{
+      const {currentTarget,clientX,clientY,pointerType} = event;
+      if (pointerType!=='touch') return inspect(currentTarget,clientX,clientY);
+      // A swipe cancels the pending press before the lens can flash on screen.
+      clearLens(event);
+      press.current = window.setTimeout(()=>inspect(currentTarget,clientX,clientY),220);
+    }}
       onPointerLeave={clearLens} onPointerCancel={clearLens}
       onPointerUp={event => { if (event.pointerType !== 'mouse') clearLens(event); }}>
       <svg className="source-orbit" viewBox="-200 -200 400 400" aria-hidden="true"
@@ -141,20 +159,14 @@ export function SourcePrint({excerpt, turn, preview = false}) {
   );
 }
 
-/** @param {import('react').PointerEvent<HTMLDivElement>} event */
-function inspect(event) {
-  const el = event.currentTarget;
+/** @param {HTMLDivElement} el @param {number} x @param {number} y */
+function inspect(el,x,y) {
   const box = el.querySelector('.source-type')?.getBoundingClientRect();
   if (!box) return;
   const scale = el.getBoundingClientRect().width / el.offsetWidth || 1;
-  el.style.setProperty('--lens-x', (event.clientX - box.left) / scale + 'px');
-  el.style.setProperty('--lens-y', (event.clientY - box.top) / scale + 'px');
+  el.style.setProperty('--lens-x', (x - box.left) / scale + 'px');
+  el.style.setProperty('--lens-y', (y - box.top) / scale + 'px');
   el.dataset.inspect = '';
-}
-
-/** @param {import('react').PointerEvent<HTMLDivElement>} event */
-function clearLens(event) {
-  delete event.currentTarget.dataset.inspect;
 }
 
 /** @param {string} code */

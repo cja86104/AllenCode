@@ -26,11 +26,12 @@ html[data-likely-world] .source-print {visibility:hidden}
 .source-baseline>span {color:#aaa59f; text-transform:none}
 .source-type {position:relative; overflow:hidden; font-size:min(15vw,21vh); height:2.65em; pointer-events:none}
 .source-phrase,.source-phrase>div {position:absolute; inset:0}
+.source-phrase {color:#f97316}
 .source-phrase>div {display:flex; flex-direction:column; justify-content:center}
 .source-phrase b {font-size:1em; letter-spacing:-.047em; line-height:.9; text-transform:uppercase}
 .source-phrase:last-child b {font-size:.64em}
 .source-phrase em {font-size:1.26em; letter-spacing:-.027em; line-height:1; margin-left:21%; margin-top:-.1em}
-.source-phrase em span {color:#ff7618}
+.source-phrase em span {color:#f97316}
 .source-phrase [aria-hidden=true] {opacity:0; background-clip:text; -webkit-background-clip:text; color:transparent; background-color:#361b0b}
 .source-print[data-inspect] .source-phrase>div:first-child {opacity:1}
 .source-print[data-inspect] .source-phrase>div:last-child {
@@ -49,8 +50,40 @@ html[data-likely-world] .source-print {visibility:hidden}
 }
 @media(max-height:540px) {
   .source-print {inset:110px 6vw 1vh}
-  .source-type {font-size:min(14vw,calc((100dvh - 185px)/2.7));height:2.65em}
+  .source-type {font-size:min(14vw,calc((100svh - 185px)/2.7));height:2.65em}
   .source-phrase b,.source-phrase:last-child b {max-width:none}
   .source-phrase:last-child b {font-size:.65em}
   .source-index {padding-top:4px}
+}
+@media(max-width:767px), (pointer:coarse) and (max-height:540px) {
+  /* Keep the pin and its scroll distance fixed as mobile browser bars retract. */
+  html:has(.source-gate) {overflow-x:clip}
+  .source-gate {height:200svh}
+  .source-gate > .pin-frame {height:100svh}
+  .source-gate .source-phrase,.source-gate .source-orbit {will-change:transform,opacity}
+  @supports (animation-timeline:scroll()) and (animation-range:18svh 72svh) {
+    @media(prefers-reduced-motion:no-preference) {
+      /* Same smoothstep as Gate.jsx, sampled directly by the scroll compositor. */
+      .source-gate .source-phrase,.source-gate .source-orbit {
+        animation:source-out 1s cubic-bezier(.333333,0,.666667,1) both;
+        animation-timeline:scroll(root);
+        animation-range:18svh 72svh;
+      }
+      .source-gate .source-phrase:last-child {animation-name:source-in}
+      .source-gate .source-orbit {animation-name:source-spin}
+      @keyframes source-out {
+        from {transform:translateY(0);opacity:1}
+        to {transform:translateY(-100%);opacity:0}
+      }
+      @keyframes source-in {
+        from {transform:translateY(100%);opacity:0}
+        to {transform:translateY(0);opacity:1}
+      }
+      @keyframes source-spin {from {transform:rotate(0)} to {transform:rotate(56deg)}}
+    }
+  }
+}
+@media(max-width:767px) {
+  #main:has(#choose-path) > section + section:not(#choose-path) {margin-top:clamp(3rem,9svh,6rem)}
+  #main [data-layer-chapter][data-template-chapter]:not([data-template-order]) > * + * {margin-top:7rem}
 }

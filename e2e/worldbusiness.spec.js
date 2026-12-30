@@ -63,6 +63,10 @@ test.describe('business buildings', () => {
     expect(near(box,await restRect(page))).toBe(true);
     await trigger.click();
     await expect(panel).toBeVisible();
+    await expect(page.locator('[data-cursor-dot]')).toHaveCSS('visibility','hidden');
+    await expect(panel.locator('article')).toHaveCSS('cursor',/url.*6 6, auto/);
+    await expect(panel.locator('.building-close')).toHaveCSS('cursor',/url.*12 12, pointer/);
+    await expect(panel.locator('a[href="'+href+'"]')).toHaveCSS('cursor',/url.*12 12, pointer/);
     await expect(panel.locator('a[href="'+href+'"]')).toBeVisible();
     if (id==='ai-integration') {
       await expect(panel).toContainText('AI Integration & OpenRouter Routing');
@@ -72,6 +76,7 @@ test.describe('business buildings', () => {
     await panel.getByRole('button',{name:'Close details'}).click();
     await expect(panel).toBeHidden();
     await expect(trigger).toBeFocused();
+    await expect(page.locator('[data-cursor-dot]')).toHaveCSS('visibility','visible');
   }
   test('each product opens its own details and product route', async ({page})=>{
     test.setTimeout(90000);
