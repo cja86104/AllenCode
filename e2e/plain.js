@@ -11,7 +11,7 @@ export const test = base.extend({
       try {
         window.sessionStorage.setItem('allencode:world', '0');
       } catch {
-        // Storage blocked: the test would see the 3D world; nothing to set.
+        // Storage blocked: a fresh visit is plain anyway; nothing to set.
       }
     });
     await use(page);

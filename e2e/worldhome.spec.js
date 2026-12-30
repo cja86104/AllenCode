@@ -6,7 +6,7 @@ for (const action of ['logo', 'reload']) {
   test(`desktop ${action} returns a scrolled road to the opening`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.addInitScript(() => sessionStorage.setItem('allencode:door', 'a'));
-    await page.goto('/');
+    await page.goto('/?world=1');
     const ready = page.locator('canvas[data-world][data-ready="true"]');
     await ready.waitFor();
     await page.locator('[data-world-stop="mvp-sprints"]').waitFor({ state: 'attached' });
@@ -70,16 +70,17 @@ async function forkMiddle(page) {
   });
 }
 
-test('the 3D world is the default; its prebuilt HTML knows nothing of it, and the switch gives the plain site', async ({ page, request }) => {
+test('Studio (2D) is the default; its prebuilt HTML knows nothing of the world, and the switch gives the 3D world', async ({ page, request }) => {
   const body = await (await request.get('/')).text();
   expect(body).not.toContain('data-world');
   await page.goto('/');
   const toggle = page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: 'Studio / World' });
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
-  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('[data-path-bar]')).toBeVisible();
   await expect(page.locator('canvas[data-world]')).toHaveCount(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
   await page.goto('/?world=0');
   await expect(page.locator('[data-chapter="gate"]')).toHaveCount(1);
   await expect(page.locator('canvas[data-world]')).toHaveCount(0);

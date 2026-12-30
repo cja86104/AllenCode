@@ -5,7 +5,11 @@ world becomes the default"). Decided by Chris (2026-11-17):
 - Default for: "Everyone now" (not waiting on the iPhone measurement).
 - Off switch: "Small toggle in footer" (and the phone menu), kept for the visit.
 
-**In force again (Chris, 2026-12-28):** a fresh visit starts in the Code World, as this document first
+**Superseded (Chris, 2026-12-30):** a fresh visit starts in Studio, the 2D site. The "Studio / World" switch
+or `?world=1` turns the Code World on for the visit, and the pre-paint reservation is made only then.
+The notes below record the earlier defaults.
+
+**In force 2026-12-28 to 2026-12-30:** a fresh visit starts in the Code World, as this document first
 decided. The switch keeps its "3D version" label and places, and the pre-paint reservation is made
 unless the visit turned the world off. The note below records the plain-first default in between.
 

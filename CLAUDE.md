@@ -26,7 +26,7 @@ the 3D world's: spec `docs/superpowers/specs/2026-11-27-living-source-2d-design.
 `docs/superpowers/plans/2026-11-27-living-source-phase-*.md`, baseline `docs/living-source/baseline.md`.
 Put no 3D detail in those files and no 2D detail in the 3D world's.
 
-A fresh visit starts in the 3D world (Chris, 2026-12-28); the "3D version" switch or `?world=0` gives the 2D site.
+A fresh visit starts in Studio, the 2D site (Chris, 2026-12-30); the "Studio / World" switch or `?world=1` gives the 3D world.
 The default is set in two places that must agree: `worldModeFrom` in `src/world/worldSwitch.js` and the pre-paint
 script in `index.html`.
 

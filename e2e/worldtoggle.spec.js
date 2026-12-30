@@ -3,8 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 /**
- * The "Studio / World" switch in the footer, phone menu and desktop top bar starts on for a fresh
- * visit. It turns the world off and on at once, kept for the visit, where the world can run.
+ * The "Studio / World" switch in the footer, phone menu and desktop top bar starts on Studio (2D)
+ * for a fresh visit. It turns the world on and off at once, kept for the visit, where the world can run.
  */
 
 /** @param {import('@playwright/test').Page} page */
@@ -12,7 +12,7 @@ const footerToggle = (page) => page.locator('footer').getByRole('button', { name
 
 test.describe('the 3D preference before hydration', () => {
   for (const [query, stored, on] of /** @type {const} */ ([
-    ['', null, true],
+    ['', null, false],
     ['', '1', true],
     ['', '0', false],
     ['?world=1', '0', true],
@@ -35,8 +35,12 @@ test.describe('the 3D preference before hydration', () => {
 });
 
 test.describe('the Studio / World toggle', () => {
-  test('starts in 3D, turns the world off for the visit, and turns it on again', async ({ page }) => {
+  test('starts in Studio, turns the world on for the visit, and turns it off again', async ({ page }) => {
     await page.goto('/about');
+    await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('[data-path-bar]')).toBeVisible();
+    await expect(page.locator('canvas[data-world]')).toHaveCount(0);
+    await footerToggle(page).click();
     await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
     await expect(page.locator('[data-world-stretch]')).toHaveCount(0);
@@ -84,14 +88,14 @@ test.describe('the Studio / World toggle', () => {
     await page.goto('/about');
     const top = page.getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: 'Studio / World' });
     await expect(top).toBeVisible();
-    await expect(top).toHaveAttribute('aria-pressed', 'true');
-    await top.click();
-    await expect(page.locator('canvas[data-world]')).toHaveCount(0);
     await expect(top).toHaveAttribute('aria-pressed', 'false');
-    await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'false');
-    await footerToggle(page).click();
-    await expect(top).toHaveAttribute('aria-pressed', 'true');
+    await top.click();
     await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
+    await expect(top).toHaveAttribute('aria-pressed', 'true');
+    await expect(footerToggle(page)).toHaveAttribute('aria-pressed', 'true');
+    await footerToggle(page).click();
+    await expect(top).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('canvas[data-world]')).toHaveCount(0);
   });
 
   test('is in the phone menu too', async ({ browser }) => {
@@ -100,14 +104,14 @@ test.describe('the Studio / World toggle', () => {
     await page.goto('/about');
     await page.getByRole('button', { name: 'Toggle menu' }).click();
     const toggle = page.getByRole('navigation', { name: 'Mobile' }).getByRole('button', { name: 'Studio / World' });
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
-    await toggle.tap();
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('canvas[data-world]')).toHaveCount(0);
     await toggle.tap();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
+    await toggle.tap();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('canvas[data-world]')).toHaveCount(0);
     await context.close();
   });
 

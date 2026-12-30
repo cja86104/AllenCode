@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * Code World W6: with the world on by default, no page jumps as it arrives. An inner page's stretch is
+ * Code World W6: with the world on, no page jumps as it arrives. An inner page's stretch is
  * reserved before the first paint when the world is likely to run, and the real spacer takes its place
  * in the same frame (CLS was 1.0 on every stretch page before, the page's content pushed out of view).
  */
@@ -29,12 +29,12 @@ async function shiftOf(page, path) {
 
 test.describe('no page jumps as the world arrives', () => {
   for (const path of PAGES) {
-    test(`${path}: the world on by default`, async ({ page }) => {
-      expect(await shiftOf(page, path)).toBeLessThan(0.1);
+    test(`${path}: the world on (?world=1)`, async ({ page }) => {
+      expect(await shiftOf(page, `${path}?world=1`)).toBeLessThan(0.1);
       await expect(page.locator('canvas[data-world][data-ready="true"]')).toHaveCount(1);
     });
-    test(`${path}: the plain site (?world=0)`, async ({ page }) => {
-      expect(await shiftOf(page, `${path}?world=0`)).toBeLessThan(0.1);
+    test(`${path}: the Studio default`, async ({ page }) => {
+      expect(await shiftOf(page, path)).toBeLessThan(0.1);
       await expect(page.locator('canvas[data-world]')).toHaveCount(0);
     });
   }

@@ -6,16 +6,16 @@ import { WORLD_STORAGE_KEY, setWorldMode, useWorldMode, worldModeFrom, worldPage
 
 afterEach(() => window.sessionStorage.clear());
 
-describe('the world switch (3D by default, plain opt-out)', () => {
+describe('the world switch (Studio by default, World opt-in)', () => {
   it('is off until the page has hydrated, whatever the address says', () => {
     expect(worldModeFrom({ hydrated: false, flag: '1', stored: '1' })).toBe(false);
     expect(worldModeFrom({ hydrated: false, flag: null, stored: null })).toBe(false);
   });
 
-  it('is on by default and turns the world off only after an explicit opt-out', () => {
-    expect(worldModeFrom({ hydrated: true, flag: null, stored: null })).toBe(true);
-    expect(worldModeFrom({ hydrated: true, flag: null, stored: 'invalid' })).toBe(true);
-    expect(worldModeFrom({ hydrated: true, flag: 'invalid', stored: null })).toBe(true);
+  it('is off by default and turns the world on only after an explicit opt-in', () => {
+    expect(worldModeFrom({ hydrated: true, flag: null, stored: null })).toBe(false);
+    expect(worldModeFrom({ hydrated: true, flag: null, stored: 'invalid' })).toBe(false);
+    expect(worldModeFrom({ hydrated: true, flag: 'invalid', stored: null })).toBe(false);
     expect(worldModeFrom({ hydrated: true, flag: null, stored: '1' })).toBe(true);
     expect(worldModeFrom({ hydrated: true, flag: '0', stored: '1' })).toBe(false);
     expect(worldModeFrom({ hydrated: true, flag: null, stored: '0' })).toBe(false);
@@ -32,15 +32,15 @@ describe('the world switch (3D by default, plain opt-out)', () => {
     expect(at('/about').result.current).toBe(true);
   });
 
-  it('the 3D version toggle turns it off and on at once, for the visit', () => {
+  it('the Studio / World toggle turns it on and off at once, for the visit', () => {
     const { result } = renderHook(() => useWorldMode(), { wrapper: ({ children }) => <MemoryRouter initialEntries={['/about']}>{children}</MemoryRouter> });
-    expect(result.current).toBe(true);
-    act(() => setWorldMode(false));
     expect(result.current).toBe(false);
-    expect(window.sessionStorage.getItem(WORLD_STORAGE_KEY)).toBe('0');
     act(() => setWorldMode(true));
     expect(result.current).toBe(true);
     expect(window.sessionStorage.getItem(WORLD_STORAGE_KEY)).toBe('1');
+    act(() => setWorldMode(false));
+    expect(result.current).toBe(false);
+    expect(window.sessionStorage.getItem(WORLD_STORAGE_KEY)).toBe('0');
   });
 });
 
