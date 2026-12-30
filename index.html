@@ -80,6 +80,20 @@
         [data-reveal] { opacity: 1 !important; transform: none !important; }
         [data-noscript-hide] { display: none !important; }
         [data-noscript-unpin] { height: auto !important; }
+        /* Without the scroll controller, read the opening in one pass. */
+        .source-gate { display: flex; flex-direction: column; padding: 9rem 6vw 3rem; gap: 2rem; }
+        .source-gate > h1 {
+          order: -1; position: static; width: auto; height: auto; margin: 0;
+          overflow: visible; clip: auto; white-space: normal; font-size: clamp(2rem, 5vw, 5rem); line-height: 1.1;
+        }
+        .source-gate > .pin-frame, .source-gate .source-print, .source-gate .source-type,
+        .source-gate .source-phrase, .source-gate .source-phrase > div {
+          position: static; height: auto; animation: none !important; opacity: 1 !important; transform: none !important;
+        }
+        .source-gate .source-print { gap: 2rem; }
+        .source-gate .source-type { display: grid; gap: 1rem; font-size: clamp(1.5rem, 5vw, 4rem); }
+        .source-gate .source-phrase > div[aria-hidden="true"], .source-gate .source-orbit,
+        .source-gate .source-index span, .source-gate .source-print::before { display: none; }
       </style>
     </noscript>
 

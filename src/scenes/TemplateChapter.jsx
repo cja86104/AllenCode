@@ -295,7 +295,7 @@ function LayerTemplateChapter({ items }) {
       className="relative"
     >
       <div className="pin-frame sticky top-0 overflow-hidden">
-        <div data-door-b-template={template.id}>
+        <div key={template.id} data-door-b-template={template.id}>
           <div data-world-words style={{ left: text.x, top: Math.max(text.y, floor), width: text.w }} className="absolute">
             <ChapterHeading />
             <div className={compact ? 'mt-4' : 'mt-10'}>
@@ -306,7 +306,7 @@ function LayerTemplateChapter({ items }) {
             </p>
           </div>
           <div data-world-target style={{ left: fit.x, top: Math.max(fit.y, floor) }} className="absolute">
-            <LayerSlot key={template.id} excerpt={excerpt} screen={screen} progress={local} flat={false} view="result" width={fit.width} phone={phone} onPick={jump} />
+            <LayerSlot excerpt={excerpt} screen={screen} progress={local} flat={false} view="result" width={fit.width} phone={phone} onPick={jump} />
           </div>
         </div>
         <div className="absolute bottom-8 left-[6%]">

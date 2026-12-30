@@ -24,6 +24,22 @@ async function openDoorB(page) {
   await expect(page.locator('canvas[data-field="webgl"]')).toHaveAttribute('data-ready', 'true');
 }
 
+test('mobile Studio template handoff works in both scroll directions', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  await openDoorB(page);
+  const chapter = page.locator('[data-template-order]');
+  await expect(chapter).toBeVisible();
+  for (const [index, id] of ['evergreen', 'keepsake', 'evergreen'].entries()) {
+    await scrollSection(page, chapter, (index % 2 + 0.5) / 6);
+    const segment = chapter.locator('[data-door-b-template="' + id + '"]');
+    for (const part of ['[data-world-words]', '[data-world-target]']) {
+      await expect(segment.locator(part)).toBeVisible();
+      await expect(segment.locator(part)).toHaveCSS('animation-name', 'template-arrive');
+      await expect(segment.locator(part)).toHaveCSS('opacity', '1');
+    }
+  }
+});
+
 for (const width of [390,1360]) {
   test('Studio template artwork follows each stop at '+width+'px', async ({page})=>{
     await page.setViewportSize({width,height:820});
