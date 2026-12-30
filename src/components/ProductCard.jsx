@@ -20,8 +20,7 @@ export default function ProductCard({ product, index, showroom = false }) {
     const source = product.showcaseImage || product.image;
     return (
       <article data-product-card={product.slug} className="collection-piece">
-        <NavLink to={`/products/${product.slug}`} viewTransition className="piece-link"
-          aria-label={`Open the showcase for ${product.name}`}>
+        <NavLink to={`/products/${product.slug}`} viewTransition className="piece-link">
           <div className="piece-copy">
             <p className="mono"><span>{String(index+1).padStart(2,'0')}</span> / {product.category}</p>
             <h2>{product.name}</h2>

@@ -21,7 +21,10 @@
 .piece-link {display:grid; align-items:center; gap:2rem}
 .piece-copy h2 {font-size:clamp(3rem,5.5vw,5.8rem)}
 .piece-open, .piece-status a {display:inline-flex; align-items:center; gap:.7rem}
-.piece-open {margin-top:1.6rem}
+.collection-piece .piece-open {
+  margin-top:1.6rem; padding-bottom:.45rem; border-bottom:1px solid currentColor;
+  font-size:.8rem; letter-spacing:.09em;
+}
 .piece-status {display:flex; align-items:center; justify-content:space-between; color:#ffffffab; margin-top:.5rem}
 .piece-status a {min-height:44px}
 .piece-status a:hover, .piece-link:is(:hover,:focus-visible) .piece-open {color:white}
@@ -35,7 +38,10 @@
 .product-portrait {box-shadow:0 25px 65px #0005}
 @media(max-width:767px) {
   .collection-piece {padding-block:3.25rem}
-  .collection-piece .piece-status {margin-top:1.25rem}
+  .collection-piece .piece-status {margin-top:1.25rem; border-top:1px solid #ffffff24; padding-top:.5rem}
+  .collection-intro p:last-child,.piece-copy p:nth-of-type(2) {text-wrap:pretty; color:#ffffffcf}
+  html:not([data-likely-world]) .product-opening > a {color:#ffffffc9; min-height:44px}
+  html:not([data-likely-world]) .product-opening ~ div span.mono {font-size:.72rem;letter-spacing:.1em;color:#ffffffbf}
   html:not([data-likely-world]) .product-opening {padding-bottom:3rem}
   html:not([data-likely-world]) .product-opening ~ div section {margin-top:6.5rem}
   html:not([data-likely-world]) .product-opening ~ div section .grid {row-gap:2rem}

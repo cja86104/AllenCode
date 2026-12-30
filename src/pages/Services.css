@@ -44,7 +44,12 @@
 .service-number::after {content:""; height:1px; width:4rem; background:currentColor}
 .service-tag {margin-top:1rem; color:var(--copper)}
 .service-summary {margin-top:1rem}
-.service-book h3 {margin:2rem 0 1rem}
+.service-book h3.mono {
+  display:flex; align-items:center; gap:1rem; margin:2.5rem 0 1.25rem;
+  font-size:.78rem; letter-spacing:.12em;
+}
+.service-book h3::after {content:""; flex:1; border-top:var(--rule)}
+.service-book :is(.service-summary,.service-tag,li) {text-wrap:pretty}
 .service-book ul {columns:2; column-gap:2rem}
 .service-book li {
   break-inside:avoid; padding:0 0 .8rem 1rem; position:relative; color:#ffffffc9; line-height:1.5;
