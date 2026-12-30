@@ -14,7 +14,7 @@ import { CHAPTER_BODY, CHAPTER_GRID, CHAPTER_LABEL, CHAPTER_TITLE } from './chap
 import { useWordsFloor } from '../pathbar/pathBarStore.js';
 import { glideTo } from '../scroll/glide.js';
 import { chapterLayout } from './flight.jsx';
-import { LayerSlot, PHONE_STACK_PX, flatStageWidth, stageFit } from './layerSlot.jsx';
+import { LayerSlot, PHONE_STACK_PX, flatStageWidth, pinnedPlaces, stageFit, useMeasuredHeight } from './layerSlot.jsx';
 import { stepAt } from './layers/layerTimeline.js';
 
 /** @typedef {import('../content/excerpts/index.js').Excerpt} Excerpt */
@@ -28,6 +28,8 @@ const LOOP_SIZE = { width: 1280, height: 800 };
 
 /** Scroll given to each template, in viewport heights. */
 const SEGMENT_VH = 90;
+/** The room "See every template" takes at the foot of the pinned frame, in px. */
+const ALL_LINK_PX = 64;
 
 const clamp01 = (/** @type {number} */ x) => Math.min(1, Math.max(0, x));
 
@@ -264,6 +266,7 @@ function LayerTemplateChapter({ items }) {
   const reducedMotion = usePrefersReducedMotion();
   const { progress, viewport } = useSectionProgress(sectionRef, true);
   const floor = useWordsFloor(viewport.w);
+  const [wordsRef, wordsHeight] = useMeasuredHeight();
   const count = items.length;
   const active = Math.min(count - 1, Math.floor(progress * count));
   const local = Math.min(1, progress * count - active);
@@ -283,6 +286,7 @@ function LayerTemplateChapter({ items }) {
   const { template, excerpt } = items[active];
   const screen = stackScreen(template);
   const fit = stageFit(stage, screen.width / screen.height, phone ? PHONE_STACK_PX : Number.POSITIVE_INFINITY);
+  const place = pinnedPlaces({ viewport, floor, text, stage, width: fit.width, aspect: screen.width / screen.height, wordsHeight, foot: ALL_LINK_PX });
 
   return (
     <section
@@ -296,7 +300,7 @@ function LayerTemplateChapter({ items }) {
     >
       <div className="pin-frame sticky top-0 overflow-hidden">
         <div key={template.id} data-door-b-template={template.id}>
-          <div data-world-words style={{ left: text.x, top: Math.max(text.y, floor), width: text.w }} className="absolute">
+          <div ref={wordsRef} data-world-words style={{ left: text.x, width: text.w, ...place.words }} className="absolute">
             <ChapterHeading />
             <div className={compact ? 'mt-4' : 'mt-10'}>
               <TemplateText template={template} compact={compact} />
@@ -305,8 +309,8 @@ function LayerTemplateChapter({ items }) {
               {active + 1} / {count}
             </p>
           </div>
-          <div data-world-target style={{ left: fit.x, top: Math.max(fit.y, floor) }} className="absolute">
-            <LayerSlot excerpt={excerpt} screen={screen} progress={local} flat={false} view="result" width={fit.width} phone={phone} onPick={jump} />
+          <div data-world-target style={{ left: fit.x + (fit.width - place.width) / 2, top: place.stageTop }} className="absolute">
+            <LayerSlot excerpt={excerpt} screen={screen} progress={local} flat={false} view="result" width={place.width} phone={phone} onPick={jump} />
           </div>
         </div>
         <div className="absolute bottom-8 left-[6%]">

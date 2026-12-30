@@ -1,7 +1,8 @@
 .source-gate {height:200vh; position:relative}
 html[data-likely-world] .source-print {visibility:hidden}
 .source-print {
-  position:absolute; inset:clamp(112px,16vh,180px) 6.5vw 5vh;
+  /* The same gap under the header (112px with the path bar) as at the foot, so the opening sits centred. */
+  position:absolute; inset:calc(112px + 4vh) 6.5vw 4vh;
   display:grid; grid-template-rows:auto 1fr auto; align-items:center;
   color:#f5f2eb; isolation:isolate;
 }
@@ -39,7 +40,7 @@ html[data-likely-world] .source-print {visibility:hidden}
 }
 #choose-path {scroll-margin-top:112px}
 @media(max-width:740px) {
-  .source-print {inset:100px 5vw 5svh}
+  .source-print {inset:max(100px,calc(68px + 5svh)) 5vw 5svh}
   .source-index,.source-baseline {font-size:10px; letter-spacing:.08em}
   .source-orbit {width:90vw; right:-25%; top:9%; opacity:.48}
   .source-type {font-size:min(20vw,17svh); height:3.7em}
@@ -86,4 +87,10 @@ html[data-likely-world] .source-print {visibility:hidden}
 @media(max-width:767px) {
   #main:has(#choose-path) > section + section:not(#choose-path) {margin-top:clamp(3rem,9svh,6rem)}
   #main [data-layer-chapter][data-template-chapter]:not([data-template-order]) > * + * {margin-top:7rem}
+}
+/* Short phones: the template words close up, their count beside the heading, so the picture keeps its size. */
+@media(max-width:767px) and (max-height:760px) {
+  [data-template-order] [data-world-words] :is(h2,h3,p,div) {margin-top:6px}
+  [data-template-order] [data-world-words] .flex {margin-top:12px; gap:8px}
+  [data-template-order] [data-world-words] > p {position:absolute; top:0; right:0}
 }

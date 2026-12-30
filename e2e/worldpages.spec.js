@@ -61,6 +61,46 @@ test('Templates opens in the studio and follows filtered models',async ({page})=
   await expect(canvas(page)).toHaveAttribute('data-room-template','gather');
 });
 
+for (const width of [320, 390, 768]) {
+  test(`Templates in the World at ${width}px: the opening and the closing section are each one padded panel`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/templates?world=1');
+    await expect(canvas(page)).toHaveAttribute('data-ready', 'true');
+    const m = await page.locator('[data-studio]').evaluate((studio) => {
+      /** @param {Element | null} el */
+      const box = (el) => /** @type {Element} */ (el).getBoundingClientRect();
+      const [browse, closing] = studio.querySelectorAll(':scope > section');
+      const header = studio.querySelector('header');
+      const parts = [header, ...browse.querySelectorAll(':scope > div:not([data-designs])')];
+      /** @param {Element | null} panel */
+      const inset = (panel) => {
+        const p = box(panel);
+        const words = [.../** @type {Element} */ (panel).querySelectorAll('h1, h2, p, a, button')].map(box).filter((r) => r.width > 0);
+        return Math.min(...words.map((r) => Math.min(r.left - p.left, p.right - r.right)));
+      };
+      return {
+        gaps: parts.slice(1).map((part, i) => Math.abs(box(part).top - box(parts[i]).bottom)),
+        lefts: parts.map((part) => Math.round(box(part).left)),
+        widths: parts.map((part) => Math.round(box(part).width)),
+        card: { left: Math.round(box(studio.querySelector('[data-template]')).left), width: Math.round(box(studio.querySelector('[data-template]')).width) },
+        colors: [...parts, closing].map((part) => getComputedStyle(/** @type {Element} */ (part)).backgroundColor),
+        insets: [...parts, closing].map(inset),
+        closing: { top: box(/** @type {Element} */ (closing.querySelector('p'))).top - box(closing).top, bottom: box(closing).bottom - box(closing.querySelector('a')).bottom },
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    for (const gap of m.gaps) expect(gap, 'the room never shows between the parts of the opening').toBeLessThanOrEqual(1);
+    expect(new Set(m.lefts).size, 'one left edge').toBe(1);
+    expect(new Set(m.widths).size, 'one width').toBe(1);
+    if (width < 768) expect({ left: m.lefts[0], width: m.widths[0] }, 'lined up with the cards').toEqual(m.card);
+    expect(new Set(m.colors).size, 'one surface').toBe(1);
+    for (const inset of m.insets) expect(inset, 'words keep off the edges').toBeGreaterThanOrEqual(16);
+    expect(m.closing.top).toBeGreaterThanOrEqual(20);
+    expect(m.closing.bottom).toBeGreaterThanOrEqual(20);
+    expect(m.overflow).toBeLessThanOrEqual(0);
+  });
+}
+
 test('Templates uses tap to play and pause on touch screens',async ({browser})=>{
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   try {

@@ -13,7 +13,7 @@ import { SYNTAX_COLORS, tokenizeLine } from '../field/syntax.js';
 import { auditTimeline, chapterTimeline } from './chapterTimeline.js';
 import { useSectionProgress } from './useSectionProgress.js';
 import { DESKTOP_MIN_WIDTH, EditorPanel, FlightEditor, chapterLayout, flightGeometry, useImageFlight } from './flight.jsx';
-import { LayerSlot, PHONE_STACK_PX, flatStageWidth, stageFit, useStepJump } from './layerSlot.jsx';
+import { LayerSlot, PHONE_STACK_PX, flatStageWidth, pinnedPlaces, stageFit, useMeasuredHeight, useStepJump } from './layerSlot.jsx';
 import { CHAPTER_BODY, CHAPTER_GRID, CHAPTER_ITEM, CHAPTER_LABEL, CHAPTER_TITLE } from './chapterType.js';
 
 /** @typedef {import('../content/excerpts/index.js').Excerpt} Excerpt */
@@ -330,6 +330,7 @@ function LayerChapter({ service, excerpt, screen, motion }) {
   const jump = useStepJump(sectionRef);
   const [view, setView] = useState(/** @type {import('./layers/layerTimeline.js').StepId} */ ('result'));
   const floor = useWordsFloor(viewport.w) || NAV_FLOOR_PX;
+  const [wordsRef, wordsHeight] = useMeasuredHeight();
   const phone = viewport.w < 768;
 
   if (!motion) {
@@ -350,14 +351,17 @@ function LayerChapter({ service, excerpt, screen, motion }) {
 
   const { text, stage } = chapterLayout(viewport.w, viewport.h);
   const fit = stageFit(stage, screen.width / screen.height, phone ? PHONE_STACK_PX : Number.POSITIVE_INFINITY);
+  const place = pinnedPlaces({ viewport, floor, text, stage, width: fit.width, aspect: screen.width / screen.height, wordsHeight });
+  // Below a desktop the words still rise by what overflows (`wordsRise`).
+  const words = viewport.w < DESKTOP_MIN_WIDTH ? { ...place.words, transform: wordsRise({ y: place.words.top }, viewport.h, floor) } : place.words;
   return (
     <section ref={sectionRef} data-chapter={service.slug} data-layer-chapter className="relative h-[220vh]">
       <div className="pin-frame sticky top-0 overflow-hidden">
-        <div data-world-words style={{ left: text.x, top: wordsTop(text, floor), width: text.w, transform: wordsRise({ y: wordsTop(text, floor) }, viewport.h, floor) }} className="absolute">
+        <div ref={wordsRef} data-world-words style={{ left: text.x, width: text.w, ...words }} className="absolute">
           <ServiceText service={service} compact={wordsCompact(service.scope.length, viewport.w, viewport.h, floor)} />
         </div>
-        <div data-world-target style={{ left: fit.x, top: Math.max(fit.y, floor) }} className="absolute">
-          <LayerSlot excerpt={excerpt} screen={screen} progress={progress} flat={false} view="result" width={fit.width} phone={phone} onPick={jump} />
+        <div data-world-target style={{ left: fit.x + (fit.width - place.width) / 2, top: place.stageTop }} className="absolute">
+          <LayerSlot excerpt={excerpt} screen={screen} progress={progress} flat={false} view="result" width={place.width} phone={phone} onPick={jump} />
         </div>
       </div>
     </section>

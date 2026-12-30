@@ -56,6 +56,8 @@ const px = (n) => `${Number(n.toFixed(2))}px`;
 export default function LayerStack({ excerpt, screen, progress, flat, view, width }) {
   const phone = width < PHONE_BELOW;
   const depth = phone ? DEPTH.phone : DEPTH.desktop;
+  // A picture narrowed for a short phone keeps the stack's proportions.
+  const reach = phone ? Math.min(1, width / 320) : 1;
   const height = width / (screen.width / screen.height);
   const pad = phone ? 12 : 24;
   const lines = excerpt.code.split('\n');
@@ -84,8 +86,8 @@ export default function LayerStack({ excerpt, screen, progress, flat, view, widt
     ));
   }, [excerpt.code, phone, screen.width, screen.height, pad, widest, fontSize, width, height, lines.length]);
 
-  const sourceZ = (depth.lifted + (depth.source - depth.lifted) * p.apart) * p.tilt;
-  const flightZ = depth.flight * p.apart * p.tilt;
+  const sourceZ = (depth.lifted + (depth.source - depth.lifted) * p.apart) * p.tilt * reach;
+  const flightZ = depth.flight * p.apart * p.tilt * reach;
   const motion = flat ? `transform 700ms ${EASE}, opacity 500ms ${EASE}` : 'none';
   const plane = 'absolute inset-0 rounded-lg';
 

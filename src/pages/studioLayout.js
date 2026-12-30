@@ -1,5 +1,6 @@
 // @ts-check
-// Render the same layout before and after the lazy canvas mounts.
+// Render the same layout before and after the lazy canvas mounts. Keep child combinators,
+// quotes and apostrophes out of the CSS: the server escapes them in a style element and hydration then fails.
 const studio = 'html:not([data-likely-world]) [data-studio]';
 export default `
 ${studio} header {padding-top:clamp(9rem,12vw,12rem)}
@@ -22,7 +23,7 @@ ${studio} [data-designs] a {min-height:44px}
   html:not([data-likely-world]) [data-studio] header aside .mono {letter-spacing:.04em}
 }
 [data-likely-world] [data-studio] [data-designs],
-[data-likely-world] [data-studio] header div.grid { grid-template-columns:1fr; gap:2rem }
+[data-likely-world] [data-studio] header div.grid { grid-template-columns:minmax(0,1fr); gap:2rem }
 [data-likely-world] [data-studio] header aside {grid-template-columns:1fr 1fr; gap:1rem; border:0; padding:0}
 [data-likely-world] [data-studio] header aside div {border:0;padding:0}
 [data-likely-world] [data-studio] header h1 {font-size:clamp(3rem,5.2vw,5.25rem)}
@@ -32,7 +33,19 @@ ${studio} [data-designs] a {min-height:44px}
 }
 @media(max-width:959px){
   [data-likely-world] [data-studio] {padding-top:40svh}
-  [data-likely-world] [data-studio] header {padding-top:1.2rem}
+  /* The opening (header, browse heading, filters) is one panel, matching the cards. The closing section is another. */
+  [data-likely-world] [data-studio] header,
+  [data-likely-world] [data-studio] [data-browse],
+  [data-likely-world] [data-studio] [role=group],
+  [data-likely-world] [data-studio] section:last-child {
+    margin:0;padding:0 1.25rem;background:#0f0c0af5;border:solid #deb48244;border-width:0 1px;
+  }
+  [data-likely-world] [data-studio] header {padding-top:1.5rem;border-top-width:1px;border-radius:.75rem .75rem 0 0}
+  [data-likely-world] [data-studio] header div.grid {margin-top:1.5rem;padding-bottom:1.75rem}
+  [data-likely-world] [data-studio] header h1 {font-size:clamp(2.6rem,12vw,4.5rem)}
+  [data-likely-world] [data-studio] [data-browse] {padding-block:1.75rem 1.25rem}
+  [data-likely-world] [data-studio] [role=group] {padding-bottom:1.5rem;border-bottom-width:1px;border-radius:0 0 .75rem .75rem}
+  [data-likely-world] [data-studio] section:last-child {margin-top:43svh;padding-block:1.75rem;border-width:1px;border-radius:.75rem}
   [data-likely-world] [data-studio] [data-designs] {margin-top:43svh;gap:43svh}
 }
 `;

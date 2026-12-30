@@ -15,6 +15,8 @@ const SprintStudy = lazy(() => import('./SprintStudy.jsx'));
 
 /** The narrowest the steps may be on a desktop, in px: "02 Transformation" needs it. */
 const CONTROLS_MIN_PX = 480;
+/** The narrowest they may be on a phone, centred under a narrower picture. */
+const PHONE_CONTROLS_MIN_PX = 288;
 
 /**
  * A chapter's stage contains the stack and its three step controls.
@@ -35,8 +37,8 @@ export default function LayerStage({ excerpt, screen, progress, flat, view, widt
           {excerpt.id === 'service-mvp' && <SprintStudy screen={screen} />}
         </Suspense>
       </div>
-      {/* Never narrower than the steps' words need on a desktop (a portrait screen makes a narrow stack). */}
-      <div style={phone ? undefined : { minWidth: CONTROLS_MIN_PX }}>
+      {/* Never narrower than the steps' words need (a portrait screen or a short phone makes a narrow stack). */}
+      <div style={phone ? { marginInline: Math.min(0, (width - PHONE_CONTROLS_MIN_PX) / 2) } : { minWidth: CONTROLS_MIN_PX }}>
         <StepTabs current={current} onPick={onPick} phone={phone} />
       </div>
     </div>

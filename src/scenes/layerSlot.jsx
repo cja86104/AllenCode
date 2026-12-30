@@ -2,6 +2,7 @@
 import { Suspense, lazy, useCallback, useRef, useState } from 'react';
 import { glideTo } from '../scroll/glide.js';
 import { usePrefersReducedMotion } from '../field/environment.js';
+import { useIsomorphicLayoutEffect } from '../ssr/useHydrated.js';
 import { useWordsFloor } from '../pathbar/pathBarStore.js';
 import { stepAt } from './layers/layerTimeline.js';
 import { useSectionProgress } from './useSectionProgress.js';
@@ -17,6 +18,10 @@ const LayerStage = lazy(() => import('./layers/index.js').then((module) => ({ de
 
 /** The reserved space for steps and breathing room under the tilted stack, in px. */
 export const CONTROLS_PX = 150;
+/** The navigation's bottom with room to spare, in px, where no path bar row shows (`NAV_FLOOR_PX` in ServiceChapters). */
+const NAV_PX = 72;
+/** The room the steps take under the stack: their gap and their height, in px (`LayerStage`, `StepTabs`). */
+export const STEPS_PX = 60;
 /** The stack's width on a phone at most (rule 7 of C: about 320 px). */
 export const PHONE_STACK_PX = 320;
 /** The share of a desktop stage the stack takes, leaving room for its planes to reach past it when tilted. */
@@ -33,6 +38,64 @@ export function stageFit(stage, aspect, cap) {
   const share = Number.isFinite(cap) ? 1 : TILT_ROOM;
   const width = Math.max(0, Math.min(stage.w * share, cap, (stage.h - CONTROLS_PX) * aspect));
   return { x: stage.x + (stage.w - width) / 2, y: stage.y, width };
+}
+
+/** The least room above the words, under them and below the steps on a phone too short for both, in px. */
+const TIGHT_GAP_PX = 12;
+/** How far the tilted source rises above the picture on a phone, as a share of its width (`LayerStack`'s depth). */
+const PHONE_LIFT = 0.2;
+
+/**
+ * How high a pinned chapter's words and stage sit, and how wide its picture is. On a desktop each is centred
+ * between the header and the frame's bottom (Chris, 2026-12-30), and one too tall for that room starts at the
+ * header; CSS measures the words. Below a desktop the two are stacked: the room left under the steps is shared
+ * evenly above the words, between the words and the stack, and below the steps. Where the measured words would
+ * reach the picture (a short phone), the picture shrinks until both fit.
+ * @param {{ viewport: { w: number, h: number }, floor: number, text: Box, stage: Box, width: number, aspect: number, wordsHeight: number, foot?: number }} args
+ *   `floor`: the header's bottom; `width`, `aspect`: the picture's (`stageFit`); `wordsHeight`: 0 until measured;
+ *   `foot`: room kept free at the frame's foot.
+ * @returns {{ words: { top: number, transform?: string }, stageTop: number, width: number }}
+ */
+export function pinnedPlaces({ viewport, floor, text, stage, width, aspect, wordsHeight, foot = 0 }) {
+  const stageHeight = width / aspect + STEPS_PX;
+  if (viewport.w >= DESKTOP_MIN_WIDTH) {
+    const half = Math.max(0, (viewport.h - foot - floor) / 2);
+    return {
+      words: { top: floor + half, transform: `translateY(max(-50%, ${-half}px))` },
+      stageTop: floor + Math.max(0, (viewport.h - floor - stageHeight) / 2),
+      width,
+    };
+  }
+  const ceiling = Math.max(floor, NAV_PX);
+  const wordsTop = Math.max(text.y, floor);
+  const stageTop = Math.max(stage.y, floor);
+  const share = Math.max(0, (viewport.h - foot - stageTop - stageHeight - (wordsTop - ceiling)) / 3);
+  const places = { words: { top: wordsTop + share }, stageTop: stageTop + 2 * share, width };
+  if (!wordsHeight || places.stageTop - places.words.top - wordsHeight >= TIGHT_GAP_PX + PHONE_LIFT * width) return places;
+  const room = viewport.h - foot - ceiling - wordsHeight - STEPS_PX - 3 * TIGHT_GAP_PX;
+  const fitted = Math.max(0, Math.min(width, room / (1 / aspect + PHONE_LIFT)));
+  const edge = Math.max(TIGHT_GAP_PX, (viewport.h - foot - ceiling - wordsHeight - STEPS_PX - fitted / aspect - TIGHT_GAP_PX - PHONE_LIFT * fitted) / 2);
+  return { words: { top: ceiling + edge }, stageTop: viewport.h - foot - edge - STEPS_PX - fitted / aspect, width: fitted };
+}
+
+/**
+ * An element's height, followed live: a ref for the element and its height in px (0 until measured, before the
+ * first paint in the browser).
+ * @returns {[(el: HTMLElement | null) => void, number]}
+ */
+export function useMeasuredHeight() {
+  const [el, setEl] = useState(/** @type {HTMLElement | null} */ (null));
+  const [height, setHeight] = useState(0);
+  useIsomorphicLayoutEffect(() => {
+    if (!el) return;
+    const measure = () => setHeight(el.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [el]);
+  return [setEl, height];
 }
 
 /**
@@ -100,6 +163,7 @@ export function LayerChapter({ attrs, excerpt, screen, motion, words }) {
   const jump = useStepJump(sectionRef);
   const [view, setView] = useState(/** @type {StepId} */ ('result'));
   const floor = useWordsFloor(viewport.w);
+  const [wordsRef, wordsHeight] = useMeasuredHeight();
   const phone = viewport.w < 768;
 
   if (!motion) {
@@ -116,14 +180,15 @@ export function LayerChapter({ attrs, excerpt, screen, motion, words }) {
 
   const { text, stage } = chapterLayout(viewport.w, viewport.h);
   const fit = stageFit(stage, screen.width / screen.height, phone ? PHONE_STACK_PX : Number.POSITIVE_INFINITY);
+  const place = pinnedPlaces({ viewport, floor, text, stage, width: fit.width, aspect: screen.width / screen.height, wordsHeight });
   return (
     <section ref={sectionRef} {...attrs} data-layer-chapter className="relative h-[220vh]">
       <div className="pin-frame sticky top-0 overflow-hidden">
-        <div data-world-words style={{ left: text.x, top: Math.max(text.y, floor), width: text.w }} className="absolute">
+        <div ref={wordsRef} data-world-words style={{ left: text.x, width: text.w, ...place.words }} className="absolute">
           {words({ progress, viewport, pinned: true, compact: viewport.w < DESKTOP_MIN_WIDTH })}
         </div>
-        <div data-world-target style={{ left: fit.x, top: Math.max(fit.y, floor) }} className="absolute">
-          <LayerSlot excerpt={excerpt} screen={screen} progress={progress} flat={false} view="result" width={fit.width} phone={phone} onPick={jump} />
+        <div data-world-target style={{ left: fit.x + (fit.width - place.width) / 2, top: place.stageTop }} className="absolute">
+          <LayerSlot excerpt={excerpt} screen={screen} progress={progress} flat={false} view="result" width={place.width} phone={phone} onPick={jump} />
         </div>
       </div>
     </section>

@@ -66,7 +66,7 @@ for (const chapter of CHAPTERS) {
           }),
         )
         .toBe(true);
-      await expect(section.locator('h2')).toBeVisible();
+      await expect(section.locator('[data-world-words] h2')).toBeVisible();
       const m = await section.evaluate((el) => {
         const title = /** @type {HTMLElement} */ (el.querySelector('h2'));
         const box = /** @type {HTMLElement} */ (title.parentElement).getBoundingClientRect();
@@ -96,28 +96,124 @@ for (const chapter of CHAPTERS) {
 }
 
 /**
- * A pinned service chapter's words rise only when they overflow the frame (`wordsRise`, 2026-11-27).
- * The five four-item chapters with a screen fit, so their words stay exactly where they were: at
- * 16 % of the frame, with no translation.
+ * On a desktop every pinned Studio chapter sits in the middle of the room under the header (Chris, 2026-12-30: "the
+ * landing page items are sitting too high"): its words, and its landed screen with the steps under it. The
+ * template chapter centres above its "See every template" link. The opening's words are centred the same way.
  */
-const FOUR_ITEM_CHAPTERS = ['mvp-sprints', 'custom-saas-builds', 'custom-web-development', 'ui-ux-design', 'ai-integration'];
-
 for (const screen of [
   { width: 1024, height: 768 },
   { width: 1280, height: 720 },
   { width: 1440, height: 900 },
+  { width: 1920, height: 953 },
 ]) {
-  test(`the four-item service chapters' words do not move at ${screen.width} x ${screen.height}`, async ({ page }) => {
+  test(`pinned Studio chapters are centred under the header at ${screen.width} x ${screen.height}`, async ({ page }) => {
     await page.setViewportSize(screen);
-    await openWithDoor(page, 'a');
-    await page.waitForLoadState('networkidle');
-    for (const slug of FOUR_ITEM_CHAPTERS) {
-      const words = page.locator(`[data-chapter="${slug}"] [data-world-words]`);
-      await words.waitFor({ state: 'attached' });
-      const m = await words.evaluate((el) => ({ transform: getComputedStyle(el).transform, top: parseFloat(/** @type {HTMLElement} */ (el).style.top) }));
-      expect(['none', 'matrix(1, 0, 0, 1, 0, 0)'], slug).toContain(m.transform);
-      expect(m.top, slug).toBeCloseTo(0.16 * screen.height, 0);
+    for (const door of /** @type {const} */ (['a', 'b'])) {
+      await openWithDoor(page, door);
+      await page.locator('[data-chapter="brief"]').waitFor({ state: 'attached' });
+      await page.waitForLoadState('networkidle');
+      const chapters = page.locator('[data-layer-chapter]:has(> .pin-frame)');
+      await expect(chapters).not.toHaveCount(0);
+      await expect(page.locator('[data-layer-chapter]:has(> .pin-frame) [data-layer-stage]')).toHaveCount(await chapters.count());
+      for (let i = 0; i < (await chapters.count()); i += 1) {
+        const m = await chapters.nth(i).evaluate((el) => {
+          const frame = /** @type {HTMLElement} */ (el.querySelector('.pin-frame')).getBoundingClientRect();
+          const header = /** @type {HTMLElement} */ (document.querySelector('header')).getBoundingClientRect().height;
+          /** @param {string} part */
+          const box = (part) => {
+            const r = /** @type {HTMLElement} */ (el.querySelector(part)).getBoundingClientRect();
+            return { above: r.top - frame.top - header, below: frame.bottom - r.bottom };
+          };
+          const link = [...el.querySelectorAll('a')].find((a) => a.textContent?.startsWith('See every template'));
+          return {
+            name: el.getAttribute('data-chapter') ?? el.getAttribute('data-product') ?? 'door b',
+            foot: link ? frame.bottom - link.getBoundingClientRect().top : 0,
+            words: box('[data-world-words]'),
+            stage: box('[data-layer-stage]'),
+          };
+        });
+        for (const part of [m.words, m.stage]) {
+          expect(part.above, `${m.name}: below the header`).toBeGreaterThanOrEqual(-0.5);
+          expect(part.below, `${m.name}: inside the frame`).toBeGreaterThanOrEqual(0);
+        }
+        expect(Math.abs(m.stage.above - m.stage.below), `${m.name}: screen centred`).toBeLessThanOrEqual(8);
+        // Words too tall for the room start at the header instead of rising under it.
+        if (m.words.above > 1) {
+          expect(Math.abs(m.words.above - (m.words.below - m.foot)), `${m.name}: words centred`).toBeLessThanOrEqual(24);
+        }
+        expect(m.words.below, `${m.name}: words clear of the link`).toBeGreaterThanOrEqual(m.foot);
+      }
     }
+  });
+}
+
+for (const screen of [
+  { width: 375, height: 553 },
+  { width: 390, height: 664 },
+  { width: 390, height: 740 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+]) {
+  test(`pinned Studio chapters fit a phone's frame at ${screen.width} x ${screen.height}, at every template`, async ({ page }) => {
+    await page.setViewportSize(screen);
+    for (const door of /** @type {const} */ (['a', 'b'])) {
+      await openWithDoor(page, door);
+      await page.locator('[data-chapter="brief"]').waitFor({ state: 'attached' });
+      await page.waitForLoadState('networkidle');
+      const chapters = page.locator('[data-layer-chapter]:has(> .pin-frame)');
+      await expect(page.locator('[data-layer-chapter]:has(> .pin-frame) [data-layer-stage]')).toHaveCount(await chapters.count());
+      for (let i = 0; i < (await chapters.count()); i += 1) {
+        const chapter = chapters.nth(i);
+        const ids = ((await chapter.getAttribute('data-template-order')) ?? '').split(' ');
+        for (let k = 0; k < ids.length; k += 1) {
+          if (ids[k]) {
+            await chapter.evaluate((el, share) => {
+              const r = el.getBoundingClientRect();
+              window.scrollTo({ top: r.top + window.scrollY + share * (r.height - window.innerHeight), behavior: 'instant' });
+            }, (k + 0.05) / ids.length);
+            await expect(chapter.locator(`[data-door-b-template="${ids[k]}"] [data-layer-stage]`)).toBeVisible();
+          }
+          const m = await chapter.evaluate((el) => {
+            /** @param {string} part */
+            const box = (part) => /** @type {HTMLElement} */ (el.querySelector(part)).getBoundingClientRect();
+            const link = [...el.querySelectorAll('a')].find((a) => a.textContent?.startsWith('See every template'));
+            const header = /** @type {HTMLElement} */ (document.querySelector('header')).getBoundingClientRect().height;
+            return {
+              above: box('[data-world-words]').top - box('.pin-frame').top - header,
+              between: box('[data-layer-stage]').top - box('[data-world-words]').bottom,
+              below: (link?.getBoundingClientRect().top ?? box('.pin-frame').bottom) - box('[data-layer-stage]').bottom,
+              cut: [...el.querySelectorAll('[aria-label="Steps"] button')].filter((button) => button.scrollWidth > button.clientWidth + 1).length,
+            };
+          });
+          const name = ids[k] || ((await chapter.getAttribute('data-chapter')) ?? (await chapter.getAttribute('data-product')) ?? 'door b');
+          expect(m.above, `${name}: below the header`).toBeGreaterThanOrEqual(0);
+          expect(m.between, `${name}: the words clear the picture`).toBeGreaterThanOrEqual(12);
+          expect(Math.abs(m.above - m.below), `${name}: ${m.above} above, ${m.below} below`).toBeLessThanOrEqual(24);
+          expect(m.cut, `${name}: every step's words fit their button`).toBe(0);
+        }
+      }
+    }
+  });
+}
+
+for (const screen of [
+  { width: 390, height: 844 },
+  { width: 1366, height: 650 },
+  { width: 1536, height: 730 },
+  { width: 1920, height: 953 },
+]) {
+  test(`the opening is centred under the header at ${screen.width} x ${screen.height}`, async ({ page }) => {
+    await page.setViewportSize(screen);
+    await page.goto('/');
+    await expect(page.locator('.source-print')).toBeVisible();
+    const m = await page.locator('.source-print').evaluate((el) => {
+      const header = /** @type {HTMLElement} */ (document.querySelector('header')).getBoundingClientRect().bottom;
+      const print = el.getBoundingClientRect();
+      const type = /** @type {HTMLElement} */ (el.querySelector('.source-type')).getBoundingClientRect();
+      return { above: print.top - header, below: window.innerHeight - print.bottom, words: (type.top + type.bottom) / 2 - (header + window.innerHeight) / 2 };
+    });
+    expect(Math.abs(m.above - m.below), 'the frame').toBeLessThanOrEqual(8);
+    expect(Math.abs(m.words), 'the words').toBeLessThanOrEqual(10);
   });
 }
 

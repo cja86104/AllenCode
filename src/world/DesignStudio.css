@@ -14,6 +14,4 @@
 .studio-room ~ div [data-template] {background:#15110fee;border-color:#deb48244}
 @media(max-width:959px){
   .studio-room::after {background:linear-gradient(0deg,#0c0908 50%,transparent 71%,#08050966)}
-  .studio-room ~ div [data-studio] header,
-  .studio-room ~ div [data-studio] section > div:not([data-designs]) {background:#0c0908f5}
 }

@@ -46,6 +46,11 @@ chapter: the home passes `layers` to the chapter components and the world's road
 flight. `LayerChapter` (`src/scenes/layerSlot.jsx`) wraps a chapter's words around the stack; a new code-to-screen
 chapter should use it. The characters in flight move by CSS (`src/index.css`, one `--t` per plane); keep it that way
 rather than re-rendering spans on scroll.
+`pinnedPlaces` (`src/scenes/layerSlot.jsx`) sets how high a pinned Studio chapter's words and stack sit (Chris, 2026-12-30):
+centred under the header on a desktop, the spare room shared evenly on phones and tablets, the picture shrinking where a phone
+is too short for it and the words (`useMeasuredHeight`). Change it there, not in one chapter;
+`e2e/chaptertext.spec.js` checks every chapter. The CSS in `src/pages/studioLayout.js` is inlined by React: no `>`, `&` or quotes
+in it, or the prebuilt Templates page fails to hydrate.
 
 ## Validation
 

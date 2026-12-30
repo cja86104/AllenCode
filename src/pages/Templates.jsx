@@ -200,7 +200,7 @@ export default function Templates() {
         </header>
 
         <section aria-label="Browse the template collection">
-          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div data-browse className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="mono text-[10px] uppercase tracking-[0.25em] text-white/60">Browse by discipline</p>
               <h2 className={`${DISPLAY} mt-1 text-3xl sm:text-4xl`}>Find your starting point.</h2>
