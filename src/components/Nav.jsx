@@ -1,5 +1,5 @@
 // @ts-check
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -7,6 +7,7 @@ import Magnetic from './Magnetic';
 import { useDoor } from '../door/DoorProvider.jsx';
 import WorldViewToggle from './WorldViewToggle.jsx';
 import PathBar, { PathChip } from '../pathbar/PathBar.jsx';
+import { usePrefersReducedMotion } from '../field/environment.js';
 
 const LINKS = Object.freeze([
   { to: '/products', label: 'Products' },
@@ -34,18 +35,19 @@ export function primaryAction(door) {
 
 /**
  * Lets the visitor change the door they chose at the fork.
- * @param {{ className?: string }} props
+ * @param {{ mobile?: boolean }} props
  */
-function DoorSwitcher({ className = '' }) {
+function DoorSwitcher({ mobile = false }) {
   const { door, setDoor } = useDoor();
   return (
-    <div role="group" aria-label="Show the site for" className={`flex rounded-full border border-white/15 p-0.5 ${className}`}>
+    <div role="group" aria-label="Show the site for" className={`flex rounded-full border border-white/15 p-0.5 ${mobile ? 'mt-3 w-fit' : ''}`}>
       {DOOR_OPTIONS.map((option) => (
         <button
           key={option.door}
           type="button"
           aria-pressed={door === option.door}
           onClick={() => setDoor(option.door)}
+          style={mobile ? { minHeight: 44 } : undefined}
           className={`mono rounded-full px-3 py-1 text-[10px] uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember ${
             door === option.door ? 'bg-white/15 text-white' : 'text-white/55 hover:text-white'
           }`}
@@ -70,6 +72,37 @@ export default function Nav({ overlay = false }) {
   const [open, setOpen] = useState(false);
   const { door } = useDoor();
   const action = primaryAction(door);
+  const toggle = useRef(/** @type {HTMLButtonElement | null} */ (null));
+  const menu = useRef(/** @type {HTMLElement | null} */ (null));
+  const reduced = usePrefersReducedMotion();
+  useEffect(() => {
+    if (!open) return;
+    /** @param {Event} event */
+    function dismiss(event) {
+      const target = event.target;
+      if (target instanceof Node && !menu.current?.contains(target) && !toggle.current?.contains(target)) setOpen(false);
+    }
+    /** @param {KeyboardEvent} event */
+    function escape(event) {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      toggle.current?.focus({ preventScroll: true });
+    }
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const close = () => setOpen(false);
+    window.addEventListener('popstate', close);
+    desktop.addEventListener('change', close);
+    document.addEventListener('pointerdown', dismiss, true);
+    document.addEventListener('focusin', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      window.removeEventListener('popstate', close);
+      desktop.removeEventListener('change', close);
+      document.removeEventListener('pointerdown', dismiss, true);
+      document.removeEventListener('focusin', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
 
   return (
     <header
@@ -121,7 +154,10 @@ export default function Nav({ overlay = false }) {
           >
             {action.label}
           </Link>
-          <button type="button" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="text-white">
+          <button ref={toggle} type="button" aria-label="Toggle menu" aria-expanded={open}
+            aria-controls={open ? 'mobile-menu' : undefined} onClick={() => setOpen((o) => !o)}
+            style={{ padding: 10, margin: -10, borderRadius: '50%' }}
+            className={open ? 'text-ember' : 'text-white'}>
             {open ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
@@ -133,10 +169,17 @@ export default function Nav({ overlay = false }) {
       <AnimatePresence>
         {open && (
           <motion.nav
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-white/10 xl:hidden"
+            ref={menu} id="mobile-menu" data-lenis-prevent
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : .16 }}
+            className="border-t border-white/10 xl:hidden"
+            style={{
+              position: 'absolute', inset: '100% 0 auto', background: '#101113',
+              maxHeight: 'calc(100dvh - 100%)', overflowY: 'auto', overscrollBehavior: 'contain',
+              paddingBottom: 'env(safe-area-inset-bottom)',
+            }}
             aria-label="Mobile"
           >
             <div className="flex flex-col gap-1 px-6 py-4">
@@ -144,7 +187,7 @@ export default function Nav({ overlay = false }) {
                 <NavLink
                   key={l.to}
                   to={l.to}
-              viewTransition
+                  viewTransition
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
                     `mono border-b border-white/5 py-3 text-sm uppercase tracking-widest ${isActive ? 'text-orange-500' : 'text-white/80'}`
@@ -153,7 +196,7 @@ export default function Nav({ overlay = false }) {
                   {l.label}
                 </NavLink>
               ))}
-              <DoorSwitcher className="mt-3 w-fit" />
+              <DoorSwitcher mobile />
               <WorldViewToggle className="mt-4" />
               <Link
                 to={action.to}

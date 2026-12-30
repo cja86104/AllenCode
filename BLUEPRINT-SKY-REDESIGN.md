@@ -102,6 +102,7 @@
 | Mobile Studio spacing (2026-12-29) | Stabilized Studio opening, increased mobile spacing except Contact, orange Studio and World tagline. | npm run verify passed (735 tests), 23 focused Chromium checks passed. Opening checked in iPhone WebKit emulation. Physical phone untested. |
 | Studio mobile motion (2026-12-29) | Earlier reveals, shorter mobile page cut, synchronized template entrances, reduced motion and static opening fallback. | npm run verify passed (735 tests), 61 focused Chromium checks passed. WebKit iPhone emulation passed. Physical iPhone and full browser suite unverified. |
 | Studio visual hierarchy (2026-12-29) | Refined Products, Services, About and Templates. Fixed narrow catalogue overflow and showcase link accessible names. | npm run verify passed (735 tests), 45 focused Chromium checks passed, WebKit catalogue checked at 320, 375, 390, 430 and 768 px. Physical iPhone and full browser suite unverified. |
+| Studio touch navigation (2026-12-29) | Shared menu fits landscape, independent scrolling, larger toggle, Escape and outside dismissal, Studio touch feedback. | npm run verify passed (735 tests), 19 of 22 focused Chromium tests initially passed, all five nav tests passed after correcting the header selector. WebKit emulation checked. Physical iPhone and full browser suite unverified. |
 
 ## Session rules (replace the unavailable `blueprint-guardian` agent)
 

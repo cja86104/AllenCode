@@ -1,4 +1,15 @@
 .studio-metal[data-service-surface] {opacity:.17}
+@media (any-pointer:coarse) {
+  html:not([data-likely-world]) :is(header button,#mobile-menu a,.piece-open,.service-book article a,.studio-story a,[data-studio] :is(button,a,summary)) {
+    -webkit-tap-highlight-color:#ff893d35;
+  }
+  html:not([data-likely-world]) :is(header button,#mobile-menu a,[data-studio] button:not([aria-pressed=true]),[data-studio] summary):active {
+    background-color:#ff893d26;
+    color:#ffab74;
+  }
+  .piece-link:active .piece-open,.service-book article a:active,.studio-story a:active {color:white}
+}
+#mobile-menu button[aria-label="Studio / World"] {min-height:44px}
 @media(max-width:767px) and (prefers-reduced-motion:no-preference) {
   [data-template-order] [data-door-b-template] > div {
     animation:template-arrive .28s cubic-bezier(.22,1,.36,1);
